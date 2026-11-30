@@ -1,6 +1,22 @@
 # Issues
 
-## Home page
+### Workout day page
+
+- When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
+
+### Workout page
+
+- Create button is white, which does not stadn out to as a button.
+- If a workout timer is running when I go back to the Home page when nothing is recorded yet it says star workout even though I started it, CHnage it to if timer running has the go back to workout
+- Add selected is stading out too much, have the create button onn its place if no exercise has been selected. If there are exercises selected then change it to add selected.
+- I can not see tags on Mobile why? Investigate why and add it back.
+- Also where is the plate loaded, pin loaded and dumbbells kettlebell options?
+- Have the unilateral option when adding a set as well. I missed adding it when adding a exercise and now I want the option when adding a set.
+- ALso need to be able the exercises I add, I can not change if it is unilateral or not
+
+### Month
+
+- be able to check previous months as well
 
 ### Calendar and week
 
