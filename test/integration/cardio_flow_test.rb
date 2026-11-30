@@ -163,10 +163,8 @@ class CardioFlowTest < FlowTest
       assert_select ".today", /Logged today · Pull, 30 min/
 
       get root_path
-      assert_select ".week-summary div", text: /Cardio\s*30 min/
-      assert_select ".week-overview-days li.has-workout .small", "1 exercise · 30 min"
-      assert_select "#recent-log-#{log.id} .recent-counts", "1 exercise · 30 min"
-      assert_select "#recent-log-#{log.id} .top-set", text: /30 min/
+      assert_select ".week-overview, .week-summary", 0
+      assert_select ".recent-row a[href=?]", workout_log_path(log, from: "dashboard"), text: /Pull\s+.*· 30 min/m
 
       get workout_logs_path
       assert_select ".history-counts", text: "1 exercise · 30 min"
@@ -178,14 +176,14 @@ class CardioFlowTest < FlowTest
     travel_to rest_day_noon do
       sign_in @user
       get root_path
-      assert_select ".today .today-header a[href=?]", cardio, text: /Cardio/
+      assert_select ".today .today-foot a.btn-outline-primary.w-100[href=?]", cardio, text: /Cardio/
       get root_path
-      assert_select ".today .today-header a[href=?]", cardio, text: /Cardio/
+      assert_select ".today .today-foot a[href=?]", cardio, text: /Cardio/
 
       # once today's Cardio workout is started, the button says it goes back to it
       post workout_logs_path(workout: "Cardio"), params: { exercise_ids: [@treadmill.id] }
       get root_path
-      assert_select ".today .today-header a[href=?]", cardio, text: "Continue cardio"
+      assert_select ".today .today-foot a[href=?]", cardio, text: "Continue cardio"
     end
 
     # on the split's own training day there is none
@@ -382,7 +380,7 @@ class CardioFlowTest < FlowTest
       assert_select ".day-in-workout .chip-done", text: "30 min"
       assert_select ".day-in-workout .text-muted", text: /Cardio · Added to this workout/
 
-      get root_path
+      get dashboard_month_path
       assert_equal ["1", "2", "1", "80 kg", "30 min"], css_select(".week-summary dd").map { |n| n.text.squish }
     end
   end

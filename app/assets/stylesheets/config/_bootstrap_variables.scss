@@ -27,16 +27,16 @@ $secondary:  $muted;
 $border-color: $line;
 
 // Radius
-// Three radii: 10px for controls, 16px for cards, sheets and the flash, a pill for chips and badges
-$border-radius-sm:            .625rem;
-$border-radius:               .625rem;
-$border-radius-lg:            1rem;
-$border-radius-xl:            1rem;
-$border-radius-xxl:           1rem;
+// Three radii: 14px for controls, 24px for cards, sheets and the flash, a pill for chips and badges
+$border-radius-sm:            .875rem;
+$border-radius:               .875rem;
+$border-radius-lg:            1.5rem;
+$border-radius-xl:            1.5rem;
+$border-radius-xxl:           1.5rem;
 
 // Components
 $card-border-color:   rgba($shadow, .08); // cards have a border and no shadow
-$card-border-radius:  1rem;
+$card-border-radius:  1.5rem;
 $card-cap-bg:         transparent;
 $card-spacer-x:       1.25rem;
 $btn-font-weight:     600;

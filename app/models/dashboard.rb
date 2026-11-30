@@ -112,6 +112,7 @@ class Dashboard
     @week_logs ||= user.workout_logs.where(date: today.all_week(:sunday)).with_sets.order(:id).group_by(&:date)
   end
 
+  # No box shows it at the moment (Home's "This week" tiles are gone); the owner asked to keep it.
   def week_summary
     @week_summary ||= WorkoutSummary.new(week_logs.values.flatten)
   end
@@ -141,8 +142,8 @@ class Dashboard
   end
 
   def recent_logs
-    @recent_logs ||= user.workout_logs.with_sets.includes(workout_day: :split)
-                         .order(date: :desc, id: :desc).limit(5).to_a
+    @recent_logs ||= user.workout_logs.with_entries.with_sets.includes(workout_day: :split)
+                         .order(date: :desc, id: :desc).limit(3).to_a
   end
 
   # All-time totals. No box shows them at the moment; the owner asked to keep them for later.
