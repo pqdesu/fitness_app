@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Tags on sets (warm-up, assisted…), which only an admin manages, and the note of an exercise for the day.
+# Tags on sets (warm-up, assisted…), which every user manages (owner, 2026-12-01), and the note of an exercise for the day.
 class SetTagsFlowTest < FlowTest
   setup do
     @warm_up = SetTag.create!(name: "Warm-up")
@@ -10,14 +10,8 @@ class SetTagsFlowTest < FlowTest
     @page = workout_exercise_path(@planned, date: Date.current)
   end
 
-  test "only an admin manages the set tags" do
+  test "every user manages the set tags" do
     sign_in @user
-    get admin_set_tags_path
-    assert_redirected_to root_path
-    post admin_set_tags_path, params: { set_tag: { name: "Drop set" } }
-    assert_nil SetTag.find_by(name: "Drop set")
-
-    sign_in @admin
     get edit_user_registration_path
     assert_select "a[href=?]", admin_set_tags_path, text: /Set tags/
     get admin_set_tags_path

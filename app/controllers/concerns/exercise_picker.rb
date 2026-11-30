@@ -41,8 +41,8 @@ module ExercisePicker
   end
 
   # A name the user can already pick is used as it is, so typing "bench press" does not make a
-  # twin of the catalogue's Bench press. Otherwise the new exercise is the user's own, unless an
-  # admin asked for it to go into the shared catalogue.
+  # twin of the catalogue's Bench press. Otherwise the new exercise is the user's own, unless the
+  # user asked for it to go into the shared catalogue.
   def find_or_build_exercise(attributes)
     name = attributes[:name].to_s.squish
     existing = Exercise.visible_to(current_user).where("LOWER(name) = ?", name.downcase).order(:id).first
@@ -51,8 +51,8 @@ module ExercisePicker
     Exercise.new(attributes).tap { |exercise| exercise.user = current_user unless shared_exercise_requested? }
   end
 
-  # Only an admin adds to the shared catalogue, and only by ticking "shared".
+  # Any user adds to the shared catalogue, by ticking "shared" (owner, 2026-12-01).
   def shared_exercise_requested?
-    current_user.admin? && ActiveModel::Type::Boolean.new.cast(params.dig(:exercise, :shared)) == true
+    ActiveModel::Type::Boolean.new.cast(params.dig(:exercise, :shared)) == true
   end
 end

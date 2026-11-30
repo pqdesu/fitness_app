@@ -80,15 +80,13 @@
           <div class="col-12 d-grid">
             <%= f.submit "Create", class: "btn btn-light" %>
           </div>
-          <% if current_user.admin? %>
-            <%# An admin's new exercise is their own unless they share it with everyone. %>
-            <div class="col-12">
-              <div class="form-check">
-                <%= f.check_box :shared, { class: "form-check-input", id: "#{id}_shared" }, "1", "0" %>
-                <%= f.label :shared, "Add to the shared catalogue", class: "form-check-label", for: "#{id}_shared" %>
-              </div>
+          <%# A new exercise is the user's own unless they share it with everyone. %>
+          <div class="col-12">
+            <div class="form-check">
+              <%= f.check_box :shared, { class: "form-check-input", id: "#{id}_shared" }, "1", "0" %>
+              <%= f.label :shared, "Add to the shared catalogue", class: "form-check-label", for: "#{id}_shared" %>
             </div>
-          <% end %>
+          </div>
         <% end %>
       </div>
 

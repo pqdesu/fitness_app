@@ -12,8 +12,8 @@
     </span>
     <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
   <% end %>
-  <%# An admin renames the exercise from here. The name is the exercise's own, so it changes everywhere. %>
-  <% if current_user.admin? && we.exercise %>
+  <%# The exercise is renamed from here. The name is the exercise's own, so it changes everywhere. %>
+  <% if we.exercise %>
     <%= link_to edit_exercise_path(we.exercise, workout_day_id: @workout_day.id), class: "btn btn-link btn-sm row-action",
           "aria-label": "Edit #{we.name}", title: "Edit #{we.name}" do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
   <% end %>

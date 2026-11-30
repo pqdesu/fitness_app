@@ -36,7 +36,7 @@ class AccountsFlowTest < FlowTest
     admins_own = Exercise.create!(name: "Secret lift", user: @admin)
 
     [split_path(split), workout_day_path(day), workout_exercise_path(planned), workout_log_path(log),
-     edit_workout_log_exercise_path(entry), edit_exercise_path(admins_own), edit_exercise_path(@bench)].each do |path|
+     edit_workout_log_exercise_path(entry), edit_exercise_path(admins_own)].each do |path|
       sign_in @user # a 404 does not persist the test session, so sign in before each request
       get path
       assert_response :not_found, "#{path} was reachable"
@@ -49,7 +49,9 @@ class AccountsFlowTest < FlowTest
       -> { post workout_log_workout_log_exercises_path(log), params: { exercise_ids: [@bench.id] } },
       -> { patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "machine", machine_brand: "X" } } },
       -> { patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "X" } } },
-      -> { delete exercise_path(admins_own) }
+      -> { delete exercise_path(admins_own) },
+      # the shared catalogue is every user's to edit (owner, 2026-12-01), but only an admin's to delete from
+      -> { delete exercise_path(@bench) }
     ]
     requests.each_with_index do |request, index|
       sign_in @user
@@ -62,6 +64,7 @@ class AccountsFlowTest < FlowTest
     assert_equal 1, log.workout_log_exercises.count
     assert_equal "free_weights", planned.reload.equipment
     assert Exercise.exists?(admins_own.id)
+    assert Exercise.exists?(@bench.id)
   end
 
   test "an admin manages the users" do

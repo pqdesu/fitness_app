@@ -1,8 +1,8 @@
 module Admin
   # The equipment catalogue (EquipmentItem): the free weights, machines and machine types users
-  # pick for a lift. Only an admin adds to it, renames or deletes; lifts keep the names they have.
+  # pick for a lift. Every user adds to it, renames or deletes (owner, 2026-12-01); lifts keep the
+  # names they have.
   class EquipmentItemsController < ApplicationController
-    before_action :require_admin!
     before_action :set_item, only: [:edit, :update, :destroy]
 
     def index

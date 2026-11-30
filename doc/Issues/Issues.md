@@ -152,6 +152,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
+### Any user changes the shared lists for everyone
+
+- From `everyone-manages-lists`: renaming a catalogue exercise, a piece of equipment or a set tag changes it for every user, and deleting a tag takes it off every user's sets. Nothing records who changed what. Equipment names are copied onto each lift, so a renamed or deleted item leaves older lifts with the old name.
+
 ### The back button counts addresses that differ only by from= or date= as one page
 
 - From `design-audit-polish`: so that a save which comes back to its own page never adds a Back step, `back_trail.js` treats two addresses that differ only by `from=` or `date=` as the same page. History's day list (`/workout_logs?date=…`) and the full History list are therefore one page for Back, and so are one workout day opened for two dates in a row: Back goes past both to the page before. Only reached from Home's calendar today, so Back still goes Home; not tried with other paths.
@@ -233,6 +237,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `dropdowns-off-screen`. Cause: the fields were native `<select>`s, whose option list the browser draws itself; a page cannot make it open upward. On a real phone it opens the system picker, but desktop Chrome's device mode draws its desktop list, which ran past the screen. The muscle group (the "Add exercises" modal and the exercise form) and the equipment (the exercise page and the logged exercise's edit page) are now pills to tap (`shared/_choices`), with no list to open. The workout and weekday selects on the workout day form, at the top of the page, and the user menu, which already flips up, are unchanged.
 
 ## Exercises
+
+### Only an admin managed the catalogue, the equipment and the set tags
+
+- The owner, while reviewing the Workout page issues (2026-12-01): "isnt it because it is for ADMIN only? I want for regular users to also add tags and change the plate loaded stuff. Basically i want admin to be able to delete catalogue workouts and thats it nothing else the rest all the users should be able to do it". The Users page stays admin-only (owner's answer).
+- Fixed on `everyone-manages-lists`: every user adds, renames and deletes equipment and set tags (Account and the user menu link them for everyone), adds exercises to the shared catalogue (the New exercise page, or "Add to the shared catalogue" in "Add exercises") and edits the catalogue's exercises, from the Exercises page or the pencil on a workout day. Only an admin deletes a catalogue exercise (the ⋯ Delete and the × in "Add exercises"). No user or admin flag was changed in the data.
+- Picking tags and equipment was already open to every user, so this does not explain the open Workout page issues about tags not showing on a phone and the missing Plate loaded, Pin loaded, Dumbbell and Kettlebell options. Those stay open.
 
 ### No notes per set
 

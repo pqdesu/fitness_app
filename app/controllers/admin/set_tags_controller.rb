@@ -1,8 +1,7 @@
 module Admin
-  # The tags users mark sets with (SetTag). Only an admin adds, renames or deletes them; deleting
-  # one takes it off every set.
+  # The tags users mark sets with (SetTag). Every user adds, renames or deletes them (owner,
+  # 2026-12-01); deleting one takes it off every set.
   class SetTagsController < ApplicationController
-    before_action :require_admin!
     before_action :set_tag, only: [:edit, :update, :destroy]
 
     def index

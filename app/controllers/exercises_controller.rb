@@ -2,10 +2,8 @@ class ExercisesController < ApplicationController
   include ExercisePicker
   include Paginated
 
-  # The form on this page is the admin's: it adds to the shared catalogue, or to the admin's own
-  # exercises. Everyone else creates their own exercises from the "Add exercises" modal.
-  before_action -> { require_admin!(back: exercises_path, message: "Only an admin can manage the exercise catalogue.") },
-                only: [:new, :create]
+  # Every user adds to the shared catalogue or to their own exercises, and edits both; only an
+  # admin deletes a shared exercise (owner, 2026-12-01).
   before_action :set_exercise, only: [:edit, :update, :destroy]
   before_action :set_return_day, only: [:edit, :update]
 
@@ -53,10 +51,9 @@ class ExercisesController < ApplicationController
 
   private
 
-  # Everyone manages the exercises they created; an admin also manages the shared catalogue.
   def set_exercise
-    manageable = current_user.admin? ? Exercise.visible_to(current_user) : current_user.exercises
-    @exercise = manageable.find(params[:id])
+    scope = action_name == "destroy" && !current_user.admin? ? current_user.exercises : Exercise.visible_to(current_user)
+    @exercise = scope.find(params[:id])
   end
 
   # The workout day the edit was opened from (an admin renames an exercise there), to go back to.

@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The equipment catalogue an admin keeps, and a lift's equipment chosen from it.
+# The equipment catalogue every user keeps (owner, 2026-12-01), and a lift's equipment chosen from it.
 class EquipmentFlowTest < FlowTest
   setup do
     @dumbbell = EquipmentItem.create!(name: "Dumbbell", kind: "free_weights")
@@ -8,16 +8,8 @@ class EquipmentFlowTest < FlowTest
     @plate = EquipmentItem.create!(name: "Plate loaded", kind: "machine_type")
   end
 
-  test "only an admin manages the equipment catalogue" do
+  test "every user manages the equipment catalogue" do
     sign_in @user
-    get admin_equipment_items_path
-    assert_redirected_to root_path
-    post admin_equipment_items_path, params: { equipment_item: { name: "Barbell", kind: "free_weights" } }
-    assert_nil EquipmentItem.find_by(name: "Barbell")
-    delete admin_equipment_item_path(@dumbbell)
-    assert EquipmentItem.exists?(@dumbbell.id)
-
-    sign_in @admin
     get edit_user_registration_path
     assert_select "a[href=?]", admin_equipment_items_path, text: /Equipment/
     get admin_equipment_items_path

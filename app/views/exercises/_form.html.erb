@@ -21,7 +21,7 @@
         <%= f.label :unilateral, "Unilateral: one arm or one leg at a time", class: "form-check-label", for: "exercise_unilateral" %>
       </div>
       <% if exercise.new_record? %>
-        <%# Only an admin reaches this form: the exercise goes to the catalogue, or stays the admin's own. %>
+        <%# The exercise goes to the catalogue, or stays the user's own. %>
         <div class="form-check mb-3">
           <%= hidden_field_tag "exercise[shared]", "0", id: nil %>
           <%= check_box_tag "exercise[shared]", "1", @shared, id: "exercise_shared", class: "form-check-input" %>
