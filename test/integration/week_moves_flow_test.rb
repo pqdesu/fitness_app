@@ -57,7 +57,7 @@ class WeekMovesFlowTest < FlowTest
     travel_to Time.zone.local(2026, 11, 17, 12) do
       get root_path
       assert_select ".today-title", "Rest day"
-      assert_select ".week-moves button[data-bs-target='#move-workout']", /Move a workout/
+      assert_select ".split-card .card-header button.link-quiet[data-bs-target='#move-workout']", text: "Move"
       assert_select ".week-moves", { text: /Back to the plan/, count: 0 }
       # the pop-up offers the workouts of the week, and only today and the days after it
       assert_select "#move-workout input[name='workout_day_id']", 2
@@ -249,7 +249,8 @@ class WeekMovesFlowTest < FlowTest
     travel_to Time.zone.local(2026, 11, 16, 12) do
       get root_path
       assert_response :success
-      assert_select "h1", "Monday, November 16"
+      assert_select "h1.today-title", "Push day"
+      assert_select ".today-date", "Mon 16 Nov"
       assert_select ".today-title", "Push day"
       assert_select ".today a.btn-primary[href=?]", workout_day_path(push, date: Date.current), text: "Start workout"
       assert_select ".today .eyebrow", false # the page heading has the date
@@ -265,8 +266,8 @@ class WeekMovesFlowTest < FlowTest
       assert_select "#rest-start-1 a[href=?]", workout_day_path(pull, date: Date.current), text: "Train as extra"
       assert_select "#rest-day-start a[href=?]", new_workout_log_path(workout: "Legs")
 
-      # this week's plan with "Move a workout"; a move made here comes back here
-      assert_select ".week-moves button[data-bs-target='#move-workout']"
+      # this week's plan with "Move"; a move made here comes back here
+      assert_select ".split-card .card-header button.link-quiet[data-bs-target='#move-workout']", text: "Move"
       assert_select "#move-workout form[action=?]", split_week_move_path(split)
       post split_week_move_path(split), params: { workout_day_id: pull.id, weekday: 3 }, headers: { "HTTP_REFERER" => root_url }
       assert_redirected_to root_url

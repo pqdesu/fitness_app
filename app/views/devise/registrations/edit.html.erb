@@ -6,6 +6,7 @@
   <% if current_user.admin? %><span class="badge badge-soft">Admin</span><% end %>
 </p>
 <div class="d-flex flex-wrap gap-2 mb-4">
+  <%= link_to exercises_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> Exercises<% end %>
   <% if current_user.admin? %>
     <%= link_to admin_users_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-users" aria-hidden="true"></i> Users<% end %>
   <% end %>

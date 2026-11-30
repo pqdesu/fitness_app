@@ -157,9 +157,9 @@ class NavigationFlowTest < FlowTest
     post workout_exercise_workout_sets_path(planned), params: { workout_set: { reps_completed: 8, weight_used: 80 } }
     log = @user.workout_logs.sole
 
-    # Home first, Account last; Exercises is a desktop link and, on a phone, a button on the Home page
+    # Home first, Account last; Exercises is a desktop link and, on a phone, a button on the Account page
     {
-      root_path => %w[Home Home], exercises_path => %w[Exercises Home],
+      root_path => %w[Home Home], exercises_path => %w[Exercises Account],
       splits_path => %w[Splits Splits], split_path(split) => %w[Split Splits],
       # today's workout, its exercises and its log light Home; another day's workout lights Splits
       workout_day_path(day) => %w[Workout Home], workout_exercise_path(planned) => %w[Exercise Home],
@@ -181,7 +181,9 @@ class NavigationFlowTest < FlowTest
     assert_select "nav.bottom-nav .bottom-nav-icon[aria-hidden=true] .user-initial", "L"
     assert_equal %w[Home Splits History Exercises], css_select(".app-navbar .navbar-collapse a.nav-link:not(.dropdown-toggle)").map(&:text)
     get root_path
-    assert_select ".page-header a.d-md-none[href=?]", exercises_path, text: "Exercises"
+    assert_select "main a[href=?]", exercises_path, 0
+    get edit_user_registration_path
+    assert_select "main a.btn[href=?]", exercises_path, text: "Exercises"
 
     # the bar comes after the page in the document, so a keyboard reaches the page first
     assert_operator response.body.index("<main"), :<, response.body.index('class="bottom-nav')

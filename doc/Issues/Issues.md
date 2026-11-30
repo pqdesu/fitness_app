@@ -52,6 +52,22 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: headless Chrome reports no hover, so the halo was only checked by forcing its rule on (the rule's `(hover: hover)` wrapper itself was not exercised). Tapping a missed day on a real phone, and the dotted look at 390 px on a real screen, were not tried.
 
+### The new Home page not seen on a rest day or a real phone
+
+- From `home-page-minimalism`: the trimmed Home page was checked in headless Chrome at 390, 320 and 1280 px on a training day (Start workout, then Continue after a set) and for a user with no split. Not seen: a rest day, where Cardio is now a full-width button at the card's foot under "Show workouts", a moved workout ("Moved from …" under the title), and a real phone (thumb reach of the new button).
+
+### The desktop calendar keeps a fold button that does nothing
+
+- From `home-page-minimalism`: the calendar starts folded (for the phone) and from desktop width CSS shows it anyway and hides the chevron. The month name is still a collapse button with `aria-expanded="false"`, so a screen reader hears "collapsed" for a calendar that is shown, and a click toggles nothing visible. Not tried with a screen reader.
+
+### "Last time" no longer says where it came from
+
+- From `home-page-minimalism`: the line is now "Last time · Mon 16 Nov". It used to add "Legs in PPL" or "from a deleted split" when last time's session came from another split or workout name (Legs and Lower count as one). Now that only shows on the workout's own page, after the tap.
+
+### Recent workouts leaves out a workout with nothing logged
+
+- From `home-page-minimalism`: Home's Recent workouts lists the last 3 workouts with a set or a cardio row (`WorkoutLog.with_entries`). A workout with only its timer, or with exercises but no sets, is not there; it is in History ("Timer only", "Nothing logged"). Someone who started the timer and expects to find the workout on Home has to go to History.
+
 ## Exercise page
 
 ### "Last time" needs the exercise to still exist
@@ -118,10 +134,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features` (features 7 and 8): after "Add selected", the new machine's card on the logged workout is folded like every card, so typing its first time takes one more tap (the arrow).
 
-### The Cardio tile of the week comes and goes
-
-- From `exercise-page-features` (feature 7): the week overview's Cardio tile shows only in a week with cardio, and sits alone on a second row under the four others, so the box is taller that week.
-
 ### The cardio timer shares the rest timer's columns
 
 - From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Not tried; it needs an admin editing the group at that moment.
@@ -155,6 +167,9 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### Any user changes the shared lists for everyone
 
 - From `everyone-manages-lists`: renaming a catalogue exercise, a piece of equipment or a set tag changes it for every user, and deleting a tag takes it off every user's sets. Nothing records who changed what. Equipment names are copied onto each lift, so a renamed or deleted item leaves older lifts with the old name.
+### Rounder corners checked on two pages only
+
+- From `home-page-minimalism`: the radii changed for the whole app (cards, modals, the confirm box and flash cards 16 → 24px; buttons, fields and menus 10 → 14px). Only the Home page and the "Add exercises" pop-up were looked at. Other pages (History's table, set rows and their ⋯ menus, the timer box, the Account page, admin pages) were not checked for content clipped at a corner or a corner that no longer matches what sits inside it.
 
 ### The back button counts addresses that differ only by from= or date= as one page
 
@@ -318,6 +333,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `today-dashboard-consolidation`: there is one Home page now, so landing on it is landing where the move was made.
 
 ## Exercise page
+
+### The Cardio tile of the week comes and goes
+
+- From `exercise-page-features` (feature 7): the week overview's Cardio tile shows only in a week with cardio, and sits alone on a second row under the four others, so the box is taller that week.
+- Fixed on `home-page-minimalism`: the Home page no longer has the week overview (its tiles and day list are gone; the Month page keeps its own tiles).
 
 ### Exercise name edit
 

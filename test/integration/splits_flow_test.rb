@@ -107,9 +107,10 @@ class SplitsFlowTest < FlowTest
 
     # the dashboard shows the active split and its week
     get root_path
-    assert_select ".split-card.is-active h2", "Upper lower"
-    assert_select ".split-card.is-active .week a.is-set .week-label", "Upper"
-    assert_select ".split-card.is-active a[href=?]", splits_path(from: "dashboard"), text: "Change"
+    assert_select ".split-card h2", "Upper lower"
+    assert_select ".split-card.is-active", 0 # no active ring on Home
+    assert_select ".split-card .week a.is-set .week-label", "Upper"
+    assert_select ".split-card a[href=?]", splits_path(from: "dashboard"), text: "Change"
 
     # changed from the dashboard: "Change" opens the splits, and choosing one returns to the dashboard
     get splits_path(from: "dashboard")
@@ -118,7 +119,7 @@ class SplitsFlowTest < FlowTest
     patch activate_split_path(ppl, from: "dashboard"), headers: { "HTTP_REFERER" => splits_url(from: "dashboard") }
     assert_redirected_to root_path
     follow_redirect!
-    assert_select ".split-card.is-active h2", "PPL"
+    assert_select ".split-card h2", "PPL"
     patch activate_split_path(upper_lower)
 
     # someone else's split cannot be activated

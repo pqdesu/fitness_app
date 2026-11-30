@@ -15,7 +15,16 @@
   &[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
 }
 // Folded, the header is the whole card, so it has no line under it
-.calendar-card .card-header:has(+ .collapse:not(.show)) { border-bottom: 0; }
+.calendar-card .card-header:has(+ .collapse:not(.show)) {
+  border-bottom: 0;
+  @include media-breakpoint-down(lg) { padding-bottom: 1rem; } // Home's headers have none; folded, the title needs it to sit centred
+}
+
+// From desktop width the calendar has its column and stays open: no fold, no chevron
+@include media-breakpoint-up(lg) {
+  .calendar-card #calendar-body.collapse:not(.show) { display: block; }
+  .calendar-toggle { cursor: default; .fa-chevron-down { display: none; } }
+}
 
 .calendar { display: grid; gap: .125rem; font-variant-numeric: tabular-nums; }
 

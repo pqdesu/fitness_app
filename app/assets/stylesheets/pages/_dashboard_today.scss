@@ -1,18 +1,15 @@
 // Home page: today's workout and what was lifted last time.
 
 .today-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
   padding: 1.125rem 1.25rem .5rem;
 }
 
 .today-title { margin: 0; font-size: $fs-num; }
-// A rest day's buttons, Start workout and Cardio, stay side by side; without room for them beside
-// the title (the dashboard's date line), the pair moves under it together.
-.today-header:has(.today-actions) { flex-wrap: wrap; }
-.today-actions { display: flex; flex-shrink: 0; gap: .5rem; }
+.today-date { margin: 0; font-size: $fs-label; font-weight: 600; color: $muted; }
+.today-foot { padding: .75rem 1.25rem 1.25rem; }
+
+// Home's cards: the header has no rule under it
+.home .card-header { border-bottom: 0; padding-bottom: 0; }
 
 .today > p { padding: 0 1.25rem 1.25rem; }
 .today > .today-last {
