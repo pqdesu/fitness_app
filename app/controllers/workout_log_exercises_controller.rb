@@ -25,7 +25,7 @@ class WorkoutLogExercisesController < ApplicationController
       entries = [workout_log.workout_log_exercises.new(workout_exercise_id: params[:workout_exercise_id])]
     else
       exercises, error = picked_exercises
-      return redirect_to(back, alert: "Nothing added: #{error}.") if error
+      return redirect_to(back, alert: t("flash.workout_log_exercises.create.nothing_added", error:)) if error
 
       entries = exercises.map { |exercise| workout_log.workout_log_exercises.new(exercise:) }
     end
@@ -37,10 +37,11 @@ class WorkoutLogExercisesController < ApplicationController
       entries.first.move!(params[:to])
       flash[:moved] = entries.first.id
     end
+    names = entries.map { |entry| helpers.name_text(entry.name) }.to_sentence
     redirect_to(workout_day ? back : workout_log_page(workout_log, anchor: "entry-#{entries.first.id}"),
-                notice: "#{entries.map(&:name).to_sentence} added to this workout.")
+                notice: t("flash.workout_log_exercises.create.added", names:))
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to back, alert: "Nothing added: #{errors_of(e.record)}."
+    redirect_to back, alert: t("flash.workout_log_exercises.create.nothing_added", error: errors_of(e.record))
   end
 
   def edit
@@ -52,10 +53,15 @@ class WorkoutLogExercisesController < ApplicationController
     planned = current_user.workout_exercises.find_by(id: params[:workout_exercise_id]) if params[:workout_exercise_id].present?
     if planned
       saved = @entry.update(entry_params)
-      redirect_to workout_exercise_path(planned, date: text_param(:date).presence),
-                  **(saved ? { notice: "Note saved." } : { alert: "Note not saved: #{errors_of(@entry)}." })
+      message = if saved
+        { notice: t("flash.workout_log_exercises.update.note_saved") }
+      else
+        { alert: t("flash.workout_log_exercises.update.note_not_saved", error: errors_of(@entry)) }
+      end
+      redirect_to workout_exercise_path(planned, date: text_param(:date).presence), **message
     elsif @entry.update(entry_params)
-      redirect_to workout_log_page(@entry.workout_log_id, anchor: "entry-#{@entry.id}"), notice: "#{@entry.name} updated."
+      redirect_to workout_log_page(@entry.workout_log_id, anchor: "entry-#{@entry.id}"),
+                  notice: t("flash.workout_log_exercises.update.updated", name: helpers.name_text(@entry.name))
     else
       render :edit, status: :unprocessable_content
     end
@@ -73,7 +79,8 @@ class WorkoutLogExercisesController < ApplicationController
   # again); one added while training is simply gone. From a workout day's page it returns there.
   def destroy
     @entry.destroy
-    redirect_back_or_to back_after_change, notice: "#{@entry.name} removed from this workout.", status: :see_other
+    notice = t("flash.workout_log_exercises.destroy.removed", name: helpers.name_text(@entry.name))
+    redirect_back_or_to back_after_change, notice:, status: :see_other
   end
 
   private

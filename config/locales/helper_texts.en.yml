@@ -1,0 +1,53 @@
+en:
+  application_helper:
+    back: "Back"
+    paused: "paused %{time}"
+    started: "Started %{time}"
+    add_exercise: "Add exercise"
+    units:
+      h: "h"
+      min: "min"
+      s: "s"
+    nav:
+      home: "Home"
+      splits: "Splits"
+      history: "History"
+      exercises: "Exercises"
+    page_titles:
+      home: "Home"
+      splits: "Splits"
+      split: "Split"
+      workout: "Workout"
+      workout_day: "Workout day"
+      exercise: "Exercise"
+      history: "History"
+      timer: "Timer"
+      exercises: "Exercises"
+      users: "Users"
+      equipment: "Equipment"
+      set_tags: "Set tags"
+      account: "Account"
+  actions_menu_helper:
+    actions_for: "Actions for %{name}"
+  calendar_helper:
+    workouts:
+      one: "%{names} workout"
+      other: "%{names} workouts"
+    missed: "%{day} missed. Add it."
+    planned: "%{day} planned"
+  lifts_helper:
+    bodyweight: "Bodyweight"
+    bodyweight_short: "BW"
+    reps:
+      one: "%{count} rep"
+      other: "%{count} reps"
+    sets:
+      one: "%{count} set"
+      other: "%{count} sets"
+    exercises:
+      one: "%{count} exercise"
+      other: "%{count} exercises"
+    no_time_yet: "No time yet"
+    timer_only: "Timer only"
+    nothing_logged: "Nothing logged"
+    from_another_split: "From another split: %{name}"

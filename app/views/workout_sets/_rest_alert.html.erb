@@ -4,7 +4,12 @@
   Always on the page (it asks only while a rest runs), so its listeners come before the paused-timer alert's.
 %>
 <div class="modal fade confirm-modal" id="rest-alert-modal" tabindex="-1" aria-labelledby="rest-alert-title"
-     aria-describedby="rest-alert-detail" aria-hidden="true" data-controller="rest-alert">
+     aria-describedby="rest-alert-detail" aria-hidden="true" data-controller="rest-alert"
+     data-rest-alert-save-title-value="<%= t(".save_title") %>" data-rest-alert-save-detail-value="<%= t(".save_detail") %>"
+     data-rest-alert-save-primary-value="<%= t(".save_primary") %>" data-rest-alert-save-secondary-value="<%= t(".save_secondary") %>"
+     data-rest-alert-forgot-rest-value="<%= t(".forgot_rest") %>" data-rest-alert-forgot-cardio-value="<%= t(".forgot_cardio") %>"
+     data-rest-alert-forgot-detail-value="<%= t(".forgot_detail") %>" data-rest-alert-stop-timer-value="<%= t(".stop_timer") %>"
+     data-rest-alert-stay-value="<%= t(".stay") %>">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-body">

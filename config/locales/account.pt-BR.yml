@@ -1,0 +1,84 @@
+pt-BR:
+  devise:
+    shared:
+      links:
+        log_in: "Entrar"
+        sign_up: "Criar conta"
+        forgot_password: "Esqueceu sua senha?"
+        no_confirmation: "Não recebeu as instruções de confirmação?"
+        no_unlock: "Não recebeu as instruções de desbloqueio?"
+        sign_in_with: "Entrar com %{provider}"
+    sessions:
+      new:
+        title: "Entrar"
+        submit: "Entrar"
+    registrations:
+      new:
+        title: "Criar conta"
+        minimum: "mínimo de %{count} caracteres"
+        submit: "Criar conta"
+      edit:
+        title: "Conta"
+        signed_in_as_html: "Conectado como %{email}"
+        admin: "Admin"
+        exercises: "Exercícios"
+        users: "Usuários"
+        equipment: "Equipamentos"
+        set_tags: "Etiquetas de série"
+        log_out: "Sair"
+        preferences: "Preferências"
+        timer_auto_start: "Iniciar o cronômetro do treino automaticamente"
+        timer_auto_start_hint: "Abrir o treino de hoje inicia o treino e o cronômetro. Desligado, você toca em Iniciar cronômetro."
+        auto_warm_up: "Marcar a primeira série de cada exercício como aquecimento"
+        auto_warm_up_hint: "A primeira série de um exercício em cada dia começa com Aquecimento marcado; desmarque quando não for."
+        save_preferences: "Salvar preferências"
+        waiting_confirmation: "Aguardando confirmação de: %{email}"
+        password_hint: "deixe em branco se não quiser alterar"
+        current_password_hint: "precisamos da sua senha atual para confirmar as alterações"
+        update: "Atualizar"
+        cancel_account: "Cancelar minha conta"
+        only_admin: "Você é o único admin, então esta conta não pode ser cancelada. Torne outra pessoa admin primeiro, na página Usuários."
+        unhappy: "Insatisfeito?"
+        confirm_cancel: "Excluir sua conta? Suas divisões e treinos vão junto. Isso não pode ser desfeito."
+        back: "Voltar"
+    passwords:
+      new:
+        title: "Esqueceu sua senha?"
+        submit: "Enviar instruções para redefinir a senha"
+      edit:
+        title: "Alterar sua senha"
+        new_password: "Nova senha"
+        confirm_password: "Confirme sua nova senha"
+        minimum: "mínimo de %{count} caracteres"
+        submit: "Alterar minha senha"
+    unlocks:
+      new:
+        title: "Reenviar instruções de desbloqueio"
+        submit: "Reenviar instruções de desbloqueio"
+    confirmations:
+      new:
+        title: "Reenviar instruções de confirmação"
+        submit: "Reenviar instruções de confirmação"
+    mailer:
+      password_change:
+        hello: "Olá, %{email}!"
+        body: "Estamos avisando que a sua senha foi alterada."
+      confirmation_instructions:
+        welcome: "Bem-vindo, %{email}!"
+        body: "Você pode confirmar o e-mail da sua conta pelo link abaixo:"
+        confirm: "Confirmar minha conta"
+      reset_password_instructions:
+        hello: "Olá, %{email}!"
+        body: "Alguém pediu um link para alterar a sua senha. Você pode fazer isso pelo link abaixo."
+        change: "Alterar minha senha"
+        ignore: "Se você não pediu isso, ignore este e-mail."
+        unchanged: "Sua senha não muda até você abrir o link acima e criar uma nova."
+      unlock_instructions:
+        hello: "Olá, %{email}!"
+        locked: "Sua conta foi bloqueada por excesso de tentativas de entrada sem sucesso."
+        body: "Clique no link abaixo para desbloquear a sua conta:"
+        unlock: "Desbloquear minha conta"
+      email_changed:
+        hello: "Olá, %{email}!"
+        changing: "Estamos avisando que o seu e-mail está sendo alterado para %{email}."
+        changed: "Estamos avisando que o seu e-mail foi alterado para %{email}."

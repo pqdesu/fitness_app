@@ -16,7 +16,7 @@ module Lift
     before_validation :normalize_lift
 
     validates :name, presence: true, length: { maximum: 80 }
-    validates :exercise, presence: { message: "is not available" }, if: -> { exercise_id.present? }
+    validates :exercise, presence: { message: :unavailable }, if: -> { exercise_id.present? }
   end
 
   private

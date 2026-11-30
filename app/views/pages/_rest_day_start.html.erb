@@ -8,27 +8,27 @@
   <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="rest-start-title-<%= index %>"><%= name %> today</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title" id="rest-start-title-<%= index %>"><%= t(".title", name: name_text(name)) %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t(".close") %>"></button>
       </div>
       <div class="modal-body">
         <p class="text-muted small">
-          <%= name %> is planned on <%= days.keys.map { |weekday| Date::DAYNAMES[weekday] }.to_sentence %>.
-          <strong>Move</strong> puts it on <%= l today, format: "%A" %> for this week only.
-          <strong>Extra</strong> keeps the week as planned and saves today as a rest day workout.
+          <%= t(".planned_on", name: name_text(name), days: days.keys.map { |weekday| I18n.t("date.day_names")[weekday] }.to_sentence) %>
+          <%= t(".move_html", day: l(today, format: :weekday)) %>
+          <%= t(".extra_html") %>
         </p>
         <ul class="rest-start-days">
           <% days.each do |weekday, day| %>
             <li>
               <div>
-                <span class="row-title"><%= Date::DAYNAMES[weekday] %></span>
-                <span class="text-muted small"><%= pluralize(exercise_counts.fetch(day.id, 0), "exercise") %><% unless movable_ids.include?(day.id) %> · done this week<% end %></span>
+                <span class="row-title"><%= I18n.t("date.day_names")[weekday].upcase_first %></span>
+                <span class="text-muted small"><%= t(".exercises", count: exercise_counts.fetch(day.id, 0)) %><% unless movable_ids.include?(day.id) %><%= t(".done_this_week") %><% end %></span>
               </div>
               <div class="rest-start-actions">
                 <% if movable_ids.include?(day.id) %>
-                  <%= button_to "Move to today", split_week_move_path(split), params: { workout_day_id: day.id, weekday: today.wday, open: 1 }, class: "btn btn-primary btn-sm" %>
+                  <%= button_to t(".move_to_today"), split_week_move_path(split), params: { workout_day_id: day.id, weekday: today.wday, open: 1 }, class: "btn btn-primary btn-sm" %>
                 <% end %>
-                <%= link_to "Train as extra", workout_day_path(day, date: today), class: "btn btn-light btn-sm" %>
+                <%= link_to t(".train_as_extra"), workout_day_path(day, date: today), class: "btn btn-light btn-sm" %>
               </div>
             </li>
           <% end %>

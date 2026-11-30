@@ -1,0 +1,119 @@
+pt-BR:
+  activerecord:
+    attributes:
+      workout_set:
+        reps_completed: "Reps"
+        weight_used: "Peso"
+        set_number: "Número da série"
+        notes: "Nota"
+        rest_seconds: "Descanso"
+      workout_day:
+        day: "Treino"
+        weekday: "Dia da semana"
+      workout_log:
+        date: "Data"
+        workout: "Treino"
+        started_at: "Início"
+        ended_at: "Fim"
+        notes: "Nota"
+      workout_log_exercise:
+        notes: "Nota"
+        equipment: "Equipamento"
+        equipment_name: "Equipamento"
+        machine_type: "Tipo de máquina"
+        machine_brand: "Marca da máquina"
+        exercise: "Exercício"
+        workout_exercise: "Exercício planejado"
+      workout_exercise:
+        equipment: "Equipamento"
+        equipment_name: "Equipamento"
+        machine_type: "Tipo de máquina"
+        machine_brand: "Marca da máquina"
+        exercise: "Exercício"
+      exercise:
+        name: "Nome"
+        name_pt: "Nome em português"
+        muscle_group: "Grupo muscular"
+        unilateral: "Unilateral"
+        equipment: "Equipamento"
+        equipment_name: "Equipamento"
+        machine_type: "Tipo de máquina"
+        machine_brand: "Marca da máquina"
+      cardio_entry:
+        duration_seconds: "Tempo"
+        incline: "Inclinação"
+        speed: "Velocidade"
+      split:
+        name: "Nome"
+      equipment_item:
+        name: "Nome"
+        name_pt: "Nome em português"
+        kind: "Tipo"
+      set_tag:
+        name: "Nome"
+        name_pt: "Nome em português"
+      user:
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação da senha"
+        current_password: "Senha atual"
+        locale: "Idioma"
+        active_split: "Divisão ativa"
+    errors:
+      models:
+        exercise:
+          attributes:
+            name:
+              taken_own: "já está nos seus exercícios"
+            muscle_group:
+              not_listed: "deve ser um dos grupos musculares da lista"
+        workout_day:
+          attributes:
+            day:
+              not_listed: "deve ser um dos treinos da lista"
+            weekday:
+              not_a_day: "deve ser um dia da semana"
+              taken: "já tem um treino nesta divisão"
+        equipment_item:
+          attributes:
+            kind:
+              not_listed: "deve ser um dos tipos da lista"
+        workout_exercise:
+          attributes:
+            exercise:
+              unavailable: "não está disponível"
+            base:
+              already_on_day: "%{name} já está neste dia"
+        workout_log_exercise:
+          attributes:
+            exercise:
+              unavailable: "não está disponível"
+            workout_exercise:
+              wrong_workout: "deve estar planejado para o mesmo treino do registro"
+            base:
+              already_in_workout: "%{name} já está neste treino"
+        user:
+          attributes:
+            base:
+              only_admin: "Você é o único admin. Torne outra pessoa admin primeiro"
+            active_split:
+              not_own: "deve ser uma das suas divisões"
+        workout_log:
+          attributes:
+            ended_at:
+              needs_start: "precisa de um início"
+              before_start: "não pode ser antes do início"
+              in_future: "não pode estar no futuro"
+              less_than_paused: "deixa menos tempo do que o que ficou pausado"
+            date:
+              in_future: "não pode estar no futuro"
+              before_earliest: "não pode ser antes de %{year}"
+              already_logged: "já tem um treino %{workout} registrado"
+            base:
+              other_split_needed: "%{workout} já está registrado em %{date} na divisão %{split}. Um segundo treino nesse dia tem de vir de outra divisão"
+  models:
+    split:
+      week_move_error:
+        pick_day: "escolha um dia de hoje até sábado"
+        already_logged: "%{day} já foi registrado esta semana"
+        today_taken: "hoje já tem um treino registrado em %{split}"

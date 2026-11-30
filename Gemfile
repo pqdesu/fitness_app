@@ -34,6 +34,9 @@ gem "bootsnap", require: false
 
 gem "bootstrap", "~> 5.3"
 gem "devise"
+# Brazilian Portuguese: Rails' own dates, numbers and errors, and Devise's messages
+gem "rails-i18n", "~> 8.0"
+gem "devise-i18n"
 gem "autoprefixer-rails"
 gem "font-awesome-sass", "~> 6.1"
 gem "simple_form", "~> 5.4"

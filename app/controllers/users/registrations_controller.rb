@@ -9,7 +9,7 @@ module Users
 
       redirect_to edit_user_registration_path,
                   status: :see_other,
-                  alert: "You are the only admin. Make someone else an admin before cancelling your account."
+                  alert: t("flash.users.registrations.destroy.only_admin")
     end
 
     private

@@ -1,6 +1,7 @@
 module SeedData
   # Creates every record of db/seeds/data.yml that the database does not have yet. Records that
-  # are already there are left as they are, so running it again changes nothing.
+  # are already there are left as they are (only a missing Portuguese name is added), so running it
+  # again changes nothing.
   class Loader
     include Catalogue
     include Cardio
@@ -13,7 +14,7 @@ module SeedData
       data = SeedData.read(@path)
       ActiveRecord::Base.transaction do
         Array(data["equipment"]).each { |item| find_or_create_equipment(item) }
-        Array(data["set_tags"]).each { |item| named(SetTag.all, item["name"]) || SetTag.create!(name: item["name"]) }
+        Array(data["set_tags"]).each { |item| find_or_create_tag(item) }
         Array(data["exercises"]).each { |item| find_or_create_exercise(Exercise.where(user_id: nil), item) }
         Array(data["users"]).each { |item| load_user(item) }
       end

@@ -3,9 +3,9 @@
   <% lifts.each do |lift| %>
     <% top = lift.top_set %>
     <li>
-      <span class="row-title"><%= lift.name %></span>
+      <span class="row-title"><%= name_text(lift.name) %></span>
       <span class="top-set">
-        <% if lift.cardio_entries.any? %><%= entry_done(lift) %><% elsif top %><%= weight_and_reps(top) %><% else %><span class="text-muted">No sets</span><% end %>
+        <% if lift.cardio_entries.any? %><%= entry_done(lift) %><% elsif top %><%= weight_and_reps(top) %><% else %><span class="text-muted"><%= t(".no_sets") %></span><% end %>
       </span>
     </li>
   <% end %>

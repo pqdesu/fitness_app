@@ -1,7 +1,7 @@
 <div class="page-header">
   <div>
-    <h1>Users</h1>
-    <p class="text-muted mb-0">An admin manages the shared exercise catalogue and the accounts on this page.</p>
+    <h1><%= t(".title") %></h1>
+    <p class="text-muted mb-0"><%= t(".intro") %></p>
   </div>
 </div>
 
@@ -9,24 +9,24 @@
   <div class="table-responsive">
     <table class="table app-table">
       <%# On a phone only the email and the actions are shown, so the buttons stay on screen. %>
-      <thead><tr><th>Email</th><th class="d-none d-md-table-cell">Joined</th><th class="d-none d-md-table-cell">Workouts</th><th></th></tr></thead>
+      <thead><tr><th><%= t(".email") %></th><th class="d-none d-md-table-cell"><%= t(".joined") %></th><th class="d-none d-md-table-cell"><%= t(".workouts") %></th><th></th></tr></thead>
       <tbody>
         <% @users.each do |user| %>
           <tr>
             <td class="fw-semibold">
               <%= user.email %>
-              <% if user.admin? %> <span class="badge badge-soft ms-1">Admin</span><% end %>
-              <% if user == current_user %> <span class="chip ms-1">You</span><% end %>
+              <% if user.admin? %> <span class="badge badge-soft ms-1"><%= t(".admin") %></span><% end %>
+              <% if user == current_user %> <span class="chip ms-1"><%= t(".you") %></span><% end %>
             </td>
             <td class="d-none d-md-table-cell"><%= short_date user.created_at.to_date %></td>
             <td class="d-none d-md-table-cell"><%= @logs.fetch(user.id, 0) %></td>
             <td class="text-end">
               <% unless user == current_user %>
                 <div class="row-actions">
-                  <%= button_to (user.admin? ? "Remove admin" : "Make admin"), admin_user_path(user), method: :patch,
+                  <%= button_to (user.admin? ? t(".remove_admin") : t(".make_admin")), admin_user_path(user), method: :patch,
                         params: { admin: !user.admin? }, class: "btn btn-light btn-sm" %>
-                  <%= button_to "Delete", admin_user_path(user), method: :delete, class: "btn btn-outline-danger btn-sm",
-                        form: { data: { turbo_confirm: "Delete #{user.email}? Their splits, logged workouts and own exercises are deleted too. This cannot be undone." } } %>
+                  <%= button_to t(".delete"), admin_user_path(user), method: :delete, class: "btn btn-outline-danger btn-sm",
+                        form: { data: { turbo_confirm: t(".delete_confirm", email: user.email) } } %>
                 </div>
               <% end %>
             </td>

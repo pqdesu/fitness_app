@@ -29,6 +29,12 @@ module FitnessApp
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w(assets tasks))
 
+    # English (the default) and Brazilian Portuguese, chosen per user on the Account page.
+    # The locale files are one pair per area (config/locales/<area>.en.yml and <area>.pt-BR.yml).
+    config.i18n.available_locales = [:en, :"pt-BR"]
+    config.i18n.default_locale = :en
+    config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.yml")]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

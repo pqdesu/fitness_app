@@ -7,11 +7,11 @@
 <% else %>
   <% back_to workout_logs_path %>
 <% end %>
-<% content_for :title, "#{@workout_log.workout} workout · #{short_date(@workout_log.date)}" %>
+<% content_for :title, "#{t(".workout", workout: name_text(@workout_log.workout))} · #{short_date(@workout_log.date)}" %>
 <div class="page-header">
   <div>
-    <h1><%= @workout_log.workout %> workout</h1>
-    <p class="text-muted mb-0"><%= short_date @workout_log.date %><% if @workout_log.rest_day? %> <span class="chip chip-rest">Rest day, trained anyway</span><% end %></p>
+    <h1><%= t(".workout", workout: name_text(@workout_log.workout)) %></h1>
+    <p class="text-muted mb-0"><%= short_date @workout_log.date %><% if @workout_log.rest_day? %> <span class="chip chip-rest"><%= t(".rest_day") %></span><% end %></p>
   </div>
 </div>
 
@@ -32,7 +32,7 @@
       <div class="card">
         <div class="empty-state">
           <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
-          <p>This workout has no exercises yet. Add the first one below.</p>
+          <p><%= t(".no_exercises") %></p>
         </div>
       </div>
     <% end %>
@@ -51,22 +51,22 @@
           the add-set form (fold_controller.js keeps it open when a save refreshes the page). %>
       <div class="<%= class_names("card entry-card", "just-moved": flash[:moved] == entry.id) %>" id="entry-<%= entry.id %>" data-sortable-url="<%= move_workout_log_exercise_path(entry) %>" data-controller="fold" data-action="turbo:before-morph-attribute->fold#keep">
         <div class="card-header">
-          <span class="drag-handle" title="Drag to reorder" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
+          <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
           <div>
-            <h2><%= entry.name %></h2>
-            <p class="text-muted small mb-0"><%= time_parts([entry.equipment_label, ("Unilateral" if entry.exercise&.unilateral?),
-                (safe_join(["Top ", tag.span(weight_and_reps(top), class: "top-set")]) if top)]) %> <span class="chip"><%= entry_done(entry) %></span></p>
+            <h2><%= name_text(entry.name) %></h2>
+            <p class="text-muted small mb-0"><%= time_parts([equipment_text(entry), (t(".unilateral") if entry.exercise&.unilateral?),
+                (safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")]) if top)]) %> <span class="chip"><%= entry_done(entry) %></span></p>
             <% if entry.notes.present? %><p class="entry-note small mb-0"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= entry.notes %></p><% end %>
           </div>
           <div class="entry-meta">
-            <%= actions_menu entry.name do %>
-              <%= menu_link "Edit", edit_workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard?)) %>
-              <% if i.positive? %><%= menu_button "Move up", move_workout_log_exercise_path(entry, to: "up"), icon: "arrow-up" %><% end %>
-              <% if i < @log_exercises.size - 1 %><%= menu_button "Move down", move_workout_log_exercise_path(entry, to: "down"), icon: "arrow-down" %><% end %>
-              <%= menu_delete "Remove from workout", workout_log_exercise_path(entry), confirm: "Remove #{entry.name} and its sets from this workout?" %>
+            <%= actions_menu name_text(entry.name) do %>
+              <%= menu_link t(".edit"), edit_workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard?)) %>
+              <% if i.positive? %><%= menu_button t(".move_up"), move_workout_log_exercise_path(entry, to: "up"), icon: "arrow-up" %><% end %>
+              <% if i < @log_exercises.size - 1 %><%= menu_button t(".move_down"), move_workout_log_exercise_path(entry, to: "down"), icon: "arrow-down" %><% end %>
+              <%= menu_delete t(".remove"), workout_log_exercise_path(entry), confirm: t(".confirm_remove", name: name_text(entry.name)) %>
             <% end %>
             <button type="button" class="btn btn-link btn-sm entry-toggle fold-toggle" data-bs-toggle="collapse" data-bs-target="#<%= panel_id %>"
-                    aria-expanded="<%= open %>" aria-controls="<%= panel_id %>" aria-label="Sets of <%= entry.name %>" data-fold-target="toggle">
+                    aria-expanded="<%= open %>" aria-controls="<%= panel_id %>" aria-label="<%= t(".sets_of", name: name_text(entry.name)) %>" data-fold-target="toggle">
               <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
             </button>
           </div>
@@ -96,12 +96,12 @@
 
     <% if @unlogged_exercises.any? %>
       <div class="card">
-        <div class="card-header"><h2>Still to do</h2></div>
+        <div class="card-header"><h2><%= t(".still_to_do") %></h2></div>
         <ul class="list-rows">
           <% @unlogged_exercises.each do |we| %>
             <li>
-              <span class="row-title"><%= we.name %></span>
-              <%= button_to "Add", workout_log_workout_log_exercises_path(@workout_log), params: { workout_exercise_id: we.id }, class: "btn btn-light btn-sm",
+              <span class="row-title"><%= name_text(we.name) %></span>
+              <%= button_to t(".add"), workout_log_workout_log_exercises_path(@workout_log), params: { workout_exercise_id: we.id }, class: "btn btn-light btn-sm",
                     form: { data: { alert_when_paused: "add" } } %>
             </li>
           <% end %>
@@ -116,18 +116,18 @@
 
   <div class="col-lg-4">
     <div class="card log-details">
-      <div class="card-header"><h2>Details</h2></div>
+      <div class="card-header"><h2><%= t(".details") %></h2></div>
       <div class="card-body">
         <%= form_with model: @workout_log do |f| %>
           <div class="mb-3">
-            <%= f.label :date, class: "form-label" %>
+            <%= f.label :date, t(".date"), class: "form-label" %>
             <%= f.date_field :date, class: "form-control", min: WorkoutLog::EARLIEST_DATE, max: Date.current %>
           </div>
           <div class="mb-3">
-            <%= f.label :notes, class: "form-label" %>
-            <%= f.text_area :notes, rows: 4, placeholder: "How did it go?", class: "form-control" %>
+            <%= f.label :notes, t(".notes"), class: "form-label" %>
+            <%= f.text_area :notes, rows: 4, placeholder: t(".how_did_it_go"), class: "form-control" %>
           </div>
-          <%= f.submit "Save details", class: "btn btn-light w-100", data: { turbo_submits_with: "Saving…" } %>
+          <%= f.submit t(".save_details"), class: "btn btn-light w-100", data: { turbo_submits_with: t(".saving") } %>
         <% end %>
       </div>
     </div>
@@ -136,8 +136,8 @@
 
 <%# Last on the page, away from the actions used while training. %>
 <div class="text-center mt-4">
-  <%= button_to "Delete workout", workout_log_path(@workout_log, from: ("dashboard" if from_dashboard?)), method: :delete, class: "btn btn-link text-danger",
-        form: { class: "delete-workout", data: { turbo_confirm: "Delete this workout and all its sets?" } } %>
+  <%= button_to t(".delete_workout"), workout_log_path(@workout_log, from: ("dashboard" if from_dashboard?)), method: :delete, class: "btn btn-link text-danger",
+        form: { class: "delete-workout", data: { turbo_confirm: t(".confirm_delete") } } %>
 </div>
 
 <%= render "shared/exercise_picker", url: workout_log_workout_log_exercises_path(@workout_log),

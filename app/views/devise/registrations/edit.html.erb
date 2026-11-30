@@ -1,33 +1,39 @@
-<h1>Account</h1>
+<h1><%= t(".title") %></h1>
 
 <%# Who is signed in, and what was in the user menu: on a phone this page is the bar's Account tab. %>
 <p class="text-muted mb-2">
-  Signed in as <strong><%= current_user.email %></strong>
-  <% if current_user.admin? %><span class="badge badge-soft">Admin</span><% end %>
+  <%= t(".signed_in_as_html", email: tag.strong(current_user.email)) %>
+  <% if current_user.admin? %><span class="badge badge-soft"><%= t(".admin") %></span><% end %>
 </p>
 <div class="d-flex flex-wrap gap-2 mb-4">
-  <%= link_to exercises_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> Exercises<% end %>
+  <%= link_to exercises_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> <%= t(".exercises") %><% end %>
   <% if current_user.admin? %>
-    <%= link_to admin_users_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-users" aria-hidden="true"></i> Users<% end %>
+    <%= link_to admin_users_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-users" aria-hidden="true"></i> <%= t(".users") %><% end %>
   <% end %>
   <%# Every user keeps the equipment and set tags (owner, 2026-12-01). %>
-  <%= link_to admin_equipment_items_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> Equipment<% end %>
-  <%= link_to admin_set_tags_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-tag" aria-hidden="true"></i> Set tags<% end %>
-  <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out<% end %>
+  <%= link_to admin_equipment_items_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> <%= t(".equipment") %><% end %>
+  <%= link_to admin_set_tags_path, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-tag" aria-hidden="true"></i> <%= t(".set_tags") %><% end %>
+  <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: "btn btn-light btn-sm" do %><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> <%= t(".log_out") %><% end %>
 </div>
 
 <%# Saved as soon as a box is ticked, without the password: only email and password need it. %>
 <section class="mb-4 pb-2 border-bottom">
-  <h2 class="h5 mt-0">Preferences</h2>
+  <h2 class="h5 mt-0"><%= t(".preferences") %></h2>
   <%= simple_form_for(resource, as: :user, url: preferences_path, method: :patch,
                       html: { data: { controller: "row-edit", row_edit_target: "form" } }) do |f| %>
-    <%= f.input :timer_auto_start, as: :boolean, label: "Start the workout timer automatically",
+    <%# Each language is named in its own words, so it is found whichever one the page is in. %>
+    <div class="mb-3">
+      <%= render "shared/choices", f:, field: :locale, label: t("preferences.language"), selected: current_user.locale,
+            id: "user_locale", choices: [["English", "en"], ["Português (Brasil)", "pt-BR"]],
+            data: { action: "change->row-edit#save" } %>
+    </div>
+    <%= f.input :timer_auto_start, as: :boolean, label: t(".timer_auto_start"),
                 input_html: { data: { action: "change->row-edit#save" } },
-                hint: "Opening today's workout starts it and its timer. Off, you press Start timer yourself." %>
-    <%= f.input :auto_warm_up, as: :boolean, label: "Tag the first set of each exercise as a warm-up",
+                hint: t(".timer_auto_start_hint") %>
+    <%= f.input :auto_warm_up, as: :boolean, label: t(".auto_warm_up"),
                 input_html: { data: { action: "change->row-edit#save" } },
-                hint: "The first set of an exercise each day starts with Warm-up ticked; untick it when it is not one." %>
-    <button type="submit" class="visually-hidden">Save preferences</button>
+                hint: t(".auto_warm_up_hint") %>
+    <button type="submit" class="visually-hidden"><%= t(".save_preferences") %></button>
   <% end %>
 </section>
 
@@ -38,33 +44,33 @@
     <%= f.input :email, required: true %>
 
     <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
+      <p><%= t(".waiting_confirmation", email: resource.unconfirmed_email) %></p>
     <% end %>
 
     <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
+                hint: t(".password_hint"),
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :password_confirmation,
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
+                hint: t(".current_password_hint"),
                 required: true,
                 input_html: { autocomplete: "current-password" } %>
   </div>
 
   <div class="form-actions">
-    <%= f.button :submit, "Update" %>
+    <%= f.button :submit, t(".update") %>
   </div>
 <% end %>
 
-<h2>Cancel my account</h2>
+<h2><%= t(".cancel_account") %></h2>
 
 <% if resource.last_admin? %>
-  <p class="text-muted">You are the only admin, so this account cannot be cancelled. Make someone else an admin first, on the Users page.</p>
+  <p class="text-muted"><%= t(".only_admin") %></p>
 <% else %>
-  <div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Delete your account? Your splits and workouts go with it. This cannot be undone.", turbo_confirm: "Delete your account? Your splits and workouts go with it. This cannot be undone." }, method: :delete %></div>
+  <div><%= t(".unhappy") %> <%= button_to t(".cancel_account"), registration_path(resource_name), data: { confirm: t(".confirm_cancel"), turbo_confirm: t(".confirm_cancel") }, method: :delete %></div>
 <% end %>
 
-<%= link_to "Back", :back %>
+<%= link_to t(".back"), :back %>

@@ -8,6 +8,11 @@ class SetTag < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 30 }, uniqueness: { case_sensitive: false }
 
+  # Its name in Portuguese, shown instead of the name to a user reading the app in Portuguese
+  # (LiftsHelper#name_text); empty, the name shows as typed.
+  normalizes :name_pt, with: ->(name) { name.squish.presence }
+  validates :name_pt, length: { maximum: 30 }
+
   # "Warm-up", "Warmup", "warm up": the tag an exercise's first set starts with when the user asks
   # for it (users.auto_warm_up).
   def warm_up?

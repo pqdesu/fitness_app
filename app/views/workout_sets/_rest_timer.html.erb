@@ -10,15 +10,15 @@
     <% if entry.rest_running? %>
       <%# rest_alert_controller.js asks before leaving the page while it runs. %>
       <span class="rest-label" data-rest-running="<%= workout_log_exercise_rest_path(entry) %>">
-        <i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Rest
+        <i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".rest") %>
         <strong class="rest-clock" role="timer" data-controller="timer" data-timer-start-value="<%= entry.rest_started_at.iso8601 %>" data-timer-format-value="short"><%= short_clock((Time.current - entry.rest_started_at).to_i) %></strong>
       </span>
-      <%= button_to rest_path, method: :patch, class: "btn btn-light", "aria-label": "Stop rest" do %><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop<% end %>
+      <%= button_to rest_path, method: :patch, class: "btn btn-light", "aria-label": t(".stop_rest") do %><i class="fa-solid fa-stop" aria-hidden="true"></i> <%= t(".stop") %><% end %>
     <% elsif entry.rest_ended_at %>
-      <span class="rest-label"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Rest <strong><%= duration_text((entry.rest_ended_at - entry.rest_started_at).round) %></strong></span>
-      <span class="text-muted small">goes with set <%= entry.workout_sets.size + 1 %></span>
+      <span class="rest-label"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".rest") %> <strong><%= duration_text((entry.rest_ended_at - entry.rest_started_at).round) %></strong></span>
+      <span class="text-muted small"><%= t(".goes_with", number: entry.workout_sets.size + 1) %></span>
     <% else %>
-      <%= button_to rest_path, class: "btn btn-light" do %><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Start rest<% end %>
+      <%= button_to rest_path, class: "btn btn-light" do %><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".start_rest") %><% end %>
     <% end %>
   </div>
 <% end %>

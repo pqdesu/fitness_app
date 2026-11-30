@@ -1,0 +1,85 @@
+# The Devise pages (sign in, sign up, passwords, unlocks, the Account page) and their emails.
+en:
+  devise:
+    shared:
+      links:
+        log_in: "Log in"
+        sign_up: "Sign up"
+        forgot_password: "Forgot your password?"
+        no_confirmation: "Didn't receive confirmation instructions?"
+        no_unlock: "Didn't receive unlock instructions?"
+        sign_in_with: "Sign in with %{provider}"
+    sessions:
+      new:
+        title: "Log in"
+        submit: "Log in"
+    registrations:
+      new:
+        title: "Sign up"
+        minimum: "%{count} characters minimum"
+        submit: "Sign up"
+      edit:
+        title: "Account"
+        signed_in_as_html: "Signed in as %{email}"
+        admin: "Admin"
+        exercises: "Exercises"
+        users: "Users"
+        equipment: "Equipment"
+        set_tags: "Set tags"
+        log_out: "Log out"
+        preferences: "Preferences"
+        timer_auto_start: "Start the workout timer automatically"
+        timer_auto_start_hint: "Opening today's workout starts it and its timer. Off, you press Start timer yourself."
+        auto_warm_up: "Tag the first set of each exercise as a warm-up"
+        auto_warm_up_hint: "The first set of an exercise each day starts with Warm-up ticked; untick it when it is not one."
+        save_preferences: "Save preferences"
+        waiting_confirmation: "Currently waiting confirmation for: %{email}"
+        password_hint: "leave it blank if you don't want to change it"
+        current_password_hint: "we need your current password to confirm your changes"
+        update: "Update"
+        cancel_account: "Cancel my account"
+        only_admin: "You are the only admin, so this account cannot be cancelled. Make someone else an admin first, on the Users page."
+        unhappy: "Unhappy?"
+        confirm_cancel: "Delete your account? Your splits and workouts go with it. This cannot be undone."
+        back: "Back"
+    passwords:
+      new:
+        title: "Forgot your password?"
+        submit: "Send me reset password instructions"
+      edit:
+        title: "Change your password"
+        new_password: "New password"
+        confirm_password: "Confirm your new password"
+        minimum: "%{count} characters minimum"
+        submit: "Change my password"
+    unlocks:
+      new:
+        title: "Resend unlock instructions"
+        submit: "Resend unlock instructions"
+    confirmations:
+      new:
+        title: "Resend confirmation instructions"
+        submit: "Resend confirmation instructions"
+    mailer:
+      password_change:
+        hello: "Hello %{email}!"
+        body: "We're contacting you to notify you that your password has been changed."
+      confirmation_instructions:
+        welcome: "Welcome %{email}!"
+        body: "You can confirm your account email through the link below:"
+        confirm: "Confirm my account"
+      reset_password_instructions:
+        hello: "Hello %{email}!"
+        body: "Someone has requested a link to change your password. You can do this through the link below."
+        change: "Change my password"
+        ignore: "If you didn't request this, please ignore this email."
+        unchanged: "Your password won't change until you access the link above and create a new one."
+      unlock_instructions:
+        hello: "Hello %{email}!"
+        locked: "Your account has been locked due to an excessive number of unsuccessful sign in attempts."
+        body: "Click the link below to unlock your account:"
+        unlock: "Unlock my account"
+      email_changed:
+        hello: "Hello %{email}!"
+        changing: "We're contacting you to notify you that your email is being changed to %{email}."
+        changed: "We're contacting you to notify you that your email has been changed to %{email}."

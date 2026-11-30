@@ -4,42 +4,60 @@
 exercises:
 - name: Bench press
   muscle_group: Chest
+  name_pt: Supino reto
 - name: Incline dumbbell press
   muscle_group: Chest
+  name_pt: Supino inclinado com halteres
 - name: Overhead press
   muscle_group: Shoulders
+  name_pt: Desenvolvimento
 - name: Lateral raise
   muscle_group: Shoulders
+  name_pt: Elevação lateral
 - name: Triceps pushdown
   muscle_group: Triceps
+  name_pt: Tríceps na polia
 - name: Pull-up
   muscle_group: Back
+  name_pt: Barra fixa
 - name: Barbell row
   muscle_group: Back
+  name_pt: Remada curvada
 - name: Lat pulldown
   muscle_group: Back
+  name_pt: Puxada alta
 - name: Barbell curl
   muscle_group: Biceps
+  name_pt: Rosca direta
 - name: Squat
   muscle_group: Legs
+  name_pt: Agachamento
 - name: Romanian deadlift
   muscle_group: Legs
+  name_pt: Levantamento terra romeno
 - name: Leg press
   muscle_group: Legs
+  name_pt: Leg press
 - name: Calf raise
   muscle_group: Legs
+  name_pt: Elevação de panturrilha
 - name: Plank
   muscle_group: Core
+  name_pt: Prancha
 - name: Pokemon
   muscle_group: Core
 - name: Treadmill
   muscle_group: Cardio
+  name_pt: Esteira
 - name: Stationary bike
   muscle_group: Cardio
+  name_pt: Bicicleta ergométrica
 - name: Stair climber
   muscle_group: Cardio
+  name_pt: Escada
 - name: Elliptical
   muscle_group: Cardio
+  name_pt: Elíptico
 users:
 - email: admin@example.com
   admin: true
@@ -48,24 +66,34 @@ users:
   exercises:
   - name: Seated Lateral Raise
     muscle_group: Shoulders
+    name_pt: Elevação lateral sentado
   - name: Upper back row
     muscle_group: Back
+    name_pt: Remada para costas superiores
   - name: Pec Fly
     muscle_group: Chest
+    name_pt: Crucifixo
   - name: Shoulder Press
     muscle_group: Shoulders
+    name_pt: Desenvolvimento
   - name: Front high pulldown
     muscle_group: Back
+    name_pt: Puxada alta frontal
   - name: Curl
     muscle_group: Biceps
+    name_pt: Rosca
   - name: Hip thrust
     muscle_group: Legs
+    name_pt: Elevação pélvica
   - name: Leg extension
     muscle_group: Legs
+    name_pt: Cadeira extensora
   - name: Adductor
     muscle_group: Legs
+    name_pt: Cadeira adutora
   - name: Crunch
     muscle_group: Core
+    name_pt: Abdominal
   splits:
   - name: PPL/UL
     days:
@@ -527,43 +555,65 @@ users:
 equipment:
 - name: Dumbbell
   kind: free_weights
+  name_pt: Halter
 - name: Barbell
   kind: free_weights
+  name_pt: Barra
 - name: Kettlebell
   kind: free_weights
+  name_pt: Kettlebell
 - name: EZ bar
   kind: free_weights
+  name_pt: Barra W
 - name: Weight plate
   kind: free_weights
+  name_pt: Anilha
 - name: Smith machine
   kind: machine
+  name_pt: Smith
 - name: Chest press
   kind: machine
+  name_pt: Supino máquina
 - name: Pec deck
   kind: machine
+  name_pt: Voador
 - name: Shoulder press
   kind: machine
+  name_pt: Desenvolvimento máquina
 - name: Lat pulldown
   kind: machine
+  name_pt: Puxada
 - name: Seated row
   kind: machine
+  name_pt: Remada sentada
 - name: Leg press
   kind: machine
+  name_pt: Leg press
 - name: Leg extension
   kind: machine
+  name_pt: Cadeira extensora
 - name: Leg curl
   kind: machine
+  name_pt: Mesa flexora
 - name: Hack squat
   kind: machine
+  name_pt: Hack
 - name: Cable crossover
   kind: machine
+  name_pt: Crossover
 - name: Plate loaded
   kind: machine_type
+  name_pt: Com anilhas
 - name: Pin loaded
   kind: machine_type
+  name_pt: Com placas
 - name: Cable
   kind: machine_type
+  name_pt: Polia
 set_tags:
 - name: Warm-up
+  name_pt: Aquecimento
 - name: Assisted
+  name_pt: Assistida
 - name: Drop set
+  name_pt: Drop set

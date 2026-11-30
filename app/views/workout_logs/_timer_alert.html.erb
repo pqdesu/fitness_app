@@ -9,18 +9,20 @@
   <div class="modal fade confirm-modal" id="timer-alert-modal" tabindex="-1" aria-labelledby="timer-alert-title"
        aria-describedby="timer-alert-detail" aria-hidden="true"
        data-controller="timer-alert" data-timer-alert-paused-value="<%= log.timer_paused? %>"
-       data-timer-alert-leave-value="<%= leave %>" data-timer-alert-url-value="<%= workout_log_timer_path(log) %>">
+       data-timer-alert-leave-value="<%= leave %>" data-timer-alert-url-value="<%= workout_log_timer_path(log) %>"
+       data-timer-alert-add-detail-value="<%= t(".add_detail") %>" data-timer-alert-leave-detail-value="<%= t(".leave_detail") %>"
+       data-timer-alert-stop-text-value="<%= t(".stop_timer") %>" data-timer-alert-resume-text-value="<%= t(".resume") %>">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body">
           <span class="confirm-icon timer-alert-icon"><i class="fa-solid fa-pause" aria-hidden="true" data-timer-alert-target="icon"></i></span>
-          <h2 class="confirm-title" id="timer-alert-title">Your timer is paused</h2>
+          <h2 class="confirm-title" id="timer-alert-title"><%= t(".title") %></h2>
           <p class="confirm-detail" id="timer-alert-detail" data-timer-alert-target="detail"></p>
           <div class="confirm-actions">
             <button type="button" class="btn btn-light" data-timer-alert-target="secondary"
-                    data-action="timer-alert#choose" data-timer-alert-choice-param="secondary">Keep paused</button>
+                    data-action="timer-alert#choose" data-timer-alert-choice-param="secondary"><%= t(".keep_paused") %></button>
             <button type="button" class="btn btn-primary" data-timer-alert-target="primary"
-                    data-action="timer-alert#choose" data-timer-alert-choice-param="primary">Resume</button>
+                    data-action="timer-alert#choose" data-timer-alert-choice-param="primary"><%= t(".resume") %></button>
           </div>
         </div>
       </div>

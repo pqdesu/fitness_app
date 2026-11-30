@@ -13,7 +13,9 @@ module Admin
     def create
       @item = EquipmentItem.new(item_params)
       if @item.save
-        redirect_to admin_equipment_items_path, notice: "#{@item.name} added to #{EquipmentItem::KINDS[@item.kind].downcase}."
+        kind = t("flash.admin.equipment_items.create.kinds.#{@item.kind}")
+        redirect_to admin_equipment_items_path,
+                    notice: t("flash.admin.equipment_items.create.added", name: helpers.name_text(@item.name), kind:)
       else
         @items = EquipmentItem.order(:name).group_by(&:kind)
         render :index, status: :unprocessable_content
@@ -25,7 +27,8 @@ module Admin
 
     def update
       if @item.update(item_params)
-        redirect_to admin_equipment_items_path, notice: "#{@item.name} saved."
+        redirect_to admin_equipment_items_path,
+                    notice: t("flash.admin.equipment_items.update.saved", name: helpers.name_text(@item.name))
       else
         render :edit, status: :unprocessable_content
       end
@@ -33,7 +36,9 @@ module Admin
 
     def destroy
       @item.destroy!
-      redirect_to admin_equipment_items_path, notice: "#{@item.name} deleted.", status: :see_other
+      redirect_to admin_equipment_items_path,
+                  notice: t("flash.admin.equipment_items.destroy.deleted", name: helpers.name_text(@item.name)),
+                  status: :see_other
     end
 
     private
@@ -43,7 +48,7 @@ module Admin
     end
 
     def item_params
-      params.expect(equipment_item: [:name, :kind])
+      params.expect(equipment_item: [:name, :name_pt, :kind])
     end
   end
 end

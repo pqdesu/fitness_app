@@ -17,28 +17,28 @@
 <%= form_with model: [parent, CardioEntry.new], url:, class: "row g-2 align-items-end inline-form set-form cardio-form",
       data: { alert_when_paused: "add" } do |f| %>
   <div class="col-6">
-    <%= f.label :incline, "Incline %", class: "form-label", for: "incline_#{suffix}" %>
+    <%= f.label :incline, t(".incline"), class: "form-label", for: "incline_#{suffix}" %>
     <%= f.number_field :incline, value: weight_number(last&.incline), step: "any", placeholder: "–", inputmode: "decimal",
           class: "form-control", id: "incline_#{suffix}" %>
   </div>
   <div class="col-6">
-    <%= f.label :speed, "Speed km/h", class: "form-label", for: "speed_#{suffix}" %>
+    <%= f.label :speed, t(".speed"), class: "form-label", for: "speed_#{suffix}" %>
     <%= f.number_field :speed, value: weight_number(last&.speed), step: "any", min: 0, placeholder: "–", inputmode: "decimal",
           class: "form-control", id: "speed_#{suffix}" %>
   </div>
   <% unless running %>
   <div class="col-3">
-    <%= f.label :minutes, "Min", class: "form-label", for: "minutes_#{suffix}" %>
+    <%= f.label :minutes, t(".min"), class: "form-label", for: "minutes_#{suffix}" %>
     <%# Not required: a row under a minute is typed in seconds alone; an empty time is refused by the row. %>
     <%= f.number_field :minutes, value: minutes, min: 0, placeholder: "0", inputmode: "numeric", class: "form-control", id: "minutes_#{suffix}" %>
   </div>
   <div class="col-3">
-    <%= f.label :seconds, "Sec", class: "form-label", for: "seconds_#{suffix}" %>
+    <%= f.label :seconds, t(".sec"), class: "form-label", for: "seconds_#{suffix}" %>
     <%= f.number_field :seconds, value: seconds && format("%02d", seconds), min: 0, max: 59, placeholder: "0", inputmode: "numeric", class: "form-control", id: "seconds_#{suffix}" %>
   </div>
   <% end %>
   <div class="<%= running ? "col-12" : "col-6" %> d-grid">
-    <%= f.button class: "btn btn-primary" do %><% if running %><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop and add<% else %><i class="fa-solid fa-plus" aria-hidden="true"></i> Add<% end %><% end %>
+    <%= f.button class: "btn btn-primary" do %><% if running %><i class="fa-solid fa-stop" aria-hidden="true"></i> <%= t(".stop_and_add") %><% else %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add") %><% end %><% end %>
   </div>
 <% end %>
 </div>

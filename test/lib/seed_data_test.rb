@@ -64,6 +64,26 @@ class SeedDataTest < ActiveSupport::TestCase
     assert_equal first, @path.read, "a database loaded from the file dumps the same file"
   end
 
+  test "Portuguese names go into the file and come back, and loading only fills a missing one" do
+    @bench.update!(name_pt: "Supino reto")
+    @fly.update!(name_pt: "Crucifixo")
+    @warm_up.update!(name_pt: "Aquecimento")
+    EquipmentItem.sole.update!(name_pt: "Voador")
+    SeedData.dump(@path)
+
+    [WorkoutLog, WorkoutDayMove, Split, Exercise, User, EquipmentItem, SetTag].each { |model| model.find_each(&:destroy!) }
+    SeedData.load(@path)
+    assert_equal ["Supino reto", "Crucifixo", "Aquecimento", "Voador"],
+                 [Exercise.shared.sole.name_pt, Exercise.find_by!(name: "Pec fly").name_pt, SetTag.sole.name_pt, EquipmentItem.sole.name_pt]
+
+    # one the database has is kept; a missing one is added
+    SetTag.sole.update!(name_pt: "Aquecer")
+    Exercise.find_by!(name: "Pec fly").update!(name_pt: nil)
+    SeedData.load(@path)
+    assert_equal "Aquecer", SetTag.sole.name_pt
+    assert_equal "Crucifixo", Exercise.find_by!(name: "Pec fly").name_pt
+  end
+
   test "a set's rest goes into the file and comes back, measured or about so many minutes" do
     first, second = log_upper(Date.new(2026, 11, 16)).workout_log_exercises.order(:id).map { |entry| entry.workout_sets.find_by(set_number: 2) }
     first.update!(rest_seconds: 135)

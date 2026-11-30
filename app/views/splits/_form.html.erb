@@ -1,10 +1,10 @@
 <div class="card form-card">
   <div class="card-body">
     <%= simple_form_for split do |f| %>
-      <%= f.input :name, placeholder: "e.g. Push / Pull / Legs", autofocus: true %>
+      <%= f.input :name, placeholder: t(".name_placeholder"), autofocus: true %>
       <div class="form-actions">
-        <%= f.button :submit, (split.persisted? ? "Save split" : "Create split"), class: "btn-primary", data: { turbo_submits_with: "Saving…" } %>
-        <%= link_to "Cancel", (split.persisted? ? split : splits_path), class: "btn btn-light" %>
+        <%= f.button :submit, (split.persisted? ? t(".save") : t(".create")), class: "btn-primary", data: { turbo_submits_with: t(".saving") } %>
+        <%= link_to t(".cancel"), (split.persisted? ? split : splits_path), class: "btn btn-light" %>
       </div>
     <% end %>
   </div>

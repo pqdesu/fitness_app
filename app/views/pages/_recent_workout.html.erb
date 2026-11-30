@@ -6,12 +6,12 @@
 <li class="recent-row">
   <%= link_to workout_log_path(log, from: "dashboard"), class: "recent-link" do %>
     <span class="recent-summary">
-      <span class="row-title"><%= log.workout %></span>
+      <span class="row-title"><%= name_text(log.workout) %></span>
       <span class="text-muted small"><%= short_date log.date %> · <%= sets_and_time(summary.sets, summary.cardio_seconds) %></span>
     </span>
     <% if log.rest_day? || (log.workout_day && log.workout_day.split != active_split) %>
       <span class="recent-chips">
-        <% if log.rest_day? %><span class="chip chip-rest">Rest day</span><% end %>
+        <% if log.rest_day? %><span class="chip chip-rest"><%= t(".rest_day") %></span><% end %>
         <% if log.workout_day && log.workout_day.split != active_split %><%= split_chip log.workout_day.split, active_split %><% end %>
       </span>
     <% end %>

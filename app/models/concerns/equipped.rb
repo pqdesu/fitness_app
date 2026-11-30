@@ -29,13 +29,16 @@ module Equipped
   end
 
   # "Dumbbell", "Free weights", "Plate loaded Pec Deck · MTorture", "Machine · MTorture", "Bodyweight".
-  def equipment_label
+  # A block, given, turns each saved name into the reader's language (LiftsHelper#equipment_text);
+  # the brand is the user's own words and stays as typed.
+  def equipment_label(&translate)
+    translate ||= :itself.to_proc
     case equipment
     when "machine"
-      machine = [machine_type, equipment_name].compact.join(" ").presence || EQUIPMENT["machine"]
+      machine = [machine_type, equipment_name].compact.map(&translate).join(" ").presence || translate.call(EQUIPMENT["machine"])
       [machine, machine_brand].compact.join(" · ")
-    when "free_weights" then equipment_name || EQUIPMENT["free_weights"]
-    else EQUIPMENT.fetch(equipment, equipment)
+    when "free_weights" then translate.call(equipment_name || EQUIPMENT["free_weights"])
+    else translate.call(EQUIPMENT.fetch(equipment, equipment))
     end
   end
 

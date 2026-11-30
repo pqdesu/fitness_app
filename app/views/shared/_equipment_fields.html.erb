@@ -11,29 +11,29 @@
 <% pills = lambda do |kind, field|
      names = equipment_names(kind)
      names |= [object[field]] if object[field].present? && object.equipment == (kind == "machine_type" ? "machine" : kind)
-     [["Not set", ""], *names.map { |name| [name, name] }] if names.any?
+     [[t(".not_set"), ""], *names.map { |name| [name_text(name), name] }] if names.any?
    end %>
 <div class="equipment-fields" data-controller="reveal">
-  <%= render "shared/choices", f:, field: :equipment, label: "Equipment", selected: object.equipment,
-        id: "#{base}_equipment", choices: Equipped::EQUIPMENT.invert.to_a,
+  <%= render "shared/choices", f:, field: :equipment, label: t(".equipment"), selected: object.equipment,
+        id: "#{base}_equipment", choices: Equipped::EQUIPMENT.map { |value, text| [name_text(text), value] },
         data: { reveal_target: "source", action: "reveal#toggle" } %>
   <%# Hidden from the start when not chosen, so nothing flickers before reveal_controller.js runs. %>
   <div data-reveal-target="panel" data-reveal-value="free_weights" <%= "hidden" unless object.equipment == "free_weights" %>>
     <% if (choices = pills.("free_weights", :equipment_name)) %>
-      <%= render "shared/choices", f:, field: :equipment_name, label: "Free weight", selected: object.equipment_name.to_s,
+      <%= render "shared/choices", f:, field: :equipment_name, label: t(".free_weight"), selected: object.equipment_name.to_s,
             id: "#{base}_free_weight", choices:, fold: true %>
     <% end %>
   </div>
   <div data-reveal-target="panel" data-reveal-value="machine" <%= "hidden" unless object.machine? %>>
     <% if (choices = pills.("machine_type", :machine_type)) %>
-      <%= render "shared/choices", f:, field: :machine_type, label: "Type of machine", selected: object.machine_type.to_s,
+      <%= render "shared/choices", f:, field: :machine_type, label: t(".machine_type"), selected: object.machine_type.to_s,
             id: "#{base}_machine_type", choices:, fold: true %>
     <% end %>
     <% if (choices = pills.("machine", :equipment_name)) %>
-      <%= render "shared/choices", f:, field: :equipment_name, label: "Machine", selected: object.equipment_name.to_s,
+      <%= render "shared/choices", f:, field: :equipment_name, label: t(".machine"), selected: object.equipment_name.to_s,
             id: "#{base}_machine", choices:, fold: true %>
     <% end %>
-    <%= f.label :machine_brand, "Machine brand", class: "form-label mt-3", for: "#{base}_machine_brand" %>
-    <%= f.text_field :machine_brand, value: object.machine_brand, placeholder: "e.g. Brand name", class: "form-control", id: "#{base}_machine_brand" %>
+    <%= f.label :machine_brand, t(".machine_brand"), class: "form-label mt-3", for: "#{base}_machine_brand" %>
+    <%= f.text_field :machine_brand, value: object.machine_brand, placeholder: t(".brand_placeholder"), class: "form-control", id: "#{base}_machine_brand" %>
   </div>
 </div>

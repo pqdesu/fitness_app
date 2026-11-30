@@ -6,7 +6,12 @@ class EquipmentItem < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish.presence }
 
   validates :name, presence: true, length: { maximum: 60 }, uniqueness: { scope: :kind, case_sensitive: false }
-  validates :kind, inclusion: { in: KINDS.keys, message: "must be one of the listed kinds" }
+
+  # Its name in Portuguese, shown instead of the name to a user reading the app in Portuguese
+  # (LiftsHelper#name_text); empty, the name shows as typed.
+  normalizes :name_pt, with: ->(name) { name.squish.presence }
+  validates :name_pt, length: { maximum: 60 }
+  validates :kind, inclusion: { in: KINDS.keys, message: :not_listed }
 
   def self.names(kind)
     where(kind:).order(:name).pluck(:name)
