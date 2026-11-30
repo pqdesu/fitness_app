@@ -16,7 +16,7 @@ $fa-font-display: swap;
 @import "font-awesome/core";
 // Only the icons the views use: test/lib/icons_test.rb fails when a view names one missing from this list.
 $fa-used-icons: (
-  "arrow-left", "arrow-right", "arrow-up", "arrow-down", "arrows-left-right", "check", "chevron-down",
+  "arrow-left", "arrow-right", "arrow-up", "arrow-down", "check", "chevron-down",
   "chevron-left", "chevron-right", "circle-check", "circle-exclamation", "circle-question", "clipboard-list",
   "clock", "clock-rotate-left", "dumbbell", "ellipsis", "grip-vertical", "house", "layer-group",
   "note-sticky", "pause", "pen", "person-running", "play", "plus", "right-from-bracket", "stop",

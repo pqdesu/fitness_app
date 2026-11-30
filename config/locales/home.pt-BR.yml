@@ -48,15 +48,10 @@ pt-BR:
       start_workout: "Iniciar treino"
       continue_cardio: "Continuar cardio"
       cardio: "Cardio"
-      last_time_html: "Última vez · %{link}&nbsp;·"
-      exercises_dot_html:
-        one: "%{count} exercício&nbsp;·"
-        other: "%{count} exercícios&nbsp;·"
+      last_time_html: "Última vez · %{link}"
       exercises:
         one: "%{count} exercício"
         other: "%{count} exercícios"
-      from_deleted_split: "· %{workout}, de uma divisão excluída"
-      in_split: "· %{workout} em %{split}"
       nothing_planned: "Nenhum treino planejado para %{day} nesta divisão."
       logged_today_html: "Registrado hoje · %{link}"
       workout_and_detail_html: "%{workout}, %{detail}"
@@ -69,24 +64,15 @@ pt-BR:
       never_logged: "Você ainda não registrou um treino de %{workout} antes de hoje. Suas séries mais pesadas aparecerão aqui da próxima vez."
     recent_workout:
       rest_day: "Dia de descanso"
-      no_exercises: "Nenhum exercício neste treino."
-      set_number: "Série %{number}"
-      no_sets: "Sem séries"
-      open_workout: "Abrir treino"
     week_moves:
       moved_this_week: "Movido nesta semana"
       back_to_plan: "Voltar ao plano"
-      move_a_workout: "Mover um treino"
-    week_overview:
-      this_week: "Esta semana"
-      rest: "Descanso"
     dashboard:
-      exercises: "Exercícios"
       change: "Trocar"
+      move: "Mover"
       active_split: "Divisão ativa"
       recent_workouts: "Treinos recentes"
       history: "Histórico"
-      no_workouts: "Nenhum treino registrado ainda. Abra um dia de treino, abra um exercício e adicione sua primeira série."
     home:
       headline_html: "Planeje seu treino.<br>Registre cada série."
       intro: "Monte suas próprias divisões, escolha os exercícios de cada dia da semana e registre as repetições e o peso de cada série que você fizer."

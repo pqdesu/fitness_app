@@ -22,9 +22,10 @@ class PolishDataFlowTest < FlowTest
     get workout_logs_path
     assert_select ".history-counts", text: "Nothing logged"
 
+    # Home's Recent workouts leave them out; History still lists them
     get root_path
-    assert_select ".recent-summary", text: /Timer only|Nothing logged/
-    assert_no_match(/0 exercises|0 sets/, response.body.scan(/class="recent-summary".*?<\/span>\s*<\/span>/m).join)
+    assert_select ".recent-row", 0
+    assert_no_match(/Timer only|Nothing logged/, response.body)
   end
 
   test "the exercise page says what was done last time, not on cardio or when there is none" do

@@ -21,6 +21,7 @@ pt-BR:
         title: "Conta"
         signed_in_as_html: "Conectado como %{email}"
         admin: "Admin"
+        exercises: "Exercícios"
         users: "Usuários"
         equipment: "Equipamentos"
         set_tags: "Etiquetas de série"

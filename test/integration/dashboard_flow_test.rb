@@ -2,7 +2,7 @@ require "test_helper"
 
 # The dashboard: calendar, this week, the Today box and the recent workouts.
 class DashboardFlowTest < FlowTest
-  test "the dashboard has a weekly summary with the days behind a toggle, and no totals boxes" do
+  test "the dashboard has no weekly summary or day list, and no totals boxes" do
     sign_in @user
     split = @user.splits.create!(name: "PPL")
     push = split.workout_days.create!(day: "Push", weekday: 1)
@@ -10,11 +10,9 @@ class DashboardFlowTest < FlowTest
     travel_to Time.zone.local(2026, 11, 16, 12) do
       get root_path
       assert_select ".stat-tile", 0
-      assert_equal %w[0 0 0 –], css_select(".week-summary dd").map { |n| n.text.squish }
-      assert_select ".week-overview-days li", 7
-      assert_select ".week-overview-days li.is-today .week-overview-name", "Mon"
-      assert_select ".week-overview .toggle-days[data-bs-target='#week-days'][aria-expanded=false]", 1
-      assert_select "#week-days.collapse:not(.show) .week-overview-days", 1
+      # the week is the strip only; its totals are on the Month page
+      assert_select ".week-overview, .week-summary, .week-overview-days", 0
+      assert_select ".week .week-day", 7
       # nothing done yet: no counts on the workout's page
       get workout_day_path(push, date: Date.current)
       assert_select ".day-counts", 0
@@ -28,14 +26,9 @@ class DashboardFlowTest < FlowTest
       push.workout_logs.create!(date: Date.new(2026, 11, 9)).workout_log_exercises.create!(name: "Old").workout_sets.create!(reps_completed: 5, weight_used: 200)
 
       get root_path
-      # workouts, exercises, sets, top weight
-      assert_equal ["1", "2", "3", "72.5 kg"], css_select(".week-summary dd").map { |n| n.text.squish }
-      assert_select ".week-overview-days li.has-workout", 1
-      assert_select ".week-overview-days a[href=?]", workout_log_path(log, from: "dashboard"), text: "Push"
-      # each day says how many exercises and sets it had
-      assert_select ".week-overview-days li.has-workout .small", "2 exercises · 3 sets"
+      assert_select ".week-overview, .week-summary, .week-overview-days", 0
       assert_select ".today", /Logged today · 2 exercises · 3 sets · top 72.5 kg/
-      assert_select ".today a.btn-primary[href=?]", workout_day_path(push, date: Date.current), text: "Continue"
+      assert_select ".today .today-foot a.btn-primary.w-100[href=?]", workout_day_path(push, date: Date.current), text: "Continue"
 
       # the workout's own page says so at the top
       get workout_day_path(push, date: Date.current)
@@ -65,7 +58,7 @@ class DashboardFlowTest < FlowTest
     assert_redirected_to workout_logs_path
   end
 
-  test "a recent workout is a dropdown: heaviest set per exercise as pills that open the rest of the sets" do
+  test "a recent workout is one link to its workout, with no panel" do
     sign_in @user
     split = @user.splits.create!(name: "PPL")
     push = split.workout_days.create!(day: "Push", weekday: 1)
@@ -78,26 +71,15 @@ class DashboardFlowTest < FlowTest
     travel_to Time.zone.local(2026, 11, 16, 12) do
       get root_path
       row = ".recent-row"
-      # collapsed summary: name, date and sets, split
-      assert_select "#{row} .recent-toggle[aria-expanded=false][data-bs-target='#recent-log-#{log.id}']", 1
-      assert_select "#{row} .recent-toggle", /Push\s+Mon 16 Nov · 2 sets/
+      # the row is one link to the workout: name, date and sets, a chevron
+      assert_select "#{row} a.recent-link[href=?]", workout_log_path(log, from: "dashboard"), 1
+      assert_select "#{row} a.recent-link", /Push\s+Mon 16 Nov · 2 sets/
+      assert_select "#{row} a.recent-link i.fa-chevron-right", 1
       # the active split's name says nothing there: no chip for it
-      assert_select "#{row} .recent-toggle .chip", 0
-      assert_select "#recent-log-#{log.id}.collapse:not(.show)", 1
-      # the whole row is not a link any more: the only link out is "Open workout"
-      assert_select "#{row} a.stretched-link", 0
-      assert_select "#recent-log-#{log.id} a[href=?]", workout_log_path(log, from: "dashboard"), text: /Open workout/
-      assert_select "#recent-log-#{log.id} .recent-counts", "1 exercise · 2 sets"
-      assert_select "#recent-log-#{log.id} .recent-notes", "Felt strong"
-      # its exercises start closed behind "Show exercises", like the week's days
-      assert_select "#recent-log-#{log.id} .toggle-days[data-bs-target='#recent-log-#{log.id}-lifts'][aria-expanded=false]", text: /Show exercises/
-      assert_select "#recent-log-#{log.id}-lifts.collapse:not(.show) .lift-pill", 2
-      # an exercise is a pill with its heaviest set; it opens every set in order
-      assert_select ".lift-pill[data-bs-target='#recent-lift-#{bench.id}'] .top-set", "80 kg × 5 reps"
-      assert_equal ["Set 1 60 kg × 10 reps", "Set 2 80 kg × 5 reps"],
-                   css_select("#recent-lift-#{bench.id} li").map { |n| n.text.squish }
-      # an exercise without sets has nothing to open
-      assert_select ".lift-pill.is-empty", /Cable fly\s+No sets/
+      assert_select "#{row} .recent-link .chip", 0
+      # no panel, no nested folds, no button
+      assert_select "#{row} [data-bs-toggle], #{row} .collapse, #{row} .lift-pill, #{row} button", 0
+      assert_select "#{row}", text: /Felt strong|Cable fly|Open workout/, count: 0
     end
   end
 
@@ -128,11 +110,14 @@ class DashboardFlowTest < FlowTest
       assert_select ".week .week-day.is-today.is-set .week-label", "Push"
 
       # today's workout, nothing logged before
-      assert_select ".page-header h1", "Monday, November 16"
-      assert_select ".today .eyebrow", false # the page heading has the date
+      assert_select ".today h1.today-title", "Push day"
+      assert_select ".today .today-date", "Mon 16 Nov"
+      assert_select ".page-header", 0 # the Today card is the page heading
+      assert_select ".today .eyebrow", false
       assert_select ".today-title", "Push day"
       # nothing is logged yet, so the button starts the workout by opening its day, on today's date
-      assert_select ".today a.btn-primary[href=?]", workout_day_path(push, date: Date.current), text: "Start workout"
+      assert_select ".today .today-foot a.btn.btn-primary.w-100[href=?]", workout_day_path(push, date: Date.current), text: "Start workout"
+      assert_select ".today .today-header a", 0
       assert_equal 0, WorkoutLog.count
       assert_select ".today", /not logged a Push session before today/
       assert_select ".last-lifts", 0
@@ -152,9 +137,10 @@ class DashboardFlowTest < FlowTest
       push.workout_logs.create!(date: Date.current).workout_log_exercises.create!(name: "Today lift")
 
       get root_path
-      assert_select ".today-last a[href=?]", workout_log_path(last, from: "dashboard"), text: "Monday, November 9"
-      # with how many exercises and sets it had, as today's workout says once it has sets
-      assert_select ".today-last .last-counts", "2 exercises\u00a0· 5 sets"
+      assert_select ".today-last a[href=?]", workout_log_path(last, from: "dashboard"), text: "Mon 9 Nov"
+      # only the date: no counts and no source, the card has them
+      assert_select ".today-last", /\ALast time · Mon 9 Nov\z/
+      assert_select ".today-last .last-counts, .today-last .last-source", 0
       assert_equal ["Bench press", "Dips"], css_select(".last-lifts .row-title").map(&:text)
       # last time's exercises start closed behind "Show exercises"
       assert_select ".today .toggle-days[data-bs-target='#last-lifts-list'][aria-expanded=false]", text: /Show exercises/
@@ -205,9 +191,10 @@ class DashboardFlowTest < FlowTest
       get root_path
 
       # the ring is around the split only; today's exercises are in their own box above it
-      assert_select ".split-card.is-active .week", 1
-      assert_select ".split-card.is-active .today, .split-card.is-active .last-lifts", 0
-      assert_select ".card.today:has(+ .split-card.is-active) .last-lifts", 1
+      assert_select ".split-card.is-active", 0 # no active ring on Home
+      assert_select ".split-card .week", 1
+      assert_select ".split-card .today, .split-card .last-lifts", 0
+      assert_select ".card.today:has(+ .split-card) .last-lifts", 1
 
       # opened from the dashboard, last time's workout goes back to the dashboard
       get workout_log_path(last, from: "dashboard")
@@ -230,8 +217,8 @@ class DashboardFlowTest < FlowTest
 
       get root_path
       assert_select ".today-title", "Lower day"
-      assert_select ".today-last a[href=?]", workout_log_path(legs_log, from: "dashboard"), text: "Thursday, November 19"
-      assert_select ".today-last .last-source", /Legs in PPL/
+      assert_select ".today-last a[href=?]", workout_log_path(legs_log, from: "dashboard"), text: "Thu 19 Nov"
+      assert_select ".today-last .last-source", 0
       assert_equal ["Squat"], css_select(".last-lifts .row-title").map(&:text)
       assert_equal ["100 kg × 5 reps"], css_select(".last-lifts .top-set").map { |n| n.text.squish }
     end
@@ -251,6 +238,35 @@ class DashboardFlowTest < FlowTest
       assert_select ".week .week-day.is-today.is-set", 0
       assert_select ".week .week-day.is-today", 1
     end
+  end
+
+  test "Recent workouts list at most three, leave out an empty workout, and are not there without any" do
+    sign_in @user
+    day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
+    get root_path
+    assert_select ".recent-list", 0
+    assert_select "h2", text: "Recent workouts", count: 0
+
+    (1..4).each do |n|
+      day.workout_logs.create!(date: Date.current - n).workout_log_exercises.create!(name: "Bench").workout_sets.create!(reps_completed: 8)
+    end
+    # a timer-only workout, the newest of all, is left out
+    WorkoutLog.create!(user: @user, workout_day: day, date: Date.current, started_at: Time.current)
+    get root_path
+    assert_select ".recent-row", 3
+    assert_equal [1, 2, 3].map { |n| ApplicationController.helpers.short_date(Date.current - n) },
+                 css_select(".recent-row .text-muted").map { |n| n.text.split(" · ").first }
+    assert_select ".recent-row", text: /Timer only/, count: 0
+  end
+
+  test "with no split Home has only the way to create one: no calendar, no recent workouts" do
+    sign_in @user
+    get root_path
+    assert_select "h1", /\w+, \w+ \d+/
+    assert_select "a[href=?]", new_split_path, text: "Create your first split"
+    assert_select ".calendar-card, .calendar-legend, .recent-list, .empty-state p", text: /No workouts logged yet/, count: 0
+    assert_select ".calendar-card", 0
+    assert_select "h2", text: "Recent workouts", count: 0
   end
 
   test "a workout logged in a split that was deleted is still last time's workout" do
@@ -275,8 +291,8 @@ class DashboardFlowTest < FlowTest
     travel_to Time.zone.local(2026, 11, 17, 12) do
       get root_path
       assert_select ".today-title", "Push day"
-      assert_select ".today-last a[href=?]", workout_log_path(log, from: "dashboard"), text: "Monday, November 16"
-      assert_select ".today-last .last-source", /from a deleted split/
+      assert_select ".today-last a[href=?]", workout_log_path(log, from: "dashboard"), text: "Mon 16 Nov"
+      assert_select ".today-last .last-source", 0
       assert_equal ["Bench press"], css_select(".last-lifts .row-title").map(&:text)
       assert_equal ["60 kg × 8 reps"], css_select(".last-lifts .top-set").map { |n| n.text.squish }
 
@@ -312,7 +328,7 @@ class DashboardFlowTest < FlowTest
       assert_select "body[data-time-zone=?][data-reloadable=true]", "America/Sao_Paulo"
       assert_select ".calendar-card h2", "November 2026"
       assert_select ".calendar-day.is-today", text: "30"
-      assert_select ".page-header h1", "Monday, November 30"
+      assert_select ".today-date", "Mon 30 Nov"
       assert_select ".today-title", "Push day"
 
       # sets are logged under the user's own date too
@@ -371,7 +387,7 @@ class DashboardFlowTest < FlowTest
       assert_select "#today-lifts-list.collapse:not(.show) .today-lifts", 1
       # last time is still one tap away, but its sets no longer stand in for today's
       assert_select ".last-lifts", 0
-      assert_select ".today-previous a[href=?]", workout_log_path(last, from: "dashboard"), text: "Sunday, November 15"
+      assert_select ".today-previous a[href=?]", workout_log_path(last, from: "dashboard"), text: "Sun 15 Nov"
     end
   end
 
@@ -382,8 +398,8 @@ class DashboardFlowTest < FlowTest
 
     travel_to Time.zone.local(2026, 11, 16, 12) do
       get root_path
-      assert_select ".calendar-card h2 button.calendar-toggle[data-bs-target='#calendar-body'][aria-expanded=true]", "November 2026"
-      assert_select ".calendar-card #calendar-body.collapse.show .calendar", 1
+      assert_select ".calendar-card h2 button.calendar-toggle[data-bs-target='#calendar-body'][aria-expanded=false]", "November 2026"
+      assert_select ".calendar-card #calendar-body.collapse:not(.show) .calendar", 1
       assert_select ".calendar-card a[href=?]", dashboard_month_path, text: "Month"
 
       get dashboard_month_path
@@ -458,8 +474,7 @@ class DashboardFlowTest < FlowTest
       assert_select "a.calendar-day.is-planned.has-workout", text: "18"
       assert_select ".week .week-day.is-extra", 1
       assert_select ".week .week-day.is-set.is-today", 1
-      # the week's list leaves out the empty workout of today
-      assert_select ".week-overview-days li.is-today", text: /Rest/
+      assert_select ".week-overview", 0
 
       # the split page shows only the plan
       get split_path(split)
@@ -472,15 +487,15 @@ class DashboardFlowTest < FlowTest
     sign_in @user
     @user.splits.create!(name: "PPL")
     other = @user.splits.create!(name: "Upper Lower").workout_days.create!(day: "Upper", weekday: 2)
-    other.workout_logs.create!(date: Date.current).workout_log_exercises.create!(name: "Row")
+    other.workout_logs.create!(date: Date.current).workout_log_exercises.create!(name: "Row").workout_sets.create!(reps_completed: 8)
     get root_path
-    assert_select ".recent-row .recent-toggle .chip[title=?]", "Upper Lower", text: "Upper Lower"
+    assert_select ".recent-row .recent-link .chip[title=?]", "Upper Lower", text: "Upper Lower"
     # it stands out: the solid split chip, with the Splits icon, and says so to a screen reader
-    assert_select ".recent-toggle .chip.chip-split[aria-label=?] i.fa-layer-group[aria-hidden=true]", "From another split: Upper Lower"
+    assert_select ".recent-link .chip.chip-split[aria-label=?] i.fa-layer-group[aria-hidden=true]", "From another split: Upper Lower"
 
     # History marks it the same way, while a workout of the active split keeps the plain chip there
     ppl = @user.splits.find_by!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
-    ppl.workout_logs.create!(date: Date.current - 1).workout_log_exercises.create!(name: "Bench")
+    ppl.workout_logs.create!(date: Date.current - 1).workout_log_exercises.create!(name: "Bench").workout_sets.create!(reps_completed: 8)
     get workout_logs_path
     assert_select ".history-line .chip.chip-split[title=?] i.fa-layer-group", "Upper Lower"
     assert_select ".history-line .chip:not(.chip-split)", text: "PPL"
@@ -492,7 +507,7 @@ class DashboardFlowTest < FlowTest
     @user.splits.create!(name: "Main") # the active split, whose chip Recent workouts leave out
     day = @user.splits.create!(name: name).workout_days.create!(day: "Push", weekday: 1)
     log = day.workout_logs.create!(date: Date.current)
-    log.workout_log_exercises.create!(name: "Bench press")
+    log.workout_log_exercises.create!(name: "Bench press").workout_sets.create!(reps_completed: 8)
     get root_path
     assert_select ".recent-chips .chip[title=?]", name
     get workout_logs_path

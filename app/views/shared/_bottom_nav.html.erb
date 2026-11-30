@@ -4,7 +4,7 @@
     renders it after <main>, so a keyboard reaches the page before the tabs. %>
 <% tabs = nav_sections(phone: true).map { |label, path, icon, active| [label, path, tag.i(class: "fa-solid fa-#{icon}", aria: { hidden: true }), active] } %>
 <% tabs << [t(".account"), edit_user_registration_path, tag.span(current_user.email.first.upcase, class: "user-initial"),
-            controller_path == "users/registrations" || controller_path.start_with?("admin/")] %>
+            controller_path == "users/registrations" || controller_path.start_with?("admin/") || controller_name == "exercises"] %>
 <nav class="bottom-nav fixed-bottom d-md-none" aria-label="<%= t(".sections") %>">
   <% tabs.each do |label, path, icon, active| %>
     <%= link_to path, class: class_names("bottom-nav-item", active:), aria: { current: ("page" if active) } do %>

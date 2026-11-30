@@ -18,7 +18,8 @@ class LanguageFlowTest < FlowTest
     sign_in @user
     get root_path
     assert_select "html[lang=en]"
-    assert_select "h1", "Tuesday, December 1"
+    assert_select ".today-date", "Tue 1 Dec"
+    assert_select "h1", "Push day"
 
     get edit_user_registration_path
     assert_select "input[type=radio][name='user[locale]'][value=en][checked]"
@@ -33,12 +34,14 @@ class LanguageFlowTest < FlowTest
     assert_select "input[type=radio][name='user[locale]'][value=pt-BR][checked]"
 
     get root_path
-    assert_select "h1", "Terça-feira, 1 de dezembro"
+    assert_select ".today-date", "ter 1 dez"
+    assert_select "h1", "Dia de Empurrar"
 
     choose "en"
     assert_equal "Saved.", flash[:notice]
     get root_path
-    assert_select "h1", "Tuesday, December 1"
+    assert_select ".today-date", "Tue 1 Dec"
+    assert_select "h1", "Push day"
   end
 
   test "an unknown language is refused" do

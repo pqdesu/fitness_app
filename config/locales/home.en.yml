@@ -48,15 +48,10 @@ en:
       start_workout: "Start workout"
       continue_cardio: "Continue cardio"
       cardio: "Cardio"
-      last_time_html: "Last time · %{link}&nbsp;·"
-      exercises_dot_html:
-        one: "%{count} exercise&nbsp;·"
-        other: "%{count} exercises&nbsp;·"
+      last_time_html: "Last time · %{link}"
       exercises:
         one: "%{count} exercise"
         other: "%{count} exercises"
-      from_deleted_split: "· %{workout}, from a deleted split"
-      in_split: "· %{workout} in %{split}"
       nothing_planned: "No workout is planned for %{day} in this split."
       logged_today_html: "Logged today · %{link}"
       workout_and_detail_html: "%{workout}, %{detail}"
@@ -69,24 +64,15 @@ en:
       never_logged: "You have not logged a %{workout} session before today. Your heaviest sets will show here next time."
     recent_workout:
       rest_day: "Rest day"
-      no_exercises: "No exercises in this workout."
-      set_number: "Set %{number}"
-      no_sets: "No sets"
-      open_workout: "Open workout"
     week_moves:
       moved_this_week: "Moved this week"
       back_to_plan: "Back to the plan"
-      move_a_workout: "Move a workout"
-    week_overview:
-      this_week: "This week"
-      rest: "Rest"
     dashboard:
-      exercises: "Exercises"
       change: "Change"
+      move: "Move"
       active_split: "Active split"
       recent_workouts: "Recent workouts"
       history: "History"
-      no_workouts: "No workouts logged yet. Open a workout day, open an exercise and add your first set."
     home:
       headline_html: "Plan your training.<br>Record every set."
       intro: "Build your own splits, choose the exercises for each day of your week, and log the reps and weight of every set you do."

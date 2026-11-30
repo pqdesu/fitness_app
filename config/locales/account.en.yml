@@ -22,6 +22,7 @@ en:
         title: "Account"
         signed_in_as_html: "Signed in as %{email}"
         admin: "Admin"
+        exercises: "Exercises"
         users: "Users"
         equipment: "Equipment"
         set_tags: "Set tags"
