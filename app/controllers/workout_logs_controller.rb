@@ -47,32 +47,38 @@ class WorkoutLogsController < ApplicationController
   # Today's workout of that name, with the exercises chosen in the "Add exercises" modal.
   def create
     exercises, error = picked_exercises
-    return redirect_to(new_workout_log_path(workout: @workout), alert: "Nothing added: #{error}.") if error
+    if error
+      return redirect_to(new_workout_log_path(workout: @workout),
+                         alert: t("flash.workout_logs.create.nothing_added", error:))
+    end
 
     log = @todays_log
     WorkoutLog.transaction do
       log ||= current_user.workout_logs.create!(workout: @workout, date: Date.current, rest_day: rest_day_today?)
       exercises.each { |exercise| log.workout_log_exercises.create!(exercise:) }
     end
-    what = cardio_workout? ? "incline, speed and time" : "sets"
-    redirect_to workout_log_path(log, from: "dashboard"), notice: "#{@workout} workout started. Add your #{what}."
+    started = cardio_workout? ? "started_cardio" : "started_sets"
+    redirect_to workout_log_path(log, from: "dashboard"),
+                notice: t("flash.workout_logs.create.#{started}", workout: helpers.name_text(@workout))
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to new_workout_log_path(workout: @workout), alert: "Nothing added: #{errors_of(e.record)}."
+    redirect_to new_workout_log_path(workout: @workout),
+                alert: t("flash.workout_logs.create.nothing_added", error: errors_of(e.record))
   end
 
   def update
     if @workout_log.update(workout_log_params)
-      redirect_to workout_log_page(@workout_log), notice: "Workout details saved."
+      redirect_to workout_log_page(@workout_log), notice: t("flash.workout_logs.update.saved")
     else
       redirect_to workout_log_page(@workout_log),
-                  alert: "Details not saved: #{errors_of(@workout_log)}."
+                  alert: t("flash.workout_logs.update.not_saved", error: errors_of(@workout_log))
     end
   end
 
   def destroy
     @workout_log.destroy
     # Opened from the Home page, deleting goes back there rather than to History.
-    redirect_to (from_dashboard? ? root_path : workout_logs_path), notice: "Workout deleted.", status: :see_other
+    redirect_to (from_dashboard? ? root_path : workout_logs_path), notice: t("flash.workout_logs.destroy.deleted"),
+                                                                   status: :see_other
   end
 
   private
@@ -83,7 +89,9 @@ class WorkoutLogsController < ApplicationController
 
   def set_workout
     @workout = params[:workout]
-    return redirect_to(root_path, alert: "Choose one of the listed workouts.") unless WorkoutLog::WORKOUTS.include?(@workout)
+    unless WorkoutLog::WORKOUTS.include?(@workout)
+      return redirect_to(root_path, alert: t("flash.workout_logs.set_workout.not_listed"))
+    end
 
     @todays_log = current_user.workout_logs.session_of(@workout, Date.current)
   end

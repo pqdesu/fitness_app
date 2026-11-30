@@ -3,14 +3,14 @@
 <% back_to workout_log_path(@entry.workout_log_id, from: ("dashboard" if from_dashboard?)) %>
 <div class="page-header">
   <div>
-    <h1><%= @entry.name %></h1>
+    <h1><%= name_text(@entry.name) %></h1>
   </div>
 </div>
 <%# Its sets, each corrected in place: tap the weight or the reps, or Edit in its ⋯ menu. %>
 <% sets = @entry.workout_sets.includes(:set_tags).sort_by(&:set_number) %>
 <% if !@entry.cardio? && sets.any? %>
   <div class="card mb-3" id="entry-sets">
-    <div class="card-header"><h2 class="h6 mb-0">Sets</h2></div>
+    <div class="card-header"><h2 class="h6 mb-0"><%= t(".sets") %></h2></div>
     <%= render "workout_sets/table", sets: %>
   </div>
 <% end %>
@@ -23,12 +23,12 @@
       <%# Cardio has no equipment, only its note. %>
       <%= render "shared/equipment_fields", f: f unless @entry.cardio? %>
       <div class="<%= "mt-3" unless @entry.cardio? %>">
-        <%= f.label :notes, "Note", class: "form-label" %>
-        <%= f.text_area :notes, rows: 2, placeholder: "Anything to remember about this exercise today (optional)", class: "form-control" %>
+        <%= f.label :notes, t(".note"), class: "form-label" %>
+        <%= f.text_area :notes, rows: 2, placeholder: t(".note_placeholder"), class: "form-control" %>
       </div>
       <div class="form-actions">
-        <%= f.submit "Save", class: "btn btn-primary", data: { turbo_submits_with: "Saving…" } %>
-        <%= link_to "Cancel", workout_log_path(@entry.workout_log_id, from: ("dashboard" if from_dashboard?)), class: "btn btn-light" %>
+        <%= f.submit t(".save"), class: "btn btn-primary", data: { turbo_submits_with: t(".saving") } %>
+        <%= link_to t(".cancel"), workout_log_path(@entry.workout_log_id, from: ("dashboard" if from_dashboard?)), class: "btn btn-light" %>
       </div>
     <% end %>
   </div>

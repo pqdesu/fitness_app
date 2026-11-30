@@ -5,7 +5,7 @@
 <% end %>
 <div class="page-header">
   <div>
-    <h1><%= @date ? "Workouts on #{short_date @date}" : "Logged workouts" %></h1>
+    <h1><%= @date ? t(".workouts_on", date: short_date(@date)) : t(".logged_workouts") %></h1>
   </div>
 </div>
 
@@ -13,14 +13,14 @@
   <% if @workout_logs.empty? && @date %>
     <div class="empty-state">
       <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
-      <p>No workouts were logged on this day.</p>
-      <%= link_to "All logged workouts", workout_logs_path, class: "btn btn-primary" %>
+      <p><%= t(".none_on_day") %></p>
+      <%= link_to t(".all_logged"), workout_logs_path, class: "btn btn-primary" %>
     </div>
   <% elsif @workout_logs.empty? %>
     <div class="empty-state">
       <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
-      <p>No workouts logged yet. Open a workout day in one of your splits, open an exercise and add your first set.</p>
-      <%= link_to "Go to splits", splits_path, class: "btn btn-primary" %>
+      <p><%= t(".none_yet") %></p>
+      <%= link_to t(".go_to_splits"), splits_path, class: "btn btn-primary" %>
     </div>
   <% else %>
     <%# On a phone the date, workout, split and counts share one cell (.history-summary); from md up each has its column. %>
@@ -29,9 +29,9 @@
       <table class="table app-table history-table">
         <thead>
           <tr>
-            <th class="d-md-none">Workout</th>
-            <th class="<%= wide %>">Date</th><th class="<%= wide %>">Workout</th><th class="<%= wide %>">Split</th>
-            <th class="<%= wide %>">Exercises</th><th class="<%= wide %>">Sets</th><th></th>
+            <th class="d-md-none"><%= t(".columns.workout") %></th>
+            <th class="<%= wide %>"><%= t(".columns.date") %></th><th class="<%= wide %>"><%= t(".columns.workout") %></th><th class="<%= wide %>"><%= t(".columns.split") %></th>
+            <th class="<%= wide %>"><%= t(".columns.exercises") %></th><th class="<%= wide %>"><%= t(".columns.sets") %></th><th></th>
           </tr>
         </thead>
         <tbody>
@@ -40,24 +40,24 @@
             <% exercises = log.workout_log_exercises.size %>
             <% sets = log.workout_log_exercises.sum { |e| e.workout_sets.size } %>
             <% cardio = WorkoutSummary.new(log).cardio_seconds %>
-            <% rest_chip = capture do %><% if log.rest_day? %> <span class="chip chip-rest">Rest day</span><% end %><% end %>
+            <% rest_chip = capture do %><% if log.rest_day? %> <span class="chip chip-rest"><%= t(".rest_day") %></span><% end %><% end %>
             <%# The timer's line, with a pen to correct when it finished (a timer left running too long). %>
             <% timer_pen = capture do %><% if log.started_at %><%= link_to edit_workout_log_timer_path(log), class: "timer-edit",
-                  "aria-label": "Edit the timer of #{log.workout} on #{short_date(log.date)}", title: "Edit timer" do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %><% end %><% end %>
-            <% split_cell = log.workout_day ? split_chip(log.workout_day.split, @active_split) : tag.span("Deleted", class: "text-muted small") %>
+                  "aria-label": t(".edit_timer_aria", workout: name_text(log.workout), date: short_date(log.date)), title: t(".edit_timer") do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %><% end %><% end %>
+            <% split_cell = log.workout_day ? split_chip(log.workout_day.split, @active_split) : tag.span(t(".deleted"), class: "text-muted small") %>
             <tr>
               <td class="history-summary d-md-none">
                 <%= link_to short_date(log.date), path, class: "fw-semibold" %>
-                <div class="history-line"><%= log.workout %><%= rest_chip %> <%= split_cell %></div>
-                <div class="history-counts"><%= exercises.zero? ? empty_log_label(log) : time_parts([pluralize(exercises, "exercise"), *sets_and_time_parts(sets, cardio)]) %></div>
+                <div class="history-line"><%= name_text(log.workout) %><%= rest_chip %> <%= split_cell %></div>
+                <div class="history-counts"><%= exercises.zero? ? empty_log_label(log) : time_parts([t(".exercise_count", count: exercises), *sets_and_time_parts(sets, cardio)]) %></div>
                 <% if (time = workout_time(log)) %><div class="history-counts history-time"><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="history-time-text"><%= time %></span><%= timer_pen %></div><% end %>
               </td>
               <td class="fw-semibold <%= wide %>"><%= link_to short_date(log.date), path %><% if (time = workout_time(log)) %><div class="history-counts history-time fw-normal"><span class="history-time-text"><%= time %></span><%= timer_pen %></div><% end %></td>
-              <td class="<%= wide %>"><%= log.workout %><%= rest_chip %></td>
+              <td class="<%= wide %>"><%= name_text(log.workout) %><%= rest_chip %></td>
               <td class="<%= wide %>"><%= split_cell %></td>
               <td class="<%= wide %>"><%= exercises %></td>
               <td class="<%= wide %>"><%= sets %><% if cardio.positive? %> · <%= duration_text(cardio) %><% end %></td>
-              <td class="text-end"><%= link_to "Open", path, class: "btn btn-light btn-sm" %></td>
+              <td class="text-end"><%= link_to t(".open"), path, class: "btn btn-light btn-sm" %></td>
             </tr>
           <% end %>
         </tbody>

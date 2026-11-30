@@ -2,14 +2,21 @@ require "test_helper"
 
 # The exercise catalogue and a user's own exercises.
 class ExercisesFlowTest < FlowTest
-  test "only admins manage the exercise catalogue" do
+  # Owner, 2026-12-01: every user adds to the catalogue and edits it; only an admin deletes from it.
+  test "every user adds to the catalogue and edits it, and only an admin deletes from it" do
     sign_in @user
     get exercises_path
-    assert_response :success
+    assert_select "a[href=?]", new_exercise_path, text: /New exercise/
+    # a shared exercise has Edit in its ⋯ menu, but no Delete
+    assert_select ".actions-menu a[href=?]", edit_exercise_path(@bench), text: /Edit/
+    assert_select ".actions-menu form.button_to[action=?]", exercise_path(@bench), count: 0
     get new_exercise_path
-    assert_redirected_to exercises_path
-    post exercises_path, params: { exercise: { name: "Deadlift" } }
-    assert_nil Exercise.find_by(name: "Deadlift")
+    assert_response :success
+    post exercises_path, params: { exercise: { name: "Good morning", muscle_group: "Legs", shared: "1" } }
+    assert Exercise.find_by!(name: "Good morning").shared?
+    assert_match "added to the catalogue", flash[:notice]
+    patch exercise_path(@bench), params: { exercise: { muscle_group: "Shoulders" } }
+    assert_equal "Shoulders", @bench.reload.muscle_group
     delete exercise_path(@bench)
     assert_response :not_found
     assert Exercise.exists?(@bench.id)
@@ -65,7 +72,7 @@ class ExercisesFlowTest < FlowTest
     assert_not Exercise.exists?(@bench.id)
   end
 
-  test "an admin renames an exercise from the workout day" do
+  test "every user renames an exercise from the workout day" do
     day = @admin.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
     planned = day.workout_exercises.create!(exercise: @bench)
     own = Exercise.create!(name: "Cable fly", user: @user)
@@ -73,13 +80,11 @@ class ExercisesFlowTest < FlowTest
     users_day.workout_exercises.create!(exercise: @bench)
     users_day.workout_exercises.create!(exercise: own)
 
-    # a normal user has no edit button on the day, not even for their own exercise
+    # a normal user has an edit button on the day for a catalogue exercise and for their own (owner, 2026-12-01)
     sign_in @user
     get workout_day_path(users_day)
-    assert_select "a[href^=?]", "/exercises/", count: 0
-    patch exercise_path(@bench), params: { exercise: { name: "Hacked" }, workout_day_id: users_day.id }
-    assert_response :not_found
-    assert_equal "Bench press", @bench.reload.name
+    assert_select "a[href=?][aria-label=?]", edit_exercise_path(@bench, workout_day_id: users_day.id), "Edit Bench press"
+    assert_select "a[href=?][aria-label=?]", edit_exercise_path(own, workout_day_id: users_day.id), "Edit Cable fly"
 
     sign_in @admin
     get workout_day_path(day)
@@ -162,7 +167,7 @@ class ExercisesFlowTest < FlowTest
     assert_equal "Other", @bench.group
   end
 
-  test "an admin renames from a pencil on a planned row and a normal user has none" do
+  test "every user renames from a pencil on a planned row" do
     day = @admin.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
     day.workout_exercises.create!(exercise: @bench)
     sign_in @admin
@@ -173,6 +178,6 @@ class ExercisesFlowTest < FlowTest
     users_day.workout_exercises.create!(exercise: @bench)
     sign_in @user
     get workout_day_path(users_day)
-    assert_select "#day-exercises a[aria-label^=Edit]", 0
+    assert_select "#day-exercises a[href=?][aria-label=?]", edit_exercise_path(@bench, workout_day_id: users_day.id), "Edit Bench press"
   end
 end

@@ -3,8 +3,8 @@
 <% back_to workout_logs_path %>
 <div class="page-header">
   <div>
-    <h1>Edit timer</h1>
-    <p class="text-muted mb-0"><%= log.workout %> · <%= short_date log.date %></p>
+    <h1><%= t(".title") %></h1>
+    <p class="text-muted mb-0"><%= name_text(log.workout) %> · <%= short_date log.date %></p>
   </div>
 </div>
 <div class="card form-card">
@@ -13,16 +13,16 @@
       <% if log.errors.any? %>
         <div class="alert alert-danger"><%= errors_of(log) %>.</div>
       <% end %>
-      <p class="mb-3">Started at <strong><%= clock_time(log.started_at) %></strong> <%= day_badge(log.started_at) %>
-        <% if log.paused_seconds.positive? %><span class="text-muted">· paused <%= duration_text(log.paused_seconds) %></span><% end %></p>
-      <%= f.label :finished_at, "Finished at", class: "form-label" %>
+      <p class="mb-3"><%= t(".started_at_html", time: tag.strong(clock_time(log.started_at))) %> <%= day_badge(log.started_at) %>
+        <% if log.paused_seconds.positive? %><span class="text-muted">· <%= t(".paused", time: duration_text(log.paused_seconds)) %></span><% end %></p>
+      <%= f.label :finished_at, t(".finished_at"), class: "form-label" %>
       <%# A time after midnight is the next day. %>
       <%= f.time_field :finished_at, value: (params[:finished_at] || (log.timer_end || Time.current).strftime("%H:%M")),
             required: true, class: "form-control" %>
-      <div class="form-text">Hours and minutes; the seconds are set to 0. A time earlier than the start is the next day.</div>
+      <div class="form-text"><%= t(".hint") %></div>
       <div class="form-actions">
-        <%= f.submit "Save", class: "btn btn-primary", data: { turbo_submits_with: "Saving…" } %>
-        <%= link_to "Cancel", workout_logs_path, class: "btn btn-light" %>
+        <%= f.submit t(".save"), class: "btn btn-primary", data: { turbo_submits_with: t(".saving") } %>
+        <%= link_to t(".cancel"), workout_logs_path, class: "btn btn-light" %>
       </div>
     <% end %>
   </div>

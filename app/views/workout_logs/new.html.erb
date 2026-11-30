@@ -2,8 +2,8 @@
 <% cardio = @workout == WorkoutLog::CARDIO %>
 <div class="page-header">
   <div>
-    <h1><%= @workout %> workout</h1>
-    <p class="text-muted mb-0"><%= short_date Date.current %><% unless cardio %> <span class="chip">Not in your split</span><% end %></p>
+    <h1><%= t(".title", workout: name_text(@workout)) %></h1>
+    <p class="text-muted mb-0"><%= short_date Date.current %><% unless cardio %> <span class="chip"><%= t(".not_in_split") %></span><% end %></p>
   </div>
 </div>
 
@@ -11,7 +11,7 @@
   <div class="empty-state">
     <i class="fa-solid <%= cardio ? "fa-person-running" : "fa-dumbbell" %>" aria-hidden="true"></i>
     <%# Cardio is never in a split, so it says nothing about the split. %>
-    <p><% if cardio %>Pick your cardio today. The workout is saved when you add the first one.<% else %>Pick what you are doing today. The workout is saved when you add the first exercise, and your split stays as it is.<% end %></p>
+    <p><%= cardio ? t(".pick_cardio") : t(".pick_exercise") %></p>
     <%= exercise_picker_button "btn-primary" %>
   </div>
 </div>

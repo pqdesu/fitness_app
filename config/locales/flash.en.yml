@@ -1,0 +1,148 @@
+# Messages the controllers flash after an action: flash.<controller path>.<action>.<name>.
+en:
+  flash:
+    application:
+      duplicate: "That was already saved, so nothing was added twice."
+      admin_only: "Only an admin can do that."
+    exercise_picker:
+      choose_at_least_one: "Choose at least one exercise"
+    logging_date:
+      today: "Today"
+    splits:
+      create:
+        created: "Split created. Add its workout days next."
+      update:
+        updated: "Split updated."
+      activate:
+        active: "%{name} is now your active split."
+      destroy:
+        deleted: "Split deleted."
+    workout_days:
+      create:
+        created: "Workout day created. Plan its exercises."
+      update:
+        updated: "Workout day updated."
+      destroy:
+        deleted: "Workout day deleted."
+    workout_logs:
+      create:
+        nothing_added: "Nothing added: %{error}."
+        started_sets: "%{workout} workout started. Add your sets."
+        started_cardio: "%{workout} workout started. Add your incline, speed and time."
+      update:
+        saved: "Workout details saved."
+        not_saved: "Details not saved: %{error}."
+      destroy:
+        deleted: "Workout deleted."
+      set_workout:
+        not_listed: "Choose one of the listed workouts."
+    exercises:
+      create:
+        added_to_catalogue: "%{name} added to the catalogue."
+        added_to_own: "%{name} added to your own exercises."
+      update:
+        updated: "%{name} updated."
+      destroy:
+        deleted: "%{name} deleted."
+        not_deleted: "%{name} was not deleted: %{error}"
+    week_moves:
+      create:
+        choose_workout: "choose a workout"
+        not_moved: "Not moved: %{error}."
+        moved: "%{day} is on %{weekday} this week. Next week follows the plan again."
+        moved_swap: "%{day} is on %{weekday} this week, and %{other} on %{from}. Next week follows the plan again."
+      destroy:
+        back_to_plan: "This week is back to the plan."
+        back_to_plan_kept: "This week is back to the plan, but %{stays}: a trained workout keeps its day."
+        stays: "%{day} stays on %{weekday}"
+    rest_timers:
+      create:
+        not_started: "Timer not started: %{error}."
+    cardio_entries:
+      create:
+        added: "%{name} added."
+        not_added: "Not added: %{error}."
+      update:
+        updated: "%{name} updated."
+        not_updated: "%{name} not updated: %{error}."
+      destroy:
+        deleted: "%{name} deleted."
+    workout_exercises:
+      create:
+        nothing_added: "Nothing added: %{error}."
+        already_on_day: "Nothing added: already on this day."
+        planned: "%{names} planned for %{day}."
+      update:
+        saved: "Equipment saved."
+        not_saved: "Equipment not saved: %{error}."
+      destroy:
+        removed: "%{name} removed from %{day}."
+    workout_log_exercises:
+      create:
+        nothing_added: "Nothing added: %{error}."
+        added: "%{names} added to this workout."
+      update:
+        note_saved: "Note saved."
+        note_not_saved: "Note not saved: %{error}."
+        updated: "%{name} updated."
+      destroy:
+        removed: "%{name} removed from this workout."
+    workout_sets:
+      create:
+        added: "Set %{number} added."
+        not_added: "Set not added: %{error}."
+      update:
+        updated: "Set %{number} updated."
+        not_updated: "Set not updated: %{error}."
+      destroy:
+        deleted: "Set deleted."
+    workout_timers:
+      create:
+        stopped: "This timer was stopped."
+        only_today: "The timer only starts on today's workout."
+        resumed: "Timer resumed."
+        started: "Timer started."
+        not_started: "Timer not started: %{error}."
+      pause:
+        not_running: "This timer is not running."
+        paused: "Timer paused."
+      destroy:
+        not_running: "This timer is not running."
+        stopped: "Timer stopped."
+      edit:
+        no_timer: "This workout has no timer."
+      update:
+        no_timer: "This workout has no timer."
+        saved: "Timer saved: %{workout} finished at %{time}."
+        choose_finish: "Choose the time it finished"
+    admin:
+      equipment_items:
+        create:
+          added: "%{name} added to %{kind}."
+          kinds:
+            free_weights: "free weights"
+            machine: "machines"
+            machine_type: "machine types"
+        update:
+          saved: "%{name} saved."
+        destroy:
+          deleted: "%{name} deleted."
+      set_tags:
+        create:
+          added: "%{name} added."
+        update:
+          saved: "%{name} saved."
+        destroy:
+          deleted: "%{name} deleted and taken off its sets."
+      users:
+        update:
+          now_admin: "%{email} is now an admin."
+          no_longer_admin: "%{email} is no longer an admin."
+        destroy:
+          deleted: "%{email} and everything they recorded were deleted."
+        set_user:
+          own_account: "You cannot change your own account here. Use Account settings."
+    users:
+      registrations:
+        destroy:
+          only_admin: "You are the only admin. Make someone else an admin before cancelling your account."

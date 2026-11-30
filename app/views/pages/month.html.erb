@@ -3,7 +3,7 @@
 <% back_to root_path %>
 <div class="page-header">
   <div>
-    <h1><%= l dashboard.today, format: "%B %Y" %></h1>
+    <h1><%= l(dashboard.today, format: :month_year).upcase_first %></h1>
   </div>
 </div>
 
@@ -17,33 +17,33 @@
       <div class="card">
         <div class="empty-state">
           <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
-          <p>No workouts logged this month.</p>
+          <p><%= t(".none") %></p>
         </div>
       </div>
     <% else %>
       <div class="card">
-        <div class="card-header"><h2>Totals</h2></div>
+        <div class="card-header"><h2><%= t(".totals") %></h2></div>
         <div class="card-body"><%= render "summary_tiles", summary: summary %></div>
       </div>
 
       <div class="card">
-        <div class="card-header"><h2>Splits</h2></div>
+        <div class="card-header"><h2><%= t(".splits") %></h2></div>
         <ul class="month-list">
           <% dashboard.month_by_split.each do |split, split_summary| %>
             <li>
-              <span><%= split ? link_to(split.name, split, class: "row-title") : "No split" %></span>
-              <span class="text-muted small"><%= pluralize(split_summary.workouts, "workout") %> · <%= sets_and_time(split_summary.sets, split_summary.cardio_seconds) %></span>
+              <span><%= split ? link_to(split.name, split, class: "row-title") : t(".no_split") %></span>
+              <span class="text-muted small"><%= t(".workouts", count: split_summary.workouts) %> · <%= sets_and_time(split_summary.sets, split_summary.cardio_seconds) %></span>
             </li>
           <% end %>
         </ul>
       </div>
 
       <div class="card">
-        <div class="card-header"><h2>Exercises</h2></div>
+        <div class="card-header"><h2><%= t(".exercises") %></h2></div>
         <ul class="month-list">
           <% summary.by_exercise.each do |name, sets, top_weight, cardio_seconds| %>
             <li>
-              <span><%= name %></span>
+              <span><%= name_text(name) %></span>
               <span class="text-muted small"><%= time_parts([*sets_and_time_parts(sets, cardio_seconds), (("#{weight_text(top_weight)} kg") if top_weight)]) %></span>
             </li>
           <% end %>

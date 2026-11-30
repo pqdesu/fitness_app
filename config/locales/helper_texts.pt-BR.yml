@@ -1,0 +1,53 @@
+pt-BR:
+  application_helper:
+    back: "Voltar"
+    paused: "pausado %{time}"
+    started: "Iniciado às %{time}"
+    add_exercise: "Adicionar exercício"
+    units:
+      h: "h"
+      min: "min"
+      s: "s"
+    nav:
+      home: "Início"
+      splits: "Divisões"
+      history: "Histórico"
+      exercises: "Exercícios"
+    page_titles:
+      home: "Início"
+      splits: "Divisões"
+      split: "Divisão"
+      workout: "Treino"
+      workout_day: "Dia de treino"
+      exercise: "Exercício"
+      history: "Histórico"
+      timer: "Cronômetro"
+      exercises: "Exercícios"
+      users: "Usuários"
+      equipment: "Equipamentos"
+      set_tags: "Etiquetas de série"
+      account: "Conta"
+  actions_menu_helper:
+    actions_for: "Ações de %{name}"
+  calendar_helper:
+    workouts:
+      one: "treino %{names}"
+      other: "treinos %{names}"
+    missed: "%{day} perdido. Adicione."
+    planned: "%{day} planejado"
+  lifts_helper:
+    bodyweight: "Peso corporal"
+    bodyweight_short: "PC"
+    reps:
+      one: "%{count} rep"
+      other: "%{count} reps"
+    sets:
+      one: "%{count} série"
+      other: "%{count} séries"
+    exercises:
+      one: "%{count} exercício"
+      other: "%{count} exercícios"
+    no_time_yet: "Sem tempo ainda"
+    timer_only: "Só o cronômetro"
+    nothing_logged: "Nada registrado"
+    from_another_split: "De outra divisão: %{name}"

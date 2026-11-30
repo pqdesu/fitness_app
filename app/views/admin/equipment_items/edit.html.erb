@@ -1,5 +1,5 @@
 <% back_to admin_equipment_items_path %>
-<div class="page-header"><div><h1>Edit equipment</h1></div></div>
+<div class="page-header"><div><h1><%= t(".title") %></h1></div></div>
 <div class="card form-card">
-  <div class="card-body"><%= render "form", item: @item, submit: "Save" %></div>
+  <div class="card-body"><%= render "form", item: @item, submit: t(".save") %></div>
 </div>

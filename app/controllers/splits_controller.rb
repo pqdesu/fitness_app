@@ -20,7 +20,7 @@ class SplitsController < ApplicationController
   def create
     @split = current_user.splits.new(split_params)
     if @split.save
-      redirect_to @split, notice: "Split created. Add its workout days next."
+      redirect_to @split, notice: t("flash.splits.create.created")
     else
       render :new, status: :unprocessable_content
     end
@@ -31,7 +31,7 @@ class SplitsController < ApplicationController
 
   def update
     if @split.update(split_params)
-      redirect_to @split, notice: "Split updated."
+      redirect_to @split, notice: t("flash.splits.update.updated")
     else
       render :edit, status: :unprocessable_content
     end
@@ -39,7 +39,7 @@ class SplitsController < ApplicationController
 
   def activate
     current_user.update!(active_split: @split)
-    notice = "#{@split.name} is now your active split."
+    notice = t("flash.splits.activate.active", name: @split.name)
     # Changing it from the Home page ("Change" on the active split card) returns there;
     # anywhere else the user stays on the page they were on.
     if from_dashboard?
@@ -51,7 +51,7 @@ class SplitsController < ApplicationController
 
   def destroy
     @split.destroy
-    redirect_to splits_path, notice: "Split deleted.", status: :see_other
+    redirect_to splits_path, notice: t("flash.splits.destroy.deleted"), status: :see_other
   end
 
   private

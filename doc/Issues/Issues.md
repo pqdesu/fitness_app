@@ -162,7 +162,29 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-picker-delete`: the × and the confirm box over "Add exercises" were checked in Chrome at 390 px inside a frame, not with device emulation or on a phone. Not verified: how easy the × is to hit with a thumb next to the row's checkbox, and the pop-up on the split page, a logged workout and a new workout (same partial, only the workout day's was opened).
 
+## Language
+
+### Names typed in "Add exercises" have no Portuguese name
+
+- From `portuguese-translation`: the quick "Create your own" form has no "Name in Portuguese" field (to keep typing low), so an exercise created there shows as typed in both languages until it is edited on the Exercises page. The same for an equipment item or tag added without one.
+
+### Long Portuguese names are cut short in the week strip
+
+- From `portuguese-translation`: under the week strip's circles a workout name is cut with "…": "Superiores" and "Inferiores" show as "Sup…" and "Infer…" at 390 px, where "Upper" and "Lower" fit. Seen in headless Chrome only; other long Portuguese texts (buttons, tiles) were checked on Home, a workout, a logged workout, History, Month, Account and the tags page, not on every page.
+
+### A text added later in one language only
+
+- From `portuguese-translation`: a new English text without its Portuguese fails `test/lib/locale_keys_test.rb` only when it is in a locale file; one typed straight into a view stays English in Portuguese. Every new text goes through `t(...)`, into both files.
+
+### Lists sorted by their English names
+
+- From `portuguese-translation`: the "Add exercises" groups and exercises and the tag pills are sorted by the shown name, but the Exercises page and the admin lists still follow the English names, so in Portuguese they are not quite alphabetical.
+
 ## General
+
+### Any user changes the shared lists for everyone
+
+- From `everyone-manages-lists`: renaming a catalogue exercise, a piece of equipment or a set tag changes it for every user, and deleting a tag takes it off every user's sets. Nothing records who changed what. Equipment names are copied onto each lift, so a renamed or deleted item leaves older lifts with the old name.
 
 ### Rounder corners checked on two pages only
 
@@ -234,6 +256,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 # Issues resolved (DONE)
 
+## Language
+
+### No Brazilian Portuguese
+
+- The owner (2026-12-01): "No brazillian portuguse translatalion. Translate evertyhing to Brazillian portuguese and add a option on the account page to be able to change the language". Asked whether typed names (Push, Chest, Dumbbell, Warm-up, exercise names) are translated too: "Translate everything".
+- Fixed on `portuguese-translation`: the Account page's Preferences card has English / Português (Brasil) pills (`users.locale`), and every page, message, email, date, number and confirm box follows them. Saved names stay English in the database and are shown in Portuguese: the fixed lists (workouts, muscle groups, kinds of equipment) from `names.pt-BR.yml`, and exercises, equipment and tags from their own "Name in Portuguese" (`name_pt`), which the starter catalogue and the development data already have.
+
 ## Workout day
 
 ### Long exercise names on a workout day
@@ -249,6 +278,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `dropdowns-off-screen`. Cause: the fields were native `<select>`s, whose option list the browser draws itself; a page cannot make it open upward. On a real phone it opens the system picker, but desktop Chrome's device mode draws its desktop list, which ran past the screen. The muscle group (the "Add exercises" modal and the exercise form) and the equipment (the exercise page and the logged exercise's edit page) are now pills to tap (`shared/_choices`), with no list to open. The workout and weekday selects on the workout day form, at the top of the page, and the user menu, which already flips up, are unchanged.
 
 ## Exercises
+
+### Only an admin managed the catalogue, the equipment and the set tags
+
+- The owner, while reviewing the Workout page issues (2026-12-01): "isnt it because it is for ADMIN only? I want for regular users to also add tags and change the plate loaded stuff. Basically i want admin to be able to delete catalogue workouts and thats it nothing else the rest all the users should be able to do it". The Users page stays admin-only (owner's answer).
+- Fixed on `everyone-manages-lists`: every user adds, renames and deletes equipment and set tags (Account and the user menu link them for everyone), adds exercises to the shared catalogue (the New exercise page, or "Add to the shared catalogue" in "Add exercises") and edits the catalogue's exercises, from the Exercises page or the pencil on a workout day. Only an admin deletes a catalogue exercise (the ⋯ Delete and the × in "Add exercises"). No user or admin flag was changed in the data.
+- Picking tags and equipment was already open to every user, so this does not explain the open Workout page issues about tags not showing on a phone and the missing Plate loaded, Pin loaded, Dumbbell and Kettlebell options. Those stay open.
 
 ### No notes per set
 

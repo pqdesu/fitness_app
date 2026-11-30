@@ -16,19 +16,19 @@
     <% if entry&.rest_running? %>
       <%# rest_alert_controller.js asks before leaving the page while it runs. %>
       <span class="rest-label" data-rest-running="<%= workout_log_exercise_rest_path(entry) %>" data-rest-name="cardio">
-        <i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Cardio
+        <i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".cardio") %>
         <strong class="rest-clock" role="timer" data-controller="timer" data-timer-start-value="<%= entry.rest_started_at.iso8601 %>" data-timer-format-value="short"><%= short_clock((Time.current - entry.rest_started_at).to_i) %></strong>
       </span>
-      <%= button_to timer_path, method: :patch, class: "btn btn-light", "aria-label": "Stop cardio timer" do %><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop<% end %>
+      <%= button_to timer_path, method: :patch, class: "btn btn-light", "aria-label": t(".stop_aria") do %><i class="fa-solid fa-stop" aria-hidden="true"></i> <%= t(".stop") %><% end %>
     <% elsif entry&.rest_ended_at %>
-      <span class="rest-label"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Cardio <strong><%= cardio_time(entry.timer_seconds) %></strong></span>
-      <span class="text-muted small">in the form below</span>
-      <%= button_to timer_path, method: :delete, class: "btn btn-light btn-sm", "aria-label": "Throw away the cardio time" do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
+      <span class="rest-label"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".cardio") %> <strong><%= cardio_time(entry.timer_seconds) %></strong></span>
+      <span class="text-muted small"><%= t(".in_the_form") %></span>
+      <%= button_to timer_path, method: :delete, class: "btn btn-light btn-sm", "aria-label": t(".throw_away_aria") do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
     <% else %>
       <% form_id = "cardio-form-#{(planned || entry).model_name.param_key}-#{(planned || entry).id}" %>
-      <%= button_to timer_path, class: "btn btn-light" do %><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Start cardio timer<% end %>
+      <%= button_to timer_path, class: "btn btn-light" do %><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".start") %><% end %>
       <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#<%= form_id %>" aria-expanded="false" aria-controls="<%= form_id %>">
-        <i class="fa-solid fa-pen" aria-hidden="true"></i> Add manually
+        <i class="fa-solid fa-pen" aria-hidden="true"></i> <%= t(".add_manually") %>
       </button>
     <% end %>
   </div>

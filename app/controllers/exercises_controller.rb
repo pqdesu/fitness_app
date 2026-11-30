@@ -2,10 +2,8 @@ class ExercisesController < ApplicationController
   include ExercisePicker
   include Paginated
 
-  # The form on this page is the admin's: it adds to the shared catalogue, or to the admin's own
-  # exercises. Everyone else creates their own exercises from the "Add exercises" modal.
-  before_action -> { require_admin!(back: exercises_path, message: "Only an admin can manage the exercise catalogue.") },
-                only: [:new, :create]
+  # Every user adds to the shared catalogue or to their own exercises, and edits both; only an
+  # admin deletes a shared exercise (owner, 2026-12-01).
   before_action :set_exercise, only: [:edit, :update, :destroy]
   before_action :set_return_day, only: [:edit, :update]
 
@@ -25,7 +23,9 @@ class ExercisesController < ApplicationController
     @exercise.user = current_user unless @shared
 
     if @exercise.save
-      redirect_to exercises_path, notice: "#{@exercise.name} added to #{@shared ? 'the catalogue' : 'your own exercises'}."
+      redirect_to exercises_path,
+                  notice: t("flash.exercises.create.#{@shared ? 'added_to_catalogue' : 'added_to_own'}",
+                            name: helpers.name_text(@exercise.name))
     else
       render :new, status: :unprocessable_content
     end
@@ -36,7 +36,8 @@ class ExercisesController < ApplicationController
 
   def update
     if @exercise.update(exercise_params)
-      redirect_to (@return_day || exercises_path), notice: "#{@exercise.name} updated."
+      redirect_to (@return_day || exercises_path),
+                  notice: t("flash.exercises.update.updated", name: helpers.name_text(@exercise.name))
     else
       render :edit, status: :unprocessable_content
     end
@@ -45,18 +46,19 @@ class ExercisesController < ApplicationController
   # Back to the page it was deleted from: the Exercises page, or one with the "Add exercises" modal.
   def destroy
     if @exercise.destroy
-      redirect_back_or_to exercises_path, notice: "#{@exercise.name} deleted.", status: :see_other
+      redirect_back_or_to exercises_path, notice: t("flash.exercises.destroy.deleted", name: helpers.name_text(@exercise.name)),
+                                          status: :see_other
     else
-      redirect_back_or_to exercises_path, alert: "#{@exercise.name} was not deleted: #{errors_of(@exercise)}", status: :see_other
+      alert = t("flash.exercises.destroy.not_deleted", name: helpers.name_text(@exercise.name), error: errors_of(@exercise))
+      redirect_back_or_to exercises_path, alert:, status: :see_other
     end
   end
 
   private
 
-  # Everyone manages the exercises they created; an admin also manages the shared catalogue.
   def set_exercise
-    manageable = current_user.admin? ? Exercise.visible_to(current_user) : current_user.exercises
-    @exercise = manageable.find(params[:id])
+    scope = action_name == "destroy" && !current_user.admin? ? current_user.exercises : Exercise.visible_to(current_user)
+    @exercise = scope.find(params[:id])
   end
 
   # The workout day the edit was opened from (an admin renames an exercise there), to go back to.
@@ -65,6 +67,6 @@ class ExercisesController < ApplicationController
   end
 
   def exercise_params
-    params.expect(exercise: [:name, :muscle_group, :unilateral, *Equipped::ATTRIBUTES])
+    params.expect(exercise: [:name, :name_pt, :muscle_group, :unilateral, *Equipped::ATTRIBUTES])
   end
 end

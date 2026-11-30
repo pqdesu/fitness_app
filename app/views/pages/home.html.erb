@@ -1,10 +1,10 @@
 <%# The landing page, signed out. Signed in, "/" is the Home page (pages/dashboard). %>
 <%# The heading opens the page; the navbar above already carries the dumbbell mark. %>
 <section class="hero">
-  <h1>Plan your training.<br>Record every set.</h1>
-  <p>Build your own splits, choose the exercises for each day of your week, and log the reps and weight of every set you do.</p>
+  <h1><%= t(".headline_html") %></h1>
+  <p><%= t(".intro") %></p>
   <div class="hero-actions">
-    <%= link_to "Create an account", new_user_registration_path, class: "btn btn-primary btn-lg" %>
-    <%= link_to "Log in", new_user_session_path, class: "btn btn-light btn-lg" %>
+    <%= link_to t(".create_account"), new_user_registration_path, class: "btn btn-primary btn-lg" %>
+    <%= link_to t(".log_in"), new_user_session_path, class: "btn btn-light btn-lg" %>
   </div>
 </section>

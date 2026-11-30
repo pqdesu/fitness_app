@@ -11,7 +11,7 @@
 <% today = dashboard.today %>
 <div class="home">
   <% unless split %>
-    <div class="page-header"><div><h1><%= l today, format: "%A, %B %-d" %></h1></div></div>
+    <div class="page-header"><div><h1><%= l(today, format: :weekday_long).upcase_first %></h1></div></div>
   <% end %>
 
 <div class="row g-3">
@@ -27,8 +27,8 @@
             <h2><%= link_to split.name, split, class: "row-title" %></h2>
           </div>
           <div class="d-flex gap-3">
-            <% if dashboard.movable_days.any? %><button type="button" class="link-quiet" data-bs-toggle="modal" data-bs-target="#move-workout">Move</button><% end %>
-            <% if dashboard.several_splits? %><%= link_to "Change", splits_path(from: "dashboard"), class: "link-quiet" %><% end %>
+            <% if dashboard.movable_days.any? %><button type="button" class="link-quiet" data-bs-toggle="modal" data-bs-target="#move-workout"><%= t(".move") %></button><% end %>
+            <% if dashboard.several_splits? %><%= link_to t(".change"), splits_path(from: "dashboard"), class: "link-quiet" %><% end %>
           </div>
         </div>
         <div class="card-body">
@@ -36,7 +36,7 @@
           <%= render "week_moves", dashboard: dashboard, split: split %>
         </div>
       <% else %>
-        <div class="card-header"><h2>Active split</h2></div>
+        <div class="card-header"><h2><%= t(".active_split") %></h2></div>
         <%= render "splits/empty" %>
       <% end %>
     </div>
@@ -46,7 +46,7 @@
     <%# Under the right column from desktop width, before the calendar on a phone. %>
     <div class="<%= class_names("col-lg-7 order-lg-3", "offset-lg-5": split) %>">
       <div class="card">
-        <div class="card-header"><h2>Recent workouts</h2><%= link_to "History", workout_logs_path, class: "link-quiet" %></div>
+        <div class="card-header"><h2><%= t(".recent_workouts") %></h2><%= link_to t(".history"), workout_logs_path, class: "link-quiet" %></div>
         <ul class="recent-list">
           <%= render partial: "recent_workout", collection: dashboard.recent_logs, as: :log, locals: { active_split: dashboard.split } %>
         </ul>

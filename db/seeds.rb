@@ -14,48 +14,58 @@ admin.admin = true
 admin.save!
 puts "Admin user: #{admin.email}"
 
-# Starter exercise catalogue: what users can select instead of typing a name
+# Starter exercise catalogue: what users can select instead of typing a name. The third name is
+# the Portuguese one (name_pt), added where it is missing and never written over.
 [
-  ["Bench press", "Chest"],
-  ["Incline dumbbell press", "Chest"],
-  ["Overhead press", "Shoulders"],
-  ["Lateral raise", "Shoulders"],
-  ["Triceps pushdown", "Triceps"],
-  ["Pull-up", "Back"],
-  ["Barbell row", "Back"],
-  ["Lat pulldown", "Back"],
-  ["Barbell curl", "Biceps"],
-  ["Squat", "Legs"],
-  ["Romanian deadlift", "Legs"],
-  ["Leg press", "Legs"],
-  ["Calf raise", "Legs"],
-  ["Plank", "Core"],
+  ["Bench press", "Chest", "Supino reto"],
+  ["Incline dumbbell press", "Chest", "Supino inclinado com halteres"],
+  ["Overhead press", "Shoulders", "Desenvolvimento"],
+  ["Lateral raise", "Shoulders", "Elevação lateral"],
+  ["Triceps pushdown", "Triceps", "Tríceps na polia"],
+  ["Pull-up", "Back", "Barra fixa"],
+  ["Barbell row", "Back", "Remada curvada"],
+  ["Lat pulldown", "Back", "Puxada alta"],
+  ["Barbell curl", "Biceps", "Rosca direta"],
+  ["Squat", "Legs", "Agachamento"],
+  ["Romanian deadlift", "Legs", "Levantamento terra romeno"],
+  ["Leg press", "Legs", "Leg press"],
+  ["Calf raise", "Legs", "Elevação de panturrilha"],
+  ["Plank", "Core", "Prancha"],
   # Cardio is logged as incline, speed and time instead of weight and reps
-  ["Treadmill", "Cardio"],
-  ["Stationary bike", "Cardio"],
-  ["Stair climber", "Cardio"],
-  ["Elliptical", "Cardio"]
-].each do |name, muscle_group|
-  Exercise.find_or_create_by!(name: name) do |exercise|
-    exercise.muscle_group = muscle_group
+  ["Treadmill", "Cardio", "Esteira"],
+  ["Stationary bike", "Cardio", "Bicicleta ergométrica"],
+  ["Stair climber", "Cardio", "Escada"],
+  ["Elliptical", "Cardio", "Elíptico"]
+].each do |name, muscle_group, name_pt|
+  exercise = Exercise.find_or_create_by!(name: name) do |new_exercise|
+    new_exercise.muscle_group = muscle_group
   end
+  exercise.update!(name_pt:) if exercise.name_pt.blank?
 end
 puts "Exercises in catalogue: #{Exercise.count}"
 
-# Starter equipment catalogue: what users pick for a lift (an admin adds more on /admin/equipment)
+# Starter equipment catalogue: what users pick for a lift (every user adds more on /admin/equipment),
+# each with its Portuguese name
 {
-  "free_weights" => ["Dumbbell", "Barbell", "Kettlebell", "EZ bar", "Weight plate"],
-  "machine" => ["Smith machine", "Chest press", "Pec deck", "Shoulder press", "Lat pulldown", "Seated row",
-                "Leg press", "Leg extension", "Leg curl", "Hack squat", "Cable crossover"],
-  "machine_type" => ["Plate loaded", "Pin loaded", "Cable"]
+  "free_weights" => { "Dumbbell" => "Halter", "Barbell" => "Barra", "Kettlebell" => "Kettlebell", "EZ bar" => "Barra W",
+                      "Weight plate" => "Anilha" },
+  "machine" => { "Smith machine" => "Smith", "Chest press" => "Supino máquina", "Pec deck" => "Voador",
+                 "Shoulder press" => "Desenvolvimento máquina", "Lat pulldown" => "Puxada", "Seated row" => "Remada sentada",
+                 "Leg press" => "Leg press", "Leg extension" => "Cadeira extensora", "Leg curl" => "Mesa flexora",
+                 "Hack squat" => "Hack", "Cable crossover" => "Crossover" },
+  "machine_type" => { "Plate loaded" => "Com anilhas", "Pin loaded" => "Com placas", "Cable" => "Polia" }
 }.each do |kind, names|
-  names.each { |name| EquipmentItem.where(kind:).where("LOWER(name) = ?", name.downcase).first || EquipmentItem.create!(kind:, name:) }
+  names.each do |name, name_pt|
+    item = EquipmentItem.where(kind:).where("LOWER(name) = ?", name.downcase).first || EquipmentItem.create!(kind:, name:)
+    item.update!(name_pt:) if item.name_pt.blank?
+  end
 end
 puts "Equipment in catalogue: #{EquipmentItem.count}"
 
-# Starter set tags (an admin adds more on /admin/tags)
-["Warm-up", "Assisted", "Drop set"].each do |name|
-  SetTag.where("LOWER(name) = ?", name.downcase).first || SetTag.create!(name:)
+# Starter set tags (every user adds more on /admin/tags), each with its Portuguese name
+{ "Warm-up" => "Aquecimento", "Assisted" => "Assistida", "Drop set" => "Drop set" }.each do |name, name_pt|
+  tag = SetTag.where("LOWER(name) = ?", name.downcase).first || SetTag.create!(name:)
+  tag.update!(name_pt:) if tag.name_pt.blank?
 end
 puts "Set tags: #{SetTag.count}"
 

@@ -7,11 +7,11 @@
 <%# Before the paused-timer alert, so it asks first and each asks once (rest_alert_controller.js). %>
 <%= render "workout_sets/rest_alert" if !cardio || @entry&.rest_running? %>
 <%= render "workout_logs/timer_alert", log: @log, leave: false %>
-<% content_for :title, @workout_exercise.name %>
+<% content_for :title, name_text(@workout_exercise.name) %>
 <div class="page-header">
   <div>
-    <h1><%= @workout_exercise.name %></h1>
-    <p class="text-muted mb-0"><%= @workout_exercise.equipment_label %><% if @workout_exercise.exercise&.unilateral? %> · Unilateral<% end %></p>
+    <h1><%= name_text(@workout_exercise.name) %></h1>
+    <p class="text-muted mb-0"><%= equipment_text(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> · <%= t(".unilateral") %><% end %></p>
   </div>
 </div>
 
@@ -26,15 +26,15 @@
 
       <% if upcoming %>
         <%# A workout later this week is planned, not done: sets are added on its day. %>
-        <div class="empty-state compact"><p><%= @workout_day.day %> is on <%= l @date, format: "%A" %> this week. Add sets on that day.</p></div>
+        <div class="empty-state compact"><p><%= t(".upcoming", workout: name_text(@workout_day.day), day: l(@date, format: :weekday)) %></p></div>
       <% elsif cardio %>
         <% if @cardio_entries.empty? %>
-          <div class="empty-state compact"><p>Nothing yet <%= @date == Date.current ? "today" : "on #{l @date, format: "%A"}" %>. Add your incline, speed and time below.</p></div>
+          <div class="empty-state compact"><p><%= @date == Date.current ? t(".nothing_yet_today") : t(".nothing_yet_on", day: l(@date, format: :weekday)) %></p></div>
         <% else %>
           <%= render "cardio_entries/table", cardio_entries: @cardio_entries, workout_exercise: @workout_exercise, date: @date %>
         <% end %>
       <% elsif @sets.empty? %>
-        <div class="empty-state compact"><p>No sets yet <%= @date == Date.current ? "today" : "on #{l @date, format: "%A"}" %>. Add your first set below.</p></div>
+        <div class="empty-state compact"><p><%= @date == Date.current ? t(".no_sets_today") : t(".no_sets_on", day: l(@date, format: :weekday)) %></p></div>
       <% else %>
         <%= render "workout_sets/table", sets: @sets, workout_exercise: @workout_exercise, date: @date %>
       <% end %>
@@ -47,7 +47,7 @@
           <% else %>
             <% if @previous %>
               <% previous_sets = @previous.workout_sets.sort_by(&:set_number) %>
-              <p class="last-time text-muted small">Last time · <%= short_date(@previous.workout_log.date) %>: <%= time_parts(previous_sets.first(6).map { |set| "#{weight_number(set.weight_used) || 'BW'}×#{set.reps_completed}" } + (previous_sets.size > 6 ? ["…"] : [])) %></p>
+              <p class="last-time text-muted small"><%= t(".last_time_html", date: short_date(@previous.workout_log.date), sets: time_parts(previous_sets.first(6).map { |set| "#{weight_number(set.weight_used) || t(".bw")}×#{set.reps_completed}" } + (previous_sets.size > 6 ? ["…"] : []))) %></p>
             <% end %>
             <%= render "workout_sets/rest_timer", entry: @entry, back: { workout_exercise_id: @workout_exercise.id, date: @date } %>
             <%= render "workout_sets/form", parent: @workout_exercise, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
@@ -62,15 +62,15 @@
         once the exercise is being logged (its first set), and shows on the logged workout too. %>
     <% if @entry %>
       <div class="card exercise-note">
-        <div class="card-header"><h2>Note</h2></div>
+        <div class="card-header"><h2><%= t(".note") %></h2></div>
         <div class="card-body">
           <%= form_with model: @entry, url: workout_log_exercise_path(@entry, workout_exercise_id: @workout_exercise.id, date: @date),
                 class: "inline-form" do |f| %>
-            <%= f.label :notes, "Note on #{@workout_exercise.name}", class: "visually-hidden" %>
+            <%= f.label :notes, t(".note_on", name: name_text(@workout_exercise.name)), class: "visually-hidden" %>
             <div class="input-group">
-              <%= f.text_area :notes, rows: 2, maxlength: 500, placeholder: "Anything to remember about this exercise today",
+              <%= f.text_area :notes, rows: 2, maxlength: 500, placeholder: t(".note_placeholder"),
                     class: "form-control" %>
-              <button type="submit" class="btn btn-primary note-save" aria-label="Save note"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+              <button type="submit" class="btn btn-primary note-save" aria-label="<%= t(".save_note") %>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             </div>
           <% end %>
         </div>
@@ -84,14 +84,14 @@
       <div class="card-body">
         <button type="button" class="choice-summary" data-bs-toggle="collapse" data-bs-target="#equipment-form"
                 aria-expanded="<%= equipment_open %>" aria-controls="equipment-form">
-          <span class="form-label mb-0">Equipment</span>
-          <span class="choice-current"><%= @workout_exercise.equipment_label %></span>
+          <span class="form-label mb-0"><%= t(".equipment") %></span>
+          <span class="choice-current"><%= equipment_text(@workout_exercise) %></span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         <div class="<%= class_names("collapse", show: equipment_open) %>" id="equipment-form">
           <%= form_with model: @workout_exercise, url: workout_exercise_path(@workout_exercise, date: @date), class: "inline-form mt-3" do |f| %>
             <%= render "shared/equipment_fields", f: f %>
-            <%= f.submit "Save equipment", class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: "Saving…" } %>
+            <%= f.submit t(".save_equipment"), class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: t(".saving") } %>
           <% end %>
         </div>
       </div>

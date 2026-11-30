@@ -17,7 +17,7 @@
           <i class="fa-solid <%= kind == :alert ? "fa-circle-exclamation" : "fa-circle-check" %>" aria-hidden="true"></i>
         </span>
         <p class="flash-text"><%= message %></p>
-        <button type="button" class="flash-close" data-action="flash#dismiss" aria-label="Close">
+        <button type="button" class="flash-close" data-action="flash#dismiss" aria-label="<%= t(".close") %>">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>

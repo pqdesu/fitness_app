@@ -5,12 +5,22 @@ module SeedData
     private
 
     def find_or_create_equipment(item)
-      named(EquipmentItem.where(kind: item["kind"]), item["name"]) || EquipmentItem.create!(item.slice("name", "kind"))
+      with_portuguese_name(named(EquipmentItem.where(kind: item["kind"]), item["name"]), item) ||
+        EquipmentItem.create!(item.slice("name", "kind", "name_pt"))
+    end
+
+    def find_or_create_tag(item)
+      with_portuguese_name(named(SetTag.all, item["name"]), item) || SetTag.create!(item.slice("name", "name_pt"))
     end
 
     def find_or_create_exercise(scope, item)
-      named(scope, item["name"]) ||
-        scope.create!(item.slice("name", "muscle_group", "unilateral").merge(equipment_attributes(item)))
+      with_portuguese_name(named(scope, item["name"]), item) ||
+        scope.create!(item.slice("name", "muscle_group", "unilateral", "name_pt").merge(equipment_attributes(item)))
+    end
+
+    # A Portuguese name the file has and the database lacks is added; one already there is kept.
+    def with_portuguese_name(record, item)
+      record&.tap { |found| found.update!(name_pt: item["name_pt"]) if found.name_pt.blank? && item["name_pt"].present? }
     end
 
     # A lift's or an exercise's equipment (Equipped::ATTRIBUTES), free weights when the file says none.

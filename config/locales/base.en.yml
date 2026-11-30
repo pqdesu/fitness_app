@@ -1,0 +1,19 @@
+# Shared by every area: the date and time formats the views use (l(date, format: :weekday_long)),
+# and the Account page's language choice. Each area's texts are in its own <area>.en.yml.
+en:
+  date:
+    formats:
+      weekday_long: "%A, %B %-d"
+      weekday: "%A"
+      weekday_short: "%a"
+      month_year: "%B %Y"
+      short_day: "%a %-d %b"
+      short_day_year: "%a %-d %b %Y"
+      day_month: "%d/%m"
+  time:
+    formats:
+      clock: "%-l:%M %p"
+  preferences:
+    language: "Language"
+    update:
+      saved: "Saved."

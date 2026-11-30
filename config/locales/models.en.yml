@@ -1,0 +1,122 @@
+# Active Record: attribute names (where the English default is not the word shown) and the app's own
+# error messages (the models name them with a symbol).
+en:
+  activerecord:
+    attributes:
+      workout_set:
+        reps_completed: "Reps"
+        weight_used: "Weight"
+        set_number: "Set number"
+        notes: "Notes"
+        rest_seconds: "Rest seconds"
+      workout_day:
+        day: "Workout"
+        weekday: "Weekday"
+      workout_log:
+        date: "Date"
+        workout: "Workout"
+        started_at: "Started at"
+        ended_at: "Ended at"
+        notes: "Notes"
+      workout_log_exercise:
+        notes: "Notes"
+        equipment: "Equipment"
+        equipment_name: "Equipment name"
+        machine_type: "Machine type"
+        machine_brand: "Machine brand"
+        exercise: "Exercise"
+        workout_exercise: "Workout exercise"
+      workout_exercise:
+        equipment: "Equipment"
+        equipment_name: "Equipment name"
+        machine_type: "Machine type"
+        machine_brand: "Machine brand"
+        exercise: "Exercise"
+      exercise:
+        name: "Name"
+        name_pt: "Name in Portuguese"
+        muscle_group: "Muscle group"
+        unilateral: "Unilateral"
+        equipment: "Equipment"
+        equipment_name: "Equipment name"
+        machine_type: "Machine type"
+        machine_brand: "Machine brand"
+      cardio_entry:
+        # A cardio row's time is typed in minutes and seconds, not as a number of seconds.
+        duration_seconds: "Time"
+        incline: "Incline"
+        speed: "Speed"
+      split:
+        name: "Name"
+      equipment_item:
+        name: "Name"
+        name_pt: "Name in Portuguese"
+        kind: "Kind"
+      set_tag:
+        name: "Name"
+        name_pt: "Name in Portuguese"
+      user:
+        email: "Email"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+        current_password: "Current password"
+        locale: "Language"
+        active_split: "Active split"
+    errors:
+      models:
+        exercise:
+          attributes:
+            name:
+              taken_own: "is already in your exercises"
+            muscle_group:
+              not_listed: "must be one of the listed muscle groups"
+        workout_day:
+          attributes:
+            day:
+              not_listed: "must be one of the listed workouts"
+            weekday:
+              not_a_day: "must be a day of the week"
+              taken: "already has a workout in this split"
+        equipment_item:
+          attributes:
+            kind:
+              not_listed: "must be one of the listed kinds"
+        workout_exercise:
+          attributes:
+            exercise:
+              unavailable: "is not available"
+            base:
+              already_on_day: "%{name} is already on this day"
+        workout_log_exercise:
+          attributes:
+            exercise:
+              unavailable: "is not available"
+            workout_exercise:
+              wrong_workout: "must be planned for the same workout as the log"
+            base:
+              already_in_workout: "%{name} is already in this workout"
+        user:
+          attributes:
+            base:
+              only_admin: "You are the only admin. Make someone else an admin first"
+            active_split:
+              not_own: "must be one of your splits"
+        workout_log:
+          attributes:
+            ended_at:
+              needs_start: "needs a start"
+              before_start: "can't be before the start"
+              in_future: "can't be in the future"
+              less_than_paused: "leaves less time than was paused"
+            date:
+              in_future: "can't be in the future"
+              before_earliest: "can't be before %{year}"
+              already_logged: "already has a %{workout} workout logged"
+            base:
+              other_split_needed: "%{workout} is already logged on %{date} in %{split}. A second workout that day has to come from another split"
+  models:
+    split:
+      week_move_error:
+        pick_day: "choose a day from today to Saturday"
+        already_logged: "%{day} is already logged this week"
+        today_taken: "today already has a workout logged in %{split}"

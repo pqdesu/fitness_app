@@ -12,39 +12,40 @@
   <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="<%= id %>-title">Add exercises</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title" id="<%= id %>-title"><%= t(".title") %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t(".close") %>"></button>
       </div>
 
       <div class="modal-body" data-controller="picker-filter">
         <% if exercises.empty? %>
-          <p class="text-muted">There are no exercises yet. Create your first one below.</p>
+          <p class="text-muted"><%= t(".none_yet") %></p>
         <% else %>
-          <input type="search" class="form-control picker-search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"
+          <input type="search" class="form-control picker-search" placeholder="<%= t(".search") %>" aria-label="<%= t(".search") %>" autocomplete="off"
                  data-picker-filter-target="query" data-action="input->picker-filter#filter">
           <%= form_with url: url, id: "#{id}-form", data: { turbo_action: "advance" } do %>
             <%# Each muscle group starts closed: its heading opens its exercises. A single group (a Cardio
                 workout's) starts open, as closing it would hide everything there is to pick. %>
-            <% groups = exercises.group_by(&:group).sort %>
+            <%# In the order of the shown names, so the Portuguese headings are alphabetical too. %>
+            <% groups = exercises.group_by(&:group).sort_by { |group, _| name_text(group).downcase } %>
             <% groups.each do |group, group_exercises| %>
               <% group_id = "#{id}-group-#{group.parameterize}" %>
-              <button type="button" class="picker-group group-toggle" data-bs-toggle="collapse" data-bs-target="#<%= group_id %>" aria-expanded="<%= groups.one? %>" aria-controls="<%= group_id %>"><span class="group-name"><%= group %></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="picker-group group-toggle" data-bs-toggle="collapse" data-bs-target="#<%= group_id %>" aria-expanded="<%= groups.one? %>" aria-controls="<%= group_id %>"><span class="group-name"><%= name_text(group) %></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
               <div class="<%= class_names("collapse", show: groups.one?) %>" id="<%= group_id %>">
-              <% group_exercises.each do |exercise| %>
+              <% group_exercises.sort_by { |exercise| name_text(exercise.name).downcase }.each do |exercise| %>
                 <% taken = taken_ids.include?(exercise.id) %>
                 <label class="picker-row <%= "is-taken" if taken %>">
                   <%# Named by the name alone, so an admin's × inside the label is not read as part of it. %>
                   <%= check_box_tag "exercise_ids[]", exercise.id, false, id: "#{id}_#{exercise.id}", class: "form-check-input", disabled: taken,
                                                                          aria: { labelledby: "#{id}_#{exercise.id}_name" } %>
-                  <span class="picker-name" id="<%= id %>_<%= exercise.id %>_name"><%= exercise.name %></span>
-                  <% if taken %><span class="text-muted small">Added</span><% end %>
-                  <% unless exercise.shared? %><span class="chip">Yours</span><% end %>
+                  <span class="picker-name" id="<%= id %>_<%= exercise.id %>_name"><%= name_text(exercise.name) %></span>
+                  <% if taken %><span class="text-muted small"><%= t(".added") %></span><% end %>
+                  <% unless exercise.shared? %><span class="chip"><%= t(".yours") %></span><% end %>
                   <% if current_user.admin? %>
                     <%# A link, not button_to: this row is inside the "Add selected" form, and forms do not nest. %>
                     <%= link_to exercise_path(exercise), class: "btn btn-link btn-sm text-danger picker-delete",
-                          "aria-label": "Delete #{exercise.name}", title: "Delete #{exercise.name}",
+                          "aria-label": t(".delete", name: name_text(exercise.name)), title: t(".delete", name: name_text(exercise.name)),
                           data: { turbo_method: :delete, turbo_action: "advance",
-                                  turbo_confirm: "Delete #{exercise.name}#{' for everyone' if exercise.shared?}?" } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
+                                  turbo_confirm: t(exercise.shared? ? ".confirm_delete_shared" : ".confirm_delete", name: name_text(exercise.name)) } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
                   <% end %>
                 </label>
               <% end %>
@@ -53,18 +54,18 @@
           <% end %>
         <% end %>
 
-        <h3 class="picker-group">Create your own</h3>
+        <h3 class="picker-group"><%= t(".create_your_own") %></h3>
         <%= form_with url: url, scope: :exercise, class: "row g-2 align-items-end inline-form", data: { turbo_action: "advance" } do |f| %>
           <div class="col-12">
-            <%= f.label :name, "Exercise name", class: "form-label" %>
-            <%= f.text_field :name, placeholder: local_assigns[:cardio] ? "e.g. Rowing machine" : "e.g. Bench press", autocomplete: "off", required: true, class: "form-control", data: { picker_filter_target: "name" } %>
+            <%= f.label :name, t(".exercise_name"), class: "form-label" %>
+            <%= f.text_field :name, placeholder: local_assigns[:cardio] ? t(".placeholder_cardio") : t(".placeholder"), autocomplete: "off", required: true, class: "form-control", data: { picker_filter_target: "name" } %>
           </div>
           <% if local_assigns[:cardio] %>
             <%= f.hidden_field :muscle_group, value: "Cardio" %>
           <% else %>
           <div class="col-12">
-            <%= render "shared/choices", f:, field: :muscle_group, label: "Muscle group", selected: nil, id: "#{id}_muscle_group",
-                  choices: [["Other", ""], *Exercise::MUSCLE_GROUPS.map { |group| [group, group] }] %>
+            <%= render "shared/choices", f:, field: :muscle_group, label: t(".muscle_group"), selected: nil, id: "#{id}_muscle_group",
+                  choices: [[name_text("Other"), ""], *Exercise::MUSCLE_GROUPS.map { |group| [name_text(group), group] }] %>
           </div>
           <div class="col-12">
             <%# What its lifts start with: here, in the plan or the workout it is added to, and later. %>
@@ -73,28 +74,26 @@
           <div class="col-12">
             <div class="form-check">
               <%= f.check_box :unilateral, { class: "form-check-input", id: "#{id}_unilateral" }, "1", "0" %>
-              <%= f.label :unilateral, "Unilateral: one arm or one leg at a time", class: "form-check-label", for: "#{id}_unilateral" %>
+              <%= f.label :unilateral, t(".unilateral"), class: "form-check-label", for: "#{id}_unilateral" %>
             </div>
           </div>
           <% end %>
           <div class="col-12 d-grid">
-            <%= f.submit "Create", class: "btn btn-light" %>
+            <%= f.submit t(".create"), class: "btn btn-light" %>
           </div>
-          <% if current_user.admin? %>
-            <%# An admin's new exercise is their own unless they share it with everyone. %>
-            <div class="col-12">
-              <div class="form-check">
-                <%= f.check_box :shared, { class: "form-check-input", id: "#{id}_shared" }, "1", "0" %>
-                <%= f.label :shared, "Add to the shared catalogue", class: "form-check-label", for: "#{id}_shared" %>
-              </div>
+          <%# A new exercise is the user's own unless they share it with everyone. %>
+          <div class="col-12">
+            <div class="form-check">
+              <%= f.check_box :shared, { class: "form-check-input", id: "#{id}_shared" }, "1", "0" %>
+              <%= f.label :shared, t(".add_to_catalogue"), class: "form-check-label", for: "#{id}_shared" %>
             </div>
-          <% end %>
+          </div>
         <% end %>
       </div>
 
       <% if exercises.any? %>
         <div class="modal-footer">
-          <button type="submit" form="<%= id %>-form" class="btn btn-primary w-100">Add selected</button>
+          <button type="submit" form="<%= id %>-form" class="btn btn-primary w-100"><%= t(".add_selected") %></button>
         </div>
       <% end %>
     </div>

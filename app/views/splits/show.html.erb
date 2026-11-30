@@ -8,22 +8,22 @@
   </div>
   <div class="header-actions">
     <% if @split.active? %>
-      <span class="badge badge-soft split-active-badge align-self-center"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Active split</span>
+      <span class="badge badge-soft split-active-badge align-self-center"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= t(".active_split") %></span>
     <% else %>
-      <%= button_to "Set as active", activate_split_path(@split), method: :patch, class: "btn btn-primary" %>
+      <%= button_to t(".set_active"), activate_split_path(@split), method: :patch, class: "btn btn-primary" %>
     <% end %>
     <%= actions_menu @split.name do %>
-      <%= menu_link "Rename", edit_split_path(@split) %>
-      <%= menu_delete "Delete split", @split, confirm: "Delete this split and its days? Your logged workouts are kept." %>
+      <%= menu_link t(".rename"), edit_split_path(@split) %>
+      <%= menu_delete t(".delete_split"), @split, confirm: t(".delete_split_confirm") %>
     <% end %>
   </div>
 </div>
 
 <div class="card">
-  <div class="card-header"><h2>Your week</h2></div>
+  <div class="card-header"><h2><%= t(".your_week") %></h2></div>
   <div class="card-body">
     <%= render "week", split: @split, workout_days: @workout_days %>
-    <p class="text-muted small text-center mb-0 mt-3">Tap an empty day to add a workout, then plan its exercises below.</p>
+    <p class="text-muted small text-center mb-0 mt-3"><%= t(".empty_day_hint") %></p>
   </div>
 </div>
 
@@ -38,17 +38,17 @@
        data-action="click@document->fold#openFromLink turbo:before-morph-attribute->fold#keep">
     <div class="card-header">
       <div>
-        <h2><%= day.day %></h2>
-        <p class="text-muted small mb-0"><%= day.weekday_name %><% if open %> · Today<% end %></p>
+        <h2><%= name_text(day.day) %></h2>
+        <p class="text-muted small mb-0"><%= I18n.t("date.day_names")[day.weekday].upcase_first %><% if open %> · <%= t(".today") %><% end %></p>
       </div>
       <div class="entry-meta">
-        <span class="chip"><%= pluralize(planned.size, "exercise") %></span>
-        <%= actions_menu day.day do %>
-          <%= menu_link "Edit", edit_workout_day_path(day) %>
-          <%= menu_delete "Delete #{day.day}", workout_day_path(day), confirm: "Delete #{day.day} and its planned exercises? Your logged workouts are kept." %>
+        <span class="chip"><%= t(".exercises", count: planned.size) %></span>
+        <%= actions_menu name_text(day.day) do %>
+          <%= menu_link t(".edit"), edit_workout_day_path(day) %>
+          <%= menu_delete t(".delete_day", day: name_text(day.day)), workout_day_path(day), confirm: t(".delete_day_confirm", day: name_text(day.day)) %>
         <% end %>
         <button type="button" class="btn btn-light btn-sm fold-toggle" data-bs-toggle="collapse" data-bs-target="#<%= panel_id %>"
-                aria-expanded="<%= open %>" aria-controls="<%= panel_id %>" aria-label="Exercises of <%= day.day %>" data-fold-target="toggle">
+                aria-expanded="<%= open %>" aria-controls="<%= panel_id %>" aria-label="<%= t(".exercises_of", day: name_text(day.day)) %>" data-fold-target="toggle">
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
       </div>
@@ -59,21 +59,21 @@
         <ul class="list-rows" data-controller="sortable">
           <% planned.each do |we| %>
             <li class="<%= class_names("just-moved": flash[:moved] == we.id) %>" data-sortable-url="<%= move_workout_exercise_path(we) %>">
-              <span class="drag-handle" title="Drag to reorder" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
+              <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
               <div>
-                <span class="row-title"><%= we.name %></span>
-                <% if we.exercise&.muscle_group.present? %><span class="text-muted small"><%= we.exercise.muscle_group %></span><% end %>
+                <span class="row-title"><%= name_text(we.name) %></span>
+                <% if we.exercise&.muscle_group.present? %><span class="text-muted small"><%= name_text(we.exercise.muscle_group) %></span><% end %>
               </div>
               <%= button_to workout_exercise_path(we), method: :delete, class: "btn btn-link btn-sm text-danger",
-                    "aria-label": "Remove #{we.name} from #{day.day}", title: "Remove #{we.name} from #{day.day}" do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
+                    "aria-label": t(".remove_from_day", name: name_text(we.name), day: name_text(day.day)), title: t(".remove_from_day", name: name_text(we.name), day: name_text(day.day)) do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
             </li>
           <% end %>
         </ul>
       <% else %>
-        <div class="empty-state compact"><p>No exercises planned yet.</p></div>
+        <div class="empty-state compact"><p><%= t(".none_planned") %></p></div>
       <% end %>
       <div class="card-footer d-grid">
-        <%= exercise_picker_button "btn-light", key: day.id, label: "Plan exercises" %>
+        <%= exercise_picker_button "btn-light", key: day.id, label: t(".plan_exercises") %>
       </div>
     </div>
   </div>

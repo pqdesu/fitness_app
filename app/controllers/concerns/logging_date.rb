@@ -21,6 +21,6 @@ module LoggingDate
 
   # "Today" or the weekday, for the headings of the pages that log on a date.
   def logging_date_label(date)
-    date == Date.current ? "Today" : I18n.l(date, format: "%A")
+    date == Date.current ? t("flash.logging_date.today") : I18n.l(date, format: :weekday)
   end
 end

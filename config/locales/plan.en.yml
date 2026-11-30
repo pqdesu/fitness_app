@@ -1,0 +1,174 @@
+# The plan area: splits, workout days, the Exercises page and the admin pages.
+en:
+  splits:
+    index:
+      title: "Your splits"
+      active_hint: "The active split is the one your dashboard follows."
+      new_split: "New split"
+      active: "Active"
+      workout_days:
+        one: "%{count} workout day"
+        other: "%{count} workout days"
+      set_active: "Set as active"
+    new:
+      title: "New split"
+    edit:
+      title: "Rename split"
+    empty:
+      none: "You have no splits yet. A split is your training program, made of workout days."
+      create_first: "Create your first split"
+    form:
+      name_placeholder: "e.g. Push / Pull / Legs"
+      save: "Save split"
+      create: "Create split"
+      saving: "Saving…"
+      cancel: "Cancel"
+    week:
+      moved: "%{weekday}: %{day}, moved from %{from} this week"
+      day: "%{weekday}: %{day}"
+      left: "%{weekday}: no workout this week, it was moved"
+      empty: "%{weekday}: add a workout day"
+      missed: ", missed. Add it."
+      extra: ", trained off the plan"
+    show:
+      active_split: "Active split"
+      set_active: "Set as active"
+      rename: "Rename"
+      delete_split: "Delete split"
+      delete_split_confirm: "Delete this split and its days? Your logged workouts are kept."
+      your_week: "Your week"
+      empty_day_hint: "Tap an empty day to add a workout, then plan its exercises below."
+      today: "Today"
+      exercises:
+        one: "%{count} exercise"
+        other: "%{count} exercises"
+      edit: "Edit"
+      delete_day: "Delete %{day}"
+      delete_day_confirm: "Delete %{day} and its planned exercises? Your logged workouts are kept."
+      exercises_of: "Exercises of %{day}"
+      drag: "Drag to reorder"
+      remove_from_day: "Remove %{name} from %{day}"
+      none_planned: "No exercises planned yet."
+      plan_exercises: "Plan exercises"
+  workout_days:
+    new:
+      title: "New workout day"
+    edit:
+      title: "Edit workout day"
+    form:
+      workout: "Workout"
+      choose_workout: "Choose a workout"
+      same_workout_hint: "Legs and Lower are the same workout under two names."
+      weekday: "Day of the week"
+      save: "Save"
+      add: "Add workout day"
+      saving: "Saving…"
+      cancel: "Cancel"
+    planned_exercise:
+      drag_reorder: "Drag to reorder"
+      drag_into: "Drag into this workout"
+      unilateral: "Unilateral"
+      no_time: "No time yet"
+      no_sets: "No sets"
+      edit: "Edit %{name}"
+    show:
+      today: "Today"
+      plan: "Plan"
+      exercises: "Exercises"
+      none_planned: "No exercises planned for %{day}."
+      add_hint: "Add one to this workout, or plan them on the split page."
+      in_workout: "In this workout"
+      remove_confirm: "Remove %{name} and its sets from this workout?"
+      added: "Added to this workout"
+      no_time: "No time yet"
+      no_sets: "No sets"
+      remove_from_workout: "Remove %{name} from this workout"
+      drag_reorder: "Drag to reorder"
+      drag_hint: "Drag an exercise here, or open one and add a set."
+      still_to_do: "Still to do"
+      all_in: "Everything planned is in this workout."
+  exercises:
+    new:
+      title: "New exercise"
+    edit:
+      title: "Edit exercise"
+    index:
+      title: "Exercises"
+      intro: "The catalogue is shared by everyone, and everyone can add to it and edit it. Exercises you keep for yourself are marked “Yours”, and only you see them."
+      admin_hint: "As an admin you can also delete the catalogue's exercises."
+      new_exercise: "New exercise"
+      empty: "The catalogue is empty."
+      name: "Name"
+      used_in_plans: "Used in plans"
+      yours: "Yours"
+      unilateral: "Unilateral"
+      edit: "Edit"
+      delete: "Delete"
+      delete_confirm: "Delete %{name}?"
+    form:
+      name_placeholder: "e.g. Bench press"
+      name_pt: "Name in Portuguese"
+      name_pt_hint: "Shown to users who read the app in Portuguese. Empty, the name shows as typed."
+      muscle_group: "Muscle group"
+      equipment_hint: "Plans and workouts of this exercise start with this equipment."
+      unilateral: "Unilateral: one arm or one leg at a time"
+      shared: "Add to the shared catalogue"
+      shared_hint: "Unticked, the exercise is only yours."
+      save: "Save exercise"
+      create: "Create exercise"
+      saving: "Saving…"
+      cancel: "Cancel"
+  admin:
+    users:
+      index:
+        title: "Users"
+        intro: "An admin manages the shared exercise catalogue and the accounts on this page."
+        email: "Email"
+        joined: "Joined"
+        workouts: "Workouts"
+        admin: "Admin"
+        you: "You"
+        remove_admin: "Remove admin"
+        make_admin: "Make admin"
+        delete: "Delete"
+        delete_confirm: "Delete %{email}? Their splits, logged workouts and own exercises are deleted too. This cannot be undone."
+    equipment_items:
+      index:
+        title: "Equipment"
+        intro: "What users pick for a lift: a free weight, or a machine and its type. A lift keeps the name it has when an item is renamed or deleted here."
+        add_equipment: "Add equipment"
+        add: "Add"
+        kinds:
+          free_weights: "Free weights"
+          machine: "Machines"
+          machine_type: "Machine types"
+        none: "None yet."
+        edit: "Edit"
+        delete: "Delete"
+        delete_confirm: "Delete %{name} from the catalogue? Lifts that use it keep the name."
+      form:
+        name_placeholder: "e.g. Dumbbell"
+        name_pt: "Name in Portuguese"
+        name_pt_hint: "Shown to users who read the app in Portuguese. Empty, the name shows as typed."
+        kind: "Kind"
+      edit:
+        title: "Edit equipment"
+        save: "Save"
+    set_tags:
+      index:
+        title: "Set tags"
+        intro: "What users can mark a set with, such as a warm-up or an assisted set. Deleting a tag takes it off every set that has it."
+        add_tag: "Add a tag"
+        add: "Add"
+        tags: "Tags"
+        none: "None yet."
+        edit: "Edit"
+        delete: "Delete"
+        delete_confirm: "Delete %{name}? It is taken off every set that has it."
+      form:
+        name_placeholder: "e.g. Warm-up"
+        name_pt: "Name in Portuguese"
+        name_pt_hint: "Shown to users who read the app in Portuguese. Empty, the name shows as typed."
+      edit:
+        title: "Edit tag"
+        save: "Save"

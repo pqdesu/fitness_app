@@ -3,11 +3,16 @@
   <% if item.errors.any? %><div class="alert alert-danger"><%= errors_of(item) %>.</div><% end %>
   <div class="mb-3">
     <%= f.label :name, class: "form-label" %>
-    <%= f.text_field :name, placeholder: "e.g. Dumbbell", autocomplete: "off", required: true, maxlength: 60, class: "form-control" %>
+    <%= f.text_field :name, placeholder: t(".name_placeholder"), autocomplete: "off", required: true, maxlength: 60, class: "form-control" %>
   </div>
   <div class="mb-3">
-    <%= render "shared/choices", f:, field: :kind, label: "Kind", selected: item.kind, id: "equipment_item_#{item.id}_kind",
-          choices: EquipmentItem::KINDS.invert.to_a %>
+    <%= f.label :name_pt, t(".name_pt"), class: "form-label" %>
+    <%= f.text_field :name_pt, autocomplete: "off", maxlength: 60, class: "form-control", aria: { describedby: dom_id(item, :name_pt_hint) } %>
+    <div class="form-text" id="<%= dom_id(item, :name_pt_hint) %>"><%= t(".name_pt_hint") %></div>
+  </div>
+  <div class="mb-3">
+    <%= render "shared/choices", f:, field: :kind, label: t(".kind"), selected: item.kind, id: "equipment_item_#{item.id}_kind",
+          choices: EquipmentItem::KINDS.map { |kind, _| [t("admin.equipment_items.index.kinds.#{kind}"), kind] } %>
   </div>
   <%= f.submit submit, class: "btn btn-primary" %>
 <% end %>

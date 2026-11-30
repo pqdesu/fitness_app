@@ -32,7 +32,7 @@ class WorkoutDaysController < ApplicationController
   def create
     @workout_day = @split.workout_days.new(workout_day_params)
     if @workout_day.save
-      redirect_to split_path(@split, anchor: "day-#{@workout_day.id}"), notice: "Workout day created. Plan its exercises."
+      redirect_to split_path(@split, anchor: "day-#{@workout_day.id}"), notice: t("flash.workout_days.create.created")
     else
       render :new, status: :unprocessable_content
     end
@@ -44,7 +44,7 @@ class WorkoutDaysController < ApplicationController
 
   def update
     if @workout_day.update(workout_day_params)
-      redirect_to split_path(@workout_day.split, anchor: "day-#{@workout_day.id}"), notice: "Workout day updated."
+      redirect_to split_path(@workout_day.split, anchor: "day-#{@workout_day.id}"), notice: t("flash.workout_days.update.updated")
     else
       @split = @workout_day.split
       render :edit, status: :unprocessable_content
@@ -53,7 +53,7 @@ class WorkoutDaysController < ApplicationController
 
   def destroy
     @workout_day.destroy
-    redirect_to @workout_day.split, notice: "Workout day deleted.", status: :see_other
+    redirect_to @workout_day.split, notice: t("flash.workout_days.destroy.deleted"), status: :see_other
   end
 
   private

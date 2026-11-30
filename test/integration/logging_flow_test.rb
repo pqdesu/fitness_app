@@ -46,13 +46,13 @@ class LoggingFlowTest < FlowTest
     # creating an exercise makes it the user's own and adds it to the day
     post workout_day_workout_exercises_path(day), params: { exercise: { name: "", muscle_group: "Chest" } }
     assert_match "Name can't be blank", flash[:alert]
-    # a regular user cannot put it in the shared catalogue, whatever the form sends
+    # ticking "Add to the shared catalogue" puts it there, for a regular user too (owner, 2026-12-01)
     post workout_day_workout_exercises_path(day), params: { exercise: { name: "Pec deck", muscle_group: "Chest", shared: "1" } }
-    assert_equal @user, Exercise.find_by!(name: "Pec deck").user
+    assert Exercise.find_by!(name: "Pec deck").shared?
     delete workout_exercise_path(day.workout_exercises.order(:id).last)
     Exercise.find_by!(name: "Pec deck").destroy!
     get split_path(split)
-    assert_select "#{picker} input[name='exercise[shared]']", 0
+    assert_select "#{picker} input[type=checkbox][name='exercise[shared]']", 1
     assert_difference "@user.exercises.count", 1 do
       post workout_day_workout_exercises_path(day), params: { exercise: { name: "Cable fly", muscle_group: "Chest" } }
     end

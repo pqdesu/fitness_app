@@ -25,11 +25,16 @@ class Exercise < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish.presence }
   normalizes :muscle_group, with: lambda(&:presence)
 
+  # Its name in Portuguese, shown instead of the name to a user reading the app in Portuguese
+  # (LiftsHelper#name_text); empty, the name shows as typed.
+  normalizes :name_pt, with: ->(name) { name.squish.presence }
+  validates :name_pt, length: { maximum: 80 }
+
   # No twins in the same list: one of each name in the catalogue, and one among a user's own.
   validates :name, presence: true, length: { maximum: 80 },
-                   uniqueness: { scope: :user_id, case_sensitive: false, message: "is already in your exercises" }
+                   uniqueness: { scope: :user_id, case_sensitive: false, message: :taken_own }
   # Chosen from the list, or left empty ("Other").
-  validates :muscle_group, inclusion: { in: MUSCLE_GROUPS, message: "must be one of the listed muscle groups" }, allow_nil: true
+  validates :muscle_group, inclusion: { in: MUSCLE_GROUPS, message: :not_listed }, allow_nil: true
 
   after_update :rename_linked_lifts, if: :saved_change_to_name?
 

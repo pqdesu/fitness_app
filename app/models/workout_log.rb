@@ -115,22 +115,22 @@ class WorkoutLog < ApplicationRecord
   def ends_after_start
     return if ended_at.nil?
 
-    errors.add(:ended_at, "needs a start") if started_at.nil?
-    errors.add(:ended_at, "can't be before the start") if started_at && ended_at < started_at
-    errors.add(:ended_at, "can't be in the future") if ended_at > Time.current
+    errors.add(:ended_at, :needs_start) if started_at.nil?
+    errors.add(:ended_at, :before_start) if started_at && ended_at < started_at
+    errors.add(:ended_at, :in_future) if ended_at > Time.current
     # Pauses are kept as a total, so an end that leaves less time than was paused cannot be right.
     return unless started_at && ended_at >= started_at && recorded_seconds.negative?
 
-    errors.add(:ended_at, "leaves less time than was paused")
+    errors.add(:ended_at, :less_than_paused)
   end
 
   def date_in_range
     return if date.nil?
 
     if date > Date.current
-      errors.add(:date, "can't be in the future")
+      errors.add(:date, :in_future)
     elsif date < EARLIEST_DATE
-      errors.add(:date, "can't be before #{EARLIEST_DATE.year}")
+      errors.add(:date, :before_earliest, year: EARLIEST_DATE.year)
     end
   end
 
@@ -138,7 +138,7 @@ class WorkoutLog < ApplicationRecord
     return if user.nil? || date.nil? || workout.blank?
     return unless user.workout_logs.of_workout(workout).where(date:).where.not(id:).exists?
 
-    errors.add(:date, "already has a #{workout} workout logged")
+    errors.add(:date, :already_logged, workout: I18n.t(workout, scope: :names, default: workout))
   end
 
   def only_workout_of_its_split_that_day
@@ -149,8 +149,8 @@ class WorkoutLog < ApplicationRecord
                 .find_by(workout_days: { split_id: workout_day.split_id })
     return if other.nil?
 
-    errors.add(:base, "#{other.workout} is already logged on #{I18n.l(date, format: :long)} in #{workout_day.split.name}. " \
-                      "A second workout that day has to come from another split")
+    errors.add(:base, :other_split_needed, workout: I18n.t(other.workout, scope: :names, default: other.workout),
+                                           date: I18n.l(date, format: :long), split: workout_day.split.name)
   end
 
   # A workout logged on a weekday its own split has nothing on that week (the plan, with that

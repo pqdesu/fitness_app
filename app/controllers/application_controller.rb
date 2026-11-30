@@ -1,16 +1,27 @@
 class ApplicationController < ActionController::Base
+  # First, so Devise's "sign in first" message is in the reader's language too.
+  around_action :switch_locale
   before_action :authenticate_user!
   around_action :use_browser_time_zone
 
   # Two requests at the same moment (a double tap) can both pass a "once only" check; the
   # database's unique index then refuses the second one.
   rescue_from ActiveRecord::RecordNotUnique do
-    redirect_back fallback_location: root_path, alert: "That was already saved, so nothing was added twice.", status: :see_other
+    redirect_back fallback_location: root_path, alert: t("flash.application.duplicate"), status: :see_other
   end
 
   helper_method :from_dashboard?, :errors_of
 
   private
+
+  # The language the user chose on the Account page (users.locale). Signed out (sign in, sign up, a
+  # password reset), the cookie keeps the language of the last user of this browser.
+  def switch_locale(&)
+    locale = current_user&.locale || cookies[:locale]
+    locale = I18n.default_locale.to_s unless User::LOCALES.include?(locale)
+    cookies.permanent[:locale] = locale if current_user && cookies[:locale] != locale
+    I18n.with_locale(locale, &)
+  end
 
   # Dates and times follow the clock of whoever is using the app: the browser reports its
   # time zone in a cookie (see app/javascript/time_zone.js), so "today" is the user's today.
@@ -32,7 +43,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def require_admin!(back: root_path, message: "Only an admin can do that.")
+  def require_admin!(back: root_path, message: t("flash.application.admin_only"))
     return if current_user.admin?
 
     redirect_to back, alert: message
