@@ -1,0 +1,174 @@
+# A área do plano: divisões, dias de treino, a página Exercícios e as páginas de admin.
+pt-BR:
+  splits:
+    index:
+      title: "Suas divisões"
+      active_hint: "A divisão ativa é a que o seu painel acompanha."
+      new_split: "Nova divisão"
+      active: "Ativa"
+      workout_days:
+        one: "%{count} dia de treino"
+        other: "%{count} dias de treino"
+      set_active: "Tornar ativa"
+    new:
+      title: "Nova divisão"
+    edit:
+      title: "Renomear divisão"
+    empty:
+      none: "Você ainda não tem divisões. Uma divisão é o seu programa de treino, feito de dias de treino."
+      create_first: "Criar sua primeira divisão"
+    form:
+      name_placeholder: "ex.: Empurrar / Puxar / Pernas"
+      save: "Salvar divisão"
+      create: "Criar divisão"
+      saving: "Salvando…"
+      cancel: "Cancelar"
+    week:
+      moved: "%{weekday}: %{day}, movido de %{from} nesta semana"
+      day: "%{weekday}: %{day}"
+      left: "%{weekday}: sem treino nesta semana, ele foi movido"
+      empty: "%{weekday}: adicionar um dia de treino"
+      missed: ", perdido. Adicione."
+      extra: ", treinado fora do plano"
+    show:
+      active_split: "Divisão ativa"
+      set_active: "Tornar ativa"
+      rename: "Renomear"
+      delete_split: "Excluir divisão"
+      delete_split_confirm: "Excluir esta divisão e seus dias? Seus treinos registrados são mantidos."
+      your_week: "Sua semana"
+      empty_day_hint: "Toque em um dia vazio para adicionar um treino e depois planeje os exercícios abaixo."
+      today: "Hoje"
+      exercises:
+        one: "%{count} exercício"
+        other: "%{count} exercícios"
+      edit: "Editar"
+      delete_day: "Excluir %{day}"
+      delete_day_confirm: "Excluir %{day} e seus exercícios planejados? Seus treinos registrados são mantidos."
+      exercises_of: "Exercícios de %{day}"
+      drag: "Arraste para reordenar"
+      remove_from_day: "Remover %{name} de %{day}"
+      none_planned: "Nenhum exercício planejado ainda."
+      plan_exercises: "Planejar exercícios"
+  workout_days:
+    new:
+      title: "Novo dia de treino"
+    edit:
+      title: "Editar dia de treino"
+    form:
+      workout: "Treino"
+      choose_workout: "Escolha um treino"
+      same_workout_hint: "Pernas e Inferiores são o mesmo treino com dois nomes."
+      weekday: "Dia da semana"
+      save: "Salvar"
+      add: "Adicionar dia de treino"
+      saving: "Salvando…"
+      cancel: "Cancelar"
+    planned_exercise:
+      drag_reorder: "Arraste para reordenar"
+      drag_into: "Arraste para este treino"
+      unilateral: "Unilateral"
+      no_time: "Sem tempo ainda"
+      no_sets: "Sem séries"
+      edit: "Editar %{name}"
+    show:
+      today: "Hoje"
+      plan: "Plano"
+      exercises: "Exercícios"
+      none_planned: "Nenhum exercício planejado para %{day}."
+      add_hint: "Adicione um a este treino ou planeje-os na página da divisão."
+      in_workout: "Neste treino"
+      remove_confirm: "Remover %{name} e suas séries deste treino?"
+      added: "Adicionado a este treino"
+      no_time: "Sem tempo ainda"
+      no_sets: "Sem séries"
+      remove_from_workout: "Remover %{name} deste treino"
+      drag_reorder: "Arraste para reordenar"
+      drag_hint: "Arraste um exercício para cá ou abra um e adicione uma série."
+      still_to_do: "Ainda falta"
+      all_in: "Tudo o que foi planejado está neste treino."
+  exercises:
+    new:
+      title: "Novo exercício"
+    edit:
+      title: "Editar exercício"
+    index:
+      title: "Exercícios"
+      intro: "O catálogo é compartilhado por todos, e todos podem adicionar e editar. Os exercícios que você guarda para si são marcados com “Seu”, e só você os vê."
+      admin_hint: "Como admin, você também pode excluir os exercícios do catálogo."
+      new_exercise: "Novo exercício"
+      empty: "O catálogo está vazio."
+      name: "Nome"
+      used_in_plans: "Usado em planos"
+      yours: "Seu"
+      unilateral: "Unilateral"
+      edit: "Editar"
+      delete: "Excluir"
+      delete_confirm: "Excluir %{name}?"
+    form:
+      name_placeholder: "ex.: Supino reto"
+      name_pt: "Nome em português"
+      name_pt_hint: "Mostrado a quem usa o app em português. Vazio, o nome aparece como foi digitado."
+      muscle_group: "Grupo muscular"
+      equipment_hint: "Planos e treinos deste exercício começam com este equipamento."
+      unilateral: "Unilateral: um braço ou uma perna por vez"
+      shared: "Adicionar ao catálogo compartilhado"
+      shared_hint: "Desmarcado, o exercício é só seu."
+      save: "Salvar exercício"
+      create: "Criar exercício"
+      saving: "Salvando…"
+      cancel: "Cancelar"
+  admin:
+    users:
+      index:
+        title: "Usuários"
+        intro: "Um admin cuida do catálogo compartilhado de exercícios e das contas nesta página."
+        email: "E-mail"
+        joined: "Entrou em"
+        workouts: "Treinos"
+        admin: "Admin"
+        you: "Você"
+        remove_admin: "Remover admin"
+        make_admin: "Tornar admin"
+        delete: "Excluir"
+        delete_confirm: "Excluir %{email}? As divisões, os treinos registrados e os exercícios próprios dessa pessoa também são excluídos. Isso não pode ser desfeito."
+    equipment_items:
+      index:
+        title: "Equipamentos"
+        intro: "O que as pessoas escolhem para um exercício: pesos livres ou uma máquina e o tipo dela. Um exercício mantém o nome que tem quando um item é renomeado ou excluído aqui."
+        add_equipment: "Adicionar equipamento"
+        add: "Adicionar"
+        kinds:
+          free_weights: "Pesos livres"
+          machine: "Máquinas"
+          machine_type: "Tipos de máquina"
+        none: "Nada ainda."
+        edit: "Editar"
+        delete: "Excluir"
+        delete_confirm: "Excluir %{name} do catálogo? Os exercícios que o usam mantêm o nome."
+      form:
+        name_placeholder: "ex.: Halter"
+        name_pt: "Nome em português"
+        name_pt_hint: "Mostrado a quem usa o app em português. Vazio, o nome aparece como foi digitado."
+        kind: "Tipo"
+      edit:
+        title: "Editar equipamento"
+        save: "Salvar"
+    set_tags:
+      index:
+        title: "Etiquetas de série"
+        intro: "Com o que as pessoas podem marcar uma série, como aquecimento ou série assistida. Excluir uma etiqueta a tira de todas as séries que a têm."
+        add_tag: "Adicionar etiqueta"
+        add: "Adicionar"
+        tags: "Etiquetas"
+        none: "Nada ainda."
+        edit: "Editar"
+        delete: "Excluir"
+        delete_confirm: "Excluir %{name}? Ela sai de todas as séries que a têm."
+      form:
+        name_placeholder: "ex.: Aquecimento"
+        name_pt: "Nome em português"
+        name_pt_hint: "Mostrado a quem usa o app em português. Vazio, o nome aparece como foi digitado."
+      edit:
+        title: "Editar etiqueta"
+        save: "Salvar"

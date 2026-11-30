@@ -42,7 +42,7 @@ class WorkoutLogExercise < ApplicationRecord
   def cardio? = exercise&.cardio? || cardio_entries.any?
 
   # Cardio has no equipment: it says so wherever a lift's equipment is written.
-  def equipment_label = cardio? ? "Cardio" : super
+  def equipment_label(&translate) = cardio? ? (translate || :itself.to_proc).call("Cardio") : super
 
   # rest_started_at and rest_ended_at are this logged exercise's timer: the rest before a set of a
   # lift, or the time of a cardio exercise (a logged exercise is one or the other).
@@ -83,13 +83,13 @@ class WorkoutLogExercise < ApplicationRecord
     return if day.id == workout_log.workout_day_id
     return if day.split.user_id == workout_log.user_id && WorkoutDay.names_for(workout_log.workout).include?(day.day)
 
-    errors.add(:workout_exercise, "must be planned for the same workout as the log")
+    errors.add(:workout_exercise, :wrong_workout)
   end
 
   def not_already_in_log
     return if workout_log.nil? || exercise_id.nil?
     return unless workout_log.workout_log_exercises.where(exercise_id:).exists?
 
-    errors.add(:base, "#{name} is already in this workout")
+    errors.add(:base, :already_in_workout, name: I18n.t(name, scope: :names, default: name))
   end
 end

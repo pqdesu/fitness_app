@@ -36,7 +36,7 @@ module ExercisePicker
       exercise.valid? ? [[exercise], nil] : [[], errors_of(exercise)]
     else
       exercises = picker_scope.where(id: params[:exercise_ids]).order(:name).to_a
-      exercises.any? ? [exercises, nil] : [[], "Choose at least one exercise"]
+      exercises.any? ? [exercises, nil] : [[], t("flash.exercise_picker.choose_at_least_one")]
     end
   end
 

@@ -12,7 +12,7 @@ class RestTimersController < ApplicationController
     # The workout could not be started: the date is still to come, or this split already has
     # another workout logged that day.
     redirect_to workout_exercise_path(params[:workout_exercise_id], date: text_param(:date).presence),
-                alert: "Timer not started: #{errors_of(e.record)}."
+                alert: t("flash.rest_timers.create.not_started", error: errors_of(e.record))
   end
 
   def update

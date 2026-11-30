@@ -31,22 +31,23 @@ class CardioEntriesController < ApplicationController
     end
 
     if cardio_entry.persisted?
-      redirect_to back, notice: "#{cardio_entry.workout_log_exercise.name} added."
+      redirect_to back,
+                  notice: t("flash.cardio_entries.create.added", name: helpers.name_text(cardio_entry.workout_log_exercise.name))
     else
-      redirect_to back, alert: "Not added: #{errors_of(cardio_entry)}."
+      redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(cardio_entry))
     end
   rescue ActiveRecord::RecordInvalid => e
     # The workout could not be started: the date is still to come, or this split already has
     # another workout logged that day.
-    redirect_to back, alert: "Not added: #{errors_of(e.record)}."
+    redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(e.record))
   end
 
   def update
     cardio_entry = current_user.cardio_entries.find(params[:id])
     message = if cardio_entry.update(cardio_entry_params)
-      { notice: "#{name_of(cardio_entry)} updated." }
+      { notice: t("flash.cardio_entries.update.updated", name: name_of(cardio_entry)) }
     else
-      { alert: "#{name_of(cardio_entry)} not updated: #{errors_of(cardio_entry)}." }
+      { alert: t("flash.cardio_entries.update.not_updated", name: name_of(cardio_entry), error: errors_of(cardio_entry)) }
     end
     redirect_to page_of(cardio_entry), status: :see_other, **message
   end
@@ -54,13 +55,14 @@ class CardioEntriesController < ApplicationController
   def destroy
     cardio_entry = current_user.cardio_entries.find(params[:id])
     cardio_entry.destroy
-    redirect_to page_of(cardio_entry), notice: "#{name_of(cardio_entry)} deleted.", status: :see_other
+    redirect_to page_of(cardio_entry), notice: t("flash.cardio_entries.destroy.deleted", name: name_of(cardio_entry)),
+                                       status: :see_other
   end
 
   private
 
   # "Treadmill 2": its exercise and number, as the row's menu names it.
-  def name_of(cardio_entry) = "#{cardio_entry.workout_log_exercise.name} #{cardio_entry.entry_number}"
+  def name_of(cardio_entry) = "#{helpers.name_text(cardio_entry.workout_log_exercise.name)} #{cardio_entry.entry_number}"
 
   # The exercise page sends its workout_exercise_id (see cardio_entries/_entry); otherwise it was
   # the logged workout page.

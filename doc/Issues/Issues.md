@@ -150,6 +150,24 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-picker-delete`: the × and the confirm box over "Add exercises" were checked in Chrome at 390 px inside a frame, not with device emulation or on a phone. Not verified: how easy the × is to hit with a thumb next to the row's checkbox, and the pop-up on the split page, a logged workout and a new workout (same partial, only the workout day's was opened).
 
+## Language
+
+### Names typed in "Add exercises" have no Portuguese name
+
+- From `portuguese-translation`: the quick "Create your own" form has no "Name in Portuguese" field (to keep typing low), so an exercise created there shows as typed in both languages until it is edited on the Exercises page. The same for an equipment item or tag added without one.
+
+### Long Portuguese names are cut short in the week strip
+
+- From `portuguese-translation`: under the week strip's circles a workout name is cut with "…": "Superiores" and "Inferiores" show as "Sup…" and "Infer…" at 390 px, where "Upper" and "Lower" fit. Seen in headless Chrome only; other long Portuguese texts (buttons, tiles) were checked on Home, a workout, a logged workout, History, Month, Account and the tags page, not on every page.
+
+### A text added later in one language only
+
+- From `portuguese-translation`: a new English text without its Portuguese fails `test/lib/locale_keys_test.rb` only when it is in a locale file; one typed straight into a view stays English in Portuguese. Every new text goes through `t(...)`, into both files.
+
+### Lists sorted by their English names
+
+- From `portuguese-translation`: the "Add exercises" groups and exercises and the tag pills are sorted by the shown name, but the Exercises page and the admin lists still follow the English names, so in Portuguese they are not quite alphabetical.
+
 ## General
 
 ### Any user changes the shared lists for everyone
@@ -221,6 +239,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `exercise-page-features`: everything on this branch (equipment pills, tags, notes, folds, ⋯ menus, drag and drop, the rest timer, cardio rows and the Cardio button) was checked in headless Chrome at 390 px only, never on a real phone.
 
 # Issues resolved (DONE)
+
+## Language
+
+### No Brazilian Portuguese
+
+- The owner (2026-12-01): "No brazillian portuguse translatalion. Translate evertyhing to Brazillian portuguese and add a option on the account page to be able to change the language". Asked whether typed names (Push, Chest, Dumbbell, Warm-up, exercise names) are translated too: "Translate everything".
+- Fixed on `portuguese-translation`: the Account page's Preferences card has English / Português (Brasil) pills (`users.locale`), and every page, message, email, date, number and confirm box follows them. Saved names stay English in the database and are shown in Portuguese: the fixed lists (workouts, muscle groups, kinds of equipment) from `names.pt-BR.yml`, and exercises, equipment and tags from their own "Name in Portuguese" (`name_pt`), which the starter catalogue and the development data already have.
 
 ## Workout day
 

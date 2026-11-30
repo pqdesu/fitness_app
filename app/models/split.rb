@@ -26,12 +26,16 @@ class Split < ApplicationRecord
 
   # Why the workout day cannot go to that weekday in the week of today, or nil when it can.
   def week_move_error(day, weekday, today)
-    return "choose a day from today to Saturday" unless weekday && (today.wday..6).cover?(weekday)
+    return I18n.t("models.split.week_move_error.pick_day") unless weekday && (today.wday..6).cover?(weekday)
 
     logs = logs_of_week(today)
-    return "#{day.day} is already logged this week" if logs.any? { |log| log.workout_day_id == day.id }
+    if logs.any? { |log| log.workout_day_id == day.id }
+      return I18n.t("models.split.week_move_error.already_logged", day: I18n.t(day.day, scope: :names, default: day.day))
+    end
 
-    "today already has a workout logged in #{name}" if weekday == today.wday && logs.any? { |log| log.date == today }
+    return unless weekday == today.wday && logs.any? { |log| log.date == today }
+
+    I18n.t("models.split.week_move_error.today_taken", split: name)
   end
 
   # Puts the workout day on that weekday for the week of the given date only. A workout already

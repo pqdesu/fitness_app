@@ -18,18 +18,18 @@ class WorkoutDay < ApplicationRecord
   # Two names for the same workout.
   SAME_WORKOUT = [%w[Legs Lower]].freeze
 
-  validates :day, inclusion: { in: NAMES, message: "must be one of the listed workouts" }
+  validates :day, inclusion: { in: NAMES, message: :not_listed }
 
   # Every name the given workout goes by, e.g. "Lower" => ["Legs", "Lower"].
   def self.names_for(name)
     SAME_WORKOUT.find { |names| names.include?(name) } || [name]
   end
   # 0 = Sunday .. 6 = Saturday, as in Date#wday. One workout per weekday in a split.
-  validates :weekday, inclusion: { in: 0..6, message: "must be a day of the week" },
-                      uniqueness: { scope: :split_id, message: "already has a workout in this split" }
+  validates :weekday, inclusion: { in: 0..6, message: :not_a_day },
+                      uniqueness: { scope: :split_id, message: :taken }
 
   def weekday_name
-    Date::DAYNAMES[weekday]
+    I18n.t("date.day_names")[weekday]
   end
 
   # The date this workout is trained in the week (Sunday to Saturday) of the given date: its own

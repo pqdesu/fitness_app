@@ -1,0 +1,26 @@
+# The app's fixed lists in Portuguese, found by their English name (LiftsHelper#name_text). They stay
+# English in the database, because the logic reads them. English needs no file: names show as saved.
+pt-BR:
+  names:
+    # Workouts (WorkoutDay::NAMES, WorkoutLog::CARDIO)
+    Push: "Empurrar"
+    Pull: "Puxar"
+    Legs: "Pernas"
+    Lower: "Inferiores"
+    Upper: "Superiores"
+    Anterior: "Anterior"
+    Posterior: "Posterior"
+    "Full Body": "Corpo inteiro"
+    Cardio: "Cardio"
+    # Muscle groups (Exercise::MUSCLE_GROUPS), and "Other" for none
+    Chest: "Peito"
+    Back: "Costas"
+    Shoulders: "Ombros"
+    Biceps: "Bíceps"
+    Triceps: "Tríceps"
+    Core: "Core"
+    Other: "Outros"
+    # Kinds of equipment (Equipped::EQUIPMENT)
+    "Free weights": "Pesos livres"
+    Machine: "Máquina"
+    Bodyweight: "Peso corporal"

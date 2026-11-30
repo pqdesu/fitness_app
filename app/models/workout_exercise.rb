@@ -15,7 +15,7 @@ class WorkoutExercise < ApplicationRecord
   def cardio? = exercise&.cardio? || false
 
   # Cardio has no equipment: it says so wherever a lift's equipment is written.
-  def equipment_label = cardio? ? "Cardio" : super
+  def equipment_label(&translate) = cardio? ? (translate || :itself.to_proc).call("Cardio") : super
 
   def entry_on(date)
     log = workout_day.log_on(date)
@@ -45,6 +45,6 @@ class WorkoutExercise < ApplicationRecord
     return if workout_day.nil? || exercise_id.nil?
     return unless workout_day.workout_exercises.where(exercise_id:).exists?
 
-    errors.add(:base, "#{name} is already on this day")
+    errors.add(:base, :already_on_day, name: I18n.t(name, scope: :names, default: name))
   end
 end

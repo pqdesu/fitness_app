@@ -1,16 +1,16 @@
 <div class="page-header">
   <div>
-    <h1>Exercises</h1>
-    <p class="text-muted mb-0">The catalogue is shared by everyone, and everyone can add to it and edit it. Exercises you keep for yourself are marked “Yours”, and only you see them.<% if current_user.admin? %> As an admin you can also delete the catalogue's exercises.<% end %></p>
+    <h1><%= t(".title") %></h1>
+    <p class="text-muted mb-0"><%= t(".intro") %><% if current_user.admin? %> <%= t(".admin_hint") %><% end %></p>
   </div>
-  <%= link_to new_exercise_path, class: "btn btn-primary" do %><i class="fa-solid fa-plus" aria-hidden="true"></i> New exercise<% end %>
+  <%= link_to new_exercise_path, class: "btn btn-primary" do %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".new_exercise") %><% end %>
 </div>
 
 <div class="card">
   <% if @exercises.empty? %>
     <div class="empty-state">
       <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
-      <p>The catalogue is empty.</p>
+      <p><%= t(".empty") %></p>
     </div>
   <% else %>
     <%# One heading per muscle group, closed at first: it opens that group's exercises. %>
@@ -18,25 +18,25 @@
       <% group_id = "exercises-#{group.parameterize}" %>
       <button type="button" class="group-toggle exercise-group" data-bs-toggle="collapse" data-bs-target="#<%= group_id %>"
               aria-expanded="false" aria-controls="<%= group_id %>">
-        <span class="group-name"><%= group %></span>
+        <span class="group-name"><%= name_text(group) %></span>
         <span class="chip"><%= group_exercises.size %></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="collapse table-responsive exercise-group-list" id="<%= group_id %>">
         <table class="table app-table">
           <thead>
-            <tr><th>Name</th><th>Used in plans</th><th></th></tr>
+            <tr><th><%= t(".name") %></th><th><%= t(".used_in_plans") %></th><th></th></tr>
           </thead>
           <tbody>
             <% group_exercises.each do |exercise| %>
               <tr>
-                <td class="fw-semibold"><%= exercise.name %><% unless exercise.shared? %> <span class="chip ms-1">Yours</span><% end %><% if exercise.unilateral? %> <span class="chip ms-1">Unilateral</span><% end %></td>
+                <td class="fw-semibold"><%= name_text(exercise.name) %><% unless exercise.shared? %> <span class="chip ms-1"><%= t(".yours") %></span><% end %><% if exercise.unilateral? %> <span class="chip ms-1"><%= t(".unilateral") %></span><% end %></td>
                 <td><%= @usage.fetch(exercise.id, 0) %></td>
                 <td class="text-end">
-                  <%= actions_menu exercise.name do %>
-                    <%= menu_link "Edit", edit_exercise_path(exercise) %>
+                  <%= actions_menu name_text(exercise.name) do %>
+                    <%= menu_link t(".edit"), edit_exercise_path(exercise) %>
                     <% if current_user.admin? || !exercise.shared? %>
-                      <%= menu_delete "Delete", exercise, confirm: "Delete #{exercise.name}?" %>
+                      <%= menu_delete t(".delete"), exercise, confirm: t(".delete_confirm", name: name_text(exercise.name)) %>
                     <% end %>
                   <% end %>
                 </td>

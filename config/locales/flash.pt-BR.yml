@@ -1,0 +1,147 @@
+pt-BR:
+  flash:
+    application:
+      duplicate: "Isso já foi salvo, então nada foi adicionado duas vezes."
+      admin_only: "Só um admin pode fazer isso."
+    exercise_picker:
+      choose_at_least_one: "Escolha pelo menos um exercício"
+    logging_date:
+      today: "Hoje"
+    splits:
+      create:
+        created: "Divisão criada. Agora adicione os dias de treino."
+      update:
+        updated: "Divisão atualizada."
+      activate:
+        active: "%{name} agora é a sua divisão ativa."
+      destroy:
+        deleted: "Divisão excluída."
+    workout_days:
+      create:
+        created: "Dia de treino criado. Planeje os exercícios."
+      update:
+        updated: "Dia de treino atualizado."
+      destroy:
+        deleted: "Dia de treino excluído."
+    workout_logs:
+      create:
+        nothing_added: "Nada adicionado: %{error}."
+        started_sets: "Treino %{workout} iniciado. Adicione suas séries."
+        started_cardio: "Treino %{workout} iniciado. Adicione inclinação, velocidade e tempo."
+      update:
+        saved: "Detalhes do treino salvos."
+        not_saved: "Detalhes não salvos: %{error}."
+      destroy:
+        deleted: "Treino excluído."
+      set_workout:
+        not_listed: "Escolha um dos treinos da lista."
+    exercises:
+      create:
+        added_to_catalogue: "%{name} adicionado ao catálogo."
+        added_to_own: "%{name} adicionado aos seus exercícios."
+      update:
+        updated: "%{name} atualizado."
+      destroy:
+        deleted: "%{name} excluído."
+        not_deleted: "%{name} não foi excluído: %{error}"
+    week_moves:
+      create:
+        choose_workout: "escolha um treino"
+        not_moved: "Não movido: %{error}."
+        moved: "%{day} fica em %{weekday} nesta semana. A próxima semana volta a seguir o plano."
+        moved_swap: "%{day} fica em %{weekday} nesta semana, e %{other} em %{from}. A próxima semana volta a seguir o plano."
+      destroy:
+        back_to_plan: "Esta semana voltou ao plano."
+        back_to_plan_kept: "Esta semana voltou ao plano, mas %{stays}: um treino já feito mantém o seu dia."
+        stays: "%{day} fica em %{weekday}"
+    rest_timers:
+      create:
+        not_started: "Cronômetro não iniciado: %{error}."
+    cardio_entries:
+      create:
+        added: "%{name} adicionado."
+        not_added: "Não adicionado: %{error}."
+      update:
+        updated: "%{name} atualizado."
+        not_updated: "%{name} não atualizado: %{error}."
+      destroy:
+        deleted: "%{name} excluído."
+    workout_exercises:
+      create:
+        nothing_added: "Nada adicionado: %{error}."
+        already_on_day: "Nada adicionado: já está neste dia."
+        planned: "%{names} planejado(s) para %{day}."
+      update:
+        saved: "Equipamento salvo."
+        not_saved: "Equipamento não salvo: %{error}."
+      destroy:
+        removed: "%{name} removido de %{day}."
+    workout_log_exercises:
+      create:
+        nothing_added: "Nada adicionado: %{error}."
+        added: "%{names} adicionado(s) a este treino."
+      update:
+        note_saved: "Nota salva."
+        note_not_saved: "Nota não salva: %{error}."
+        updated: "%{name} atualizado."
+      destroy:
+        removed: "%{name} removido deste treino."
+    workout_sets:
+      create:
+        added: "Série %{number} adicionada."
+        not_added: "Série não adicionada: %{error}."
+      update:
+        updated: "Série %{number} atualizada."
+        not_updated: "Série não atualizada: %{error}."
+      destroy:
+        deleted: "Série excluída."
+    workout_timers:
+      create:
+        stopped: "Este cronômetro foi parado."
+        only_today: "O cronômetro só inicia no treino de hoje."
+        resumed: "Cronômetro retomado."
+        started: "Cronômetro iniciado."
+        not_started: "Cronômetro não iniciado: %{error}."
+      pause:
+        not_running: "Este cronômetro não está em andamento."
+        paused: "Cronômetro pausado."
+      destroy:
+        not_running: "Este cronômetro não está em andamento."
+        stopped: "Cronômetro parado."
+      edit:
+        no_timer: "Este treino não tem cronômetro."
+      update:
+        no_timer: "Este treino não tem cronômetro."
+        saved: "Cronômetro salvo: %{workout} terminou às %{time}."
+        choose_finish: "Escolha a hora em que terminou"
+    admin:
+      equipment_items:
+        create:
+          added: "%{name} adicionado a %{kind}."
+          kinds:
+            free_weights: "pesos livres"
+            machine: "máquinas"
+            machine_type: "tipos de máquina"
+        update:
+          saved: "%{name} salvo."
+        destroy:
+          deleted: "%{name} excluído."
+      set_tags:
+        create:
+          added: "%{name} adicionada."
+        update:
+          saved: "%{name} salva."
+        destroy:
+          deleted: "%{name} excluída e retirada das séries."
+      users:
+        update:
+          now_admin: "%{email} agora é admin."
+          no_longer_admin: "%{email} não é mais admin."
+        destroy:
+          deleted: "%{email} e tudo o que registrou foram excluídos."
+        set_user:
+          own_account: "Você não pode alterar a sua própria conta aqui. Use as configurações da Conta."
+    users:
+      registrations:
+        destroy:
+          only_admin: "Você é o único admin. Torne outra pessoa admin antes de cancelar a sua conta."

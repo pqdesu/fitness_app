@@ -4,7 +4,7 @@ module ActionsMenuHelper
   # The ⋯ button wherever something can be edited and deleted: it opens a menu of the items given in
   # the block (menu_link, menu_delete). Fixed positioning lets the menu out of a scrolling table.
   def actions_menu(name, &)
-    label = "Actions for #{name}"
+    label = t("actions_menu_helper.actions_for", name:)
     toggle = tag.button(icon_tag("ellipsis"), type: "button", class: "btn btn-link btn-sm actions-toggle", title: label,
                                               aria: { expanded: false, label: },
                                               data: { bs_toggle: "dropdown", bs_popper_config: { strategy: "fixed" }.to_json })

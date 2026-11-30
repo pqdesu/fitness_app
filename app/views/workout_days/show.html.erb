@@ -3,15 +3,15 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% back_to root_path %>
 <% upcoming = @date > Date.current %>
-<% content_for :title, "#{@workout_day.day} · #{short_date(@date)}" %>
+<% content_for :title, "#{name_text(@workout_day.day)} · #{short_date(@date)}" %>
 <div class="page-header">
   <div>
-    <h1><%= @workout_day.day %></h1>
+    <h1><%= name_text(@workout_day.day) %></h1>
     <%# The date its sets go to (see LoggingDate): today, a day earlier this week, or one to come. %>
-    <p class="text-muted mb-0"><% if @date == Date.current %>Today · <% end %><%= l @date, format: "%A, %B %-d" %></p>
+    <p class="text-muted mb-0"><% if @date == Date.current %><%= t(".today") %> · <% end %><%= l(@date, format: :weekday_long).upcase_first %></p>
   </div>
   <div class="header-actions">
-    <%= link_to "Plan", split_path(@workout_day.split, anchor: "day-#{@workout_day.id}"), class: "btn btn-light" %>
+    <%= link_to t(".plan"), split_path(@workout_day.split, anchor: "day-#{@workout_day.id}"), class: "btn btn-light" %>
   </div>
 </div>
 
@@ -22,10 +22,10 @@
 <div id="day-exercises" data-stays-in-workout>
   <% if @in_workout.empty? && @to_do.empty? %>
     <div class="card">
-      <div class="card-header"><h2>Exercises</h2></div>
+      <div class="card-header"><h2><%= t(".exercises") %></h2></div>
       <div class="empty-state">
         <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
-        <p>No exercises planned for <%= @workout_day.day %>.<% unless upcoming %> Add one to this workout, or plan them on the split page.<% end %></p>
+        <p><%= t(".none_planned", day: name_text(@workout_day.day)) %><% unless upcoming %> <%= t(".add_hint") %><% end %></p>
         <% unless upcoming %><%= exercise_picker_button "btn-primary" %><% end %>
       </div>
     </div>
@@ -37,50 +37,51 @@
         <div class="card-header">
           <%# What is done so far on that date: exercises with a set, and sets (the header says it once). %>
           <% done = WorkoutSummary.new(@log) if @log %>
-          <h2>In this workout <% if done&.exercises&.positive? %><span class="day-counts text-muted fw-normal">· <%= summary_counts(done) %></span><% else %><span class="text-muted fw-normal">· <%= @in_workout.size %></span><% end %></h2>
+          <h2><%= t(".in_workout") %> <% if done&.exercises&.positive? %><span class="day-counts text-muted fw-normal">· <%= summary_counts(done) %></span><% else %><span class="text-muted fw-normal">· <%= @in_workout.size %></span><% end %></h2>
           <%= exercise_picker_button "btn-primary btn-sm" %>
         </div>
         <%= tag.ul class: "list-rows day-in-workout", data: { controller: "sortable", sortable_group_value: "day" } do %>
           <% @in_workout.each do |entry, planned| %>
             <% li = { class: class_names("just-moved": flash[:moved] == entry.id),
                       data: { sortable_url: move_workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date) } } %>
+            <% remove_confirm = t(".remove_confirm", name: name_text(entry.name)) %>
             <% if planned %>
               <%# Dragged back to "Still to do" it leaves the workout and stays on the plan. %>
               <% li[:data].merge!(sortable_into_url: workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), sortable_into_method: "delete",
-                                  sortable_confirm: ("Remove #{entry.name} and its sets from this workout?" if entry.workout_sets.any?)) %>
+                                  sortable_confirm: (remove_confirm if entry.workout_sets.any?)) %>
               <%= render "planned_exercise", we: planned, entry:, li:, draggable: true, in_workout: true %>
             <% else %>
               <%# Added while training, not planned: removing one takes it out of this workout, and it is gone. It cannot go to the plan's block. %>
               <% entry_path = workout_log_path(entry.workout_log_id, anchor: "entry-#{entry.id}") %>
               <%= tag.li(**li) do %>
-                <span class="drag-handle" title="Drag to reorder" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
+                <span class="drag-handle" title="<%= t(".drag_reorder") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
                 <%= link_to entry_path, class: "row-link" do %>
                   <span class="row-text">
-                    <span class="row-title"><%= entry.name %></span>
-                    <span class="text-muted small"><%= entry.equipment_label %> · Added to this workout</span>
-                    <% if entry.workout_sets.any? || entry.cardio_entries.any? %><span class="chip chip-done"><%= entry_done(entry) %></span><% else %><span class="text-muted small text-nowrap"><%= entry.cardio? ? "No time yet" : "No sets" %></span><% end %>
+                    <span class="row-title"><%= name_text(entry.name) %></span>
+                    <span class="text-muted small"><%= equipment_text(entry) %> · <%= t(".added") %></span>
+                    <% if entry.workout_sets.any? || entry.cardio_entries.any? %><span class="chip chip-done"><%= entry_done(entry) %></span><% else %><span class="text-muted small text-nowrap"><%= entry.cardio? ? t(".no_time") : t(".no_sets") %></span><% end %>
                   </span>
                   <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
                 <% end %>
                 <%= button_to workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), method: :delete,
-                      class: "btn btn-link btn-sm text-danger row-action", "aria-label": "Remove #{entry.name} from this workout", title: "Remove #{entry.name} from this workout",
-                      form: { data: ({ turbo_confirm: "Remove #{entry.name} and its sets from this workout?" } if entry.workout_sets.any?) } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
+                      class: "btn btn-link btn-sm text-danger row-action", "aria-label": t(".remove_from_workout", name: name_text(entry.name)), title: t(".remove_from_workout", name: name_text(entry.name)),
+                      form: { data: ({ turbo_confirm: remove_confirm } if entry.workout_sets.any?) } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
               <% end %>
             <% end %>
           <% end %>
-          <% if @in_workout.empty? %><li class="day-hint text-muted small">Drag an exercise here, or open one and add a set.</li><% end %>
+          <% if @in_workout.empty? %><li class="day-hint text-muted small"><%= t(".drag_hint") %></li><% end %>
         <% end %>
       </div>
     <% end %>
     <%# The plan's exercises not started yet, in the plan's order. Dragged into the workout they join it where dropped. %>
     <div class="card">
-      <div class="card-header"><h2>Still to do <span class="text-muted fw-normal">· <%= @to_do.size %></span></h2></div>
+      <div class="card-header"><h2><%= t(".still_to_do") %> <span class="text-muted fw-normal">· <%= @to_do.size %></span></h2></div>
       <%= tag.ul class: "list-rows day-to-do", data: ({ controller: "sortable", sortable_group_value: "day", sortable_sort_value: false } unless upcoming) do %>
         <% @to_do.each do |we| %>
           <% li = upcoming ? {} : { data: { sortable_into_url: workout_day_workout_log_exercises_path(@workout_day, date: @date, workout_exercise_id: we.id), sortable_into_method: "post" } } %>
           <%= render "planned_exercise", we:, li:, draggable: !upcoming %>
         <% end %>
-        <% if @to_do.empty? %><li class="day-hint text-muted small">Everything planned is in this workout.</li><% end %>
+        <% if @to_do.empty? %><li class="day-hint text-muted small"><%= t(".all_in") %></li><% end %>
       <% end %>
     </div>
   <% end %>

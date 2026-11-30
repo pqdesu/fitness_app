@@ -9,6 +9,8 @@ import { Controller } from "@hotwired/stimulus"
 // whichever asks first repeats the action, and the other then asks in turn, each only once.
 export default class extends Controller {
   static targets = ["title", "detail", "primary", "secondary"]
+  // The texts come from the page (workout_sets/_rest_alert), in the reader's language.
+  static values = { saveTitle: String, saveDetail: String, savePrimary: String, saveSecondary: String, forgotRest: String, forgotCardio: String, forgotDetail: String, stopTimer: String, stay: String }
 
   connect() {
     this.click = this.click.bind(this)
@@ -36,9 +38,9 @@ export default class extends Controller {
       return
     }
     this.hold(event, {
-      title: "Your rest timer is running",
-      detail: "Save the rest until now, or no rest for this set?",
-      primary: "Save rest and add", secondary: "Add without rest"
+      title: this.saveTitleValue,
+      detail: this.saveDetailValue,
+      primary: this.savePrimaryValue, secondary: this.saveSecondaryValue
     }, async (choice) => {
       await this.send(form.dataset.restUrl, choice === "primary" ? "PATCH" : "DELETE")
       form.requestSubmit(submitter)
@@ -53,11 +55,11 @@ export default class extends Controller {
     if (running.length === 0) return
 
     // A cardio exercise's timer says so (data-rest-name="cardio"); a rest does not need to.
-    const name = document.querySelector("[data-rest-running]").dataset.restName || "rest"
+    const cardio = document.querySelector("[data-rest-running]").dataset.restName === "cardio"
     this.hold(event, {
-      title: `Did you forget to stop your ${name} timer?`,
-      detail: "Stop it before you go, or go back to the page.",
-      primary: "Stop timer", secondary: "Stay here"
+      title: cardio ? this.forgotCardioValue : this.forgotRestValue,
+      detail: this.forgotDetailValue,
+      primary: this.stopTimerValue, secondary: this.stayValue
     }, async (choice) => {
       if (choice !== "primary") return
 

@@ -9,7 +9,7 @@ export default class extends Controller {
   pick(event) {
     const text = this.element.querySelector(`label[for="${event.target.id}"]`).textContent
     this.currentTarget.textContent = text
-    this.currentTarget.classList.toggle("is-unset", text.trim() === "Not set")
+    this.currentTarget.classList.toggle("is-unset", event.target.value === "")
     window.bootstrap.Collapse.getOrCreateInstance(this.listTarget, { toggle: false }).hide()
   }
 }

@@ -15,14 +15,15 @@ module Admin
     # Makes the user an admin, or a regular user again.
     def update
       @user.update!(admin: params[:admin] == "true")
+      message = @user.admin? ? "now_admin" : "no_longer_admin"
       redirect_to admin_users_path, status: :see_other,
-                                    notice: "#{@user.email} is #{@user.admin? ? 'now an admin' : 'no longer an admin'}."
+                                    notice: t("flash.admin.users.update.#{message}", email: @user.email)
     end
 
     def destroy
       @user.destroy!
       redirect_to admin_users_path, status: :see_other,
-                                    notice: "#{@user.email} and everything they recorded were deleted."
+                                    notice: t("flash.admin.users.destroy.deleted", email: @user.email)
     end
 
     private
@@ -32,7 +33,7 @@ module Admin
       return unless @user == current_user
 
       redirect_to admin_users_path, status: :see_other,
-                                    alert: "You cannot change your own account here. Use Account settings."
+                                    alert: t("flash.admin.users.set_user.own_account")
     end
   end
 end

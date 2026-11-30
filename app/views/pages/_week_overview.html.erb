@@ -6,7 +6,7 @@
   the week), today.
 %>
 <div class="week-overview">
-  <h3 class="h6">This week</h3>
+  <h3 class="h6"><%= t(".this_week") %></h3>
   <%= render "summary_tiles", summary: summary %>
 
   <%= render "shared/list_toggle", target: "week-days", label: "days" %>
@@ -18,13 +18,13 @@
         <%# A workout left with nothing in it is not one done. %>
         <% logged = day_logs.any?(&:logged?) %>
         <li class="<%= class_names("is-today": date == today, "has-workout": logged) %>">
-          <span class="week-overview-name"><%= l date, format: "%a" %></span>
+          <span class="week-overview-name"><%= l(date, format: :weekday_short).upcase_first %></span>
           <% if logged %>
-            <%= link_to day_logs.map(&:workout).to_sentence, day_logs_path(day_logs, date), class: "row-title" %>
+            <%= link_to day_logs.map { |log| name_text(log.workout) }.to_sentence, day_logs_path(day_logs, date), class: "row-title" %>
             <% day = WorkoutSummary.new(day_logs) %>
             <span class="text-muted small"><%= summary_counts(day) %></span>
           <% else %>
-            <span class="text-muted"><%= date > today ? "–" : "Rest" %></span>
+            <span class="text-muted"><%= date > today ? "–" : t(".rest") %></span>
           <% end %>
         </li>
       <% end %>

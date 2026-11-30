@@ -34,12 +34,13 @@ class WorkoutExercisesController < ApplicationController
     # An exercise is on a day once: the ones already there are left out.
     on_day = workout_day.workout_exercises.where(exercise_id: exercises.filter_map(&:id)).pluck(:exercise_id) unless error
     if error
-      redirect_to back, alert: "Nothing added: #{error}."
+      redirect_to back, alert: t("flash.workout_exercises.create.nothing_added", error:)
     elsif (exercises = exercises.reject { |exercise| on_day.include?(exercise.id) }).empty?
-      redirect_to back, alert: "Nothing added: already on this day."
+      redirect_to back, alert: t("flash.workout_exercises.create.already_on_day")
     else
       WorkoutExercise.transaction { exercises.each { |exercise| workout_day.workout_exercises.create!(exercise:) } }
-      redirect_to back, notice: "#{exercises.map(&:name).to_sentence} planned for #{workout_day.day}."
+      names = exercises.map { |exercise| helpers.name_text(exercise.name) }.to_sentence
+      redirect_to back, notice: t("flash.workout_exercises.create.planned", names:, day: helpers.name_text(workout_day.day))
     end
   end
 
@@ -49,9 +50,10 @@ class WorkoutExercisesController < ApplicationController
     date = logging_date(@workout_exercise.workout_day)
     if @workout_exercise.update(equipment_params)
       @workout_exercise.entry_on(date)&.update(equipment_params)
-      redirect_to workout_exercise_path(@workout_exercise, date:), notice: "Equipment saved."
+      redirect_to workout_exercise_path(@workout_exercise, date:), notice: t("flash.workout_exercises.update.saved")
     else
-      redirect_to workout_exercise_path(@workout_exercise, date:), alert: "Equipment not saved: #{errors_of(@workout_exercise)}."
+      redirect_to workout_exercise_path(@workout_exercise, date:),
+                  alert: t("flash.workout_exercises.update.not_saved", error: errors_of(@workout_exercise))
     end
   end
 
@@ -66,7 +68,9 @@ class WorkoutExercisesController < ApplicationController
   def destroy
     @workout_exercise.destroy
     redirect_to plan_path(@workout_exercise.workout_day),
-                notice: "#{@workout_exercise.name} removed from #{@workout_exercise.workout_day.day}.", status: :see_other
+                notice: t("flash.workout_exercises.destroy.removed", name: helpers.name_text(@workout_exercise.name),
+                                                                     day: helpers.name_text(@workout_exercise.workout_day.day)),
+                status: :see_other
   end
 
   private

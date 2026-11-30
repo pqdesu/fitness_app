@@ -15,16 +15,16 @@
 <div class="card calendar-card">
   <div class="card-header">
     <% if foldable %>
-      <h2><button type="button" class="calendar-toggle" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="true" aria-controls="calendar-body"><%= l today, format: "%B %Y" %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
-      <%= link_to "Month", dashboard_month_path, class: "link-quiet" %>
+      <h2><button type="button" class="calendar-toggle" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="true" aria-controls="calendar-body"><%= l(today, format: :month_year).upcase_first %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
+      <%= link_to t(".month"), dashboard_month_path, class: "link-quiet" %>
     <% else %>
-      <h2><%= l today, format: "%B %Y" %></h2>
+      <h2><%= l(today, format: :month_year).upcase_first %></h2>
     <% end %>
   </div>
   <div class="<%= class_names("card-body", "collapse show": foldable) %>" id="calendar-body">
-    <div class="calendar" role="table" aria-label="<%= l today, format: "%B %Y" %>">
+    <div class="calendar" role="table" aria-label="<%= l(today, format: :month_year).upcase_first %>">
       <div class="calendar-week calendar-head" role="row">
-        <% Date::DAYNAMES.each do |name| %><span role="columnheader" aria-label="<%= name %>"><%= name.first %></span><% end %>
+        <% I18n.t("date.day_names").each do |name| %><span role="columnheader" aria-label="<%= name.upcase_first %>"><%= name.first.upcase %></span><% end %>
       </div>
       <% weeks.each do |week| %>
         <div class="<%= class_names("calendar-week", "is-current-week": week.include?(today)) %>" role="row">
@@ -54,11 +54,11 @@
       <% end %>
     </div>
     <%# What the marks mean (not .calendar-day: these are not days). %>
-    <ul class="calendar-legend" aria-label="Key">
-      <li><span class="legend-swatch is-planned" aria-hidden="true"></span>Planned</li>
-      <li><span class="legend-swatch is-missed" aria-hidden="true"></span>Missed</li>
-      <li><span class="legend-swatch is-extra" aria-hidden="true"></span>Extra</li>
-      <li><span class="legend-swatch is-today" aria-hidden="true"></span>Today</li>
+    <ul class="calendar-legend" aria-label="<%= t(".key") %>">
+      <li><span class="legend-swatch is-planned" aria-hidden="true"></span><%= t(".planned") %></li>
+      <li><span class="legend-swatch is-missed" aria-hidden="true"></span><%= t(".missed") %></li>
+      <li><span class="legend-swatch is-extra" aria-hidden="true"></span><%= t(".extra") %></li>
+      <li><span class="legend-swatch is-today" aria-hidden="true"></span><%= t(".today") %></li>
     </ul>
   </div>
 </div>

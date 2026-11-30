@@ -9,9 +9,12 @@ import { Turbo } from "@hotwired/turbo-rails"
 // cache (for the Back button) is never saved with the box still open.
 const LOOKS = {
   Delete: { icon: "fa-trash-can", button: "btn-danger" },
+  Excluir: { icon: "fa-trash-can", button: "btn-danger" },
   Remove: { icon: "fa-xmark", button: "btn-danger" },
+  Remover: { icon: "fa-xmark", button: "btn-danger" },
   Stop: { icon: "fa-stop", button: "btn-primary" },
-  other: { icon: "fa-circle-question", button: "btn-primary", text: "Yes" }
+  Parar: { icon: "fa-stop", button: "btn-primary" },
+  other: { icon: "fa-circle-question", button: "btn-primary" }
 }
 
 Turbo.config.forms.confirm = (message) => {
@@ -29,7 +32,7 @@ Turbo.config.forms.confirm = (message) => {
   detailElement.hidden = detail === ""
   const accept = element.querySelector("[data-confirm-accept]")
   const look = LOOKS[verb] || LOOKS.other
-  accept.textContent = look.text || verb
+  accept.textContent = LOOKS[verb] ? verb : element.dataset.confirmYes // the "Yes" is rendered by shared/_confirm, translated
   accept.className = `btn ${look.button}`
   const icon = element.querySelector("[data-confirm-icon]")
   icon.classList.toggle("is-neutral", look.button !== "btn-danger")

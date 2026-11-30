@@ -23,6 +23,10 @@ class User < ApplicationRecord
 
   validate :active_split_is_own
 
+  # The languages the app is in, chosen on the Account page (ApplicationController#switch_locale).
+  LOCALES = %w[en pt-BR].freeze
+  validates :locale, inclusion: { in: LOCALES }
+
   # The split the dashboard follows: the one the user marked as active,
   # or their oldest split while they have not chosen one.
   def current_split
@@ -39,13 +43,13 @@ class User < ApplicationRecord
   def keep_an_admin
     return unless last_admin?
 
-    errors.add(:base, "You are the only admin. Make someone else an admin first")
+    errors.add(:base, :only_admin)
     throw :abort
   end
 
   def active_split_is_own
     return if active_split.nil? || active_split.user_id == id
 
-    errors.add(:active_split, "must be one of your splits")
+    errors.add(:active_split, :not_own)
   end
 end

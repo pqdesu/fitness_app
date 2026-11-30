@@ -7,37 +7,37 @@
   <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
     <%= form_with url: split_week_move_path(split), class: "modal-content" do %>
       <div class="modal-header">
-        <h2 class="modal-title" id="move-workout-title">Move a workout</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title" id="move-workout-title"><%= t(".title") %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t(".close") %>"></button>
       </div>
 
       <div class="modal-body">
-        <p class="text-muted small">For this week only. Next week follows <%= split.name %> as planned.</p>
+        <p class="text-muted small"><%= t(".this_week_only", split: split.name) %></p>
 
-        <h3 class="picker-group">Which workout</h3>
+        <h3 class="picker-group"><%= t(".which_workout") %></h3>
         <% movable.each do |weekday, day| %>
           <label class="picker-row">
             <%= radio_button_tag :workout_day_id, day.id, movable.one?, id: "move_day_#{day.id}", class: "form-check-input", required: true %>
-            <span class="picker-name"><%= day.day %></span>
-            <span class="text-muted small"><%= Date::DAYNAMES[weekday] %><% if day.weekday != weekday %>, planned <%= day.weekday_name %><% end %></span>
+            <span class="picker-name"><%= name_text(day.day) %></span>
+            <span class="text-muted small"><%= I18n.t("date.day_names")[weekday].upcase_first %><% if day.weekday != weekday %><%= t(".planned_on", day: I18n.t("date.day_names")[day.weekday]) %><% end %></span>
           </label>
         <% end %>
 
-        <h3 class="picker-group">Move to</h3>
+        <h3 class="picker-group"><%= t(".move_to") %></h3>
         <div class="move-days">
           <% (today.wday..6).each do |weekday| %>
             <%= radio_button_tag :weekday, weekday, false, id: "move_to_#{weekday}", class: "btn-check", required: true %>
             <label class="btn btn-outline-primary" for="move_to_<%= weekday %>">
-              <strong><%= weekday == today.wday ? "Today" : Date::ABBR_DAYNAMES[weekday] %></strong>
-              <small><%= plan[weekday]&.day || "Free" %></small>
+              <strong><%= weekday == today.wday ? t(".today") : I18n.t("date.abbr_day_names")[weekday].upcase_first %></strong>
+              <small><%= plan[weekday] ? name_text(plan[weekday].day) : t(".free") %></small>
             </label>
           <% end %>
         </div>
-        <p class="text-muted small mt-3 mb-0">A day that already has a workout swaps with the one you move.</p>
+        <p class="text-muted small mt-3 mb-0"><%= t(".swap_note") %></p>
       </div>
 
       <div class="modal-footer">
-        <%= submit_tag "Move for this week", class: "btn btn-primary w-100" %>
+        <%= submit_tag t(".submit"), class: "btn btn-primary w-100" %>
       </div>
     <% end %>
   </div>

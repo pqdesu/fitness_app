@@ -11,7 +11,8 @@ const REOPEN = "timer-alert-reopen"
 
 export default class extends Controller {
   static targets = ["detail", "icon", "primary", "secondary"]
-  static values = { paused: Boolean, leave: Boolean, url: String }
+  // The texts come from the page (workout_logs/_timer_alert), in the reader's language.
+  static values = { paused: Boolean, leave: Boolean, url: String, addDetail: String, leaveDetail: String, stopText: String, resumeText: String }
 
   connect() {
     this.click = this.click.bind(this)
@@ -73,10 +74,9 @@ export default class extends Controller {
 
   ask(kind) {
     const leaving = kind === "leave"
-    this.detailTarget.textContent = leaving ? "Do you want to keep it paused, or stop it?" : "Do you want to keep it paused, or resume it?"
-    this.primaryTarget.textContent = leaving ? "Stop timer" : "Resume"
+    this.detailTarget.textContent = leaving ? this.leaveDetailValue : this.addDetailValue
+    this.primaryTarget.textContent = leaving ? this.stopTextValue : this.resumeTextValue
     this.primaryTarget.className = `btn ${leaving ? "btn-danger" : "btn-primary"}`
-    this.secondaryTarget.textContent = "Keep paused"
     // Stopping it is a stop; the box opens with the pause that explains why it asks.
     this.iconTarget.className = `fa-solid ${leaving ? "fa-stop" : "fa-pause"}`
     this.choice = null

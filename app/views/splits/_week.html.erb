@@ -14,25 +14,26 @@
 <% today = local_assigns[:today] %>
 <% states = local_assigns.fetch(:states, {}) %>
 <div class="week">
-  <% Date::DAYNAMES.each_with_index do |weekday_name, weekday| %>
+  <% I18n.t("date.day_names").each_with_index do |weekday_name, weekday| %>
     <% day = days_by_weekday[weekday] %>
     <% moved = day && day.weekday != weekday %>
     <% left = day.nil? && planned_weekdays.include?(weekday) %>
     <% href = if day then local_assigns[:plan] ? workout_day_path(day) : split_path(split, anchor: "day-#{day.id}")
               elsif left then split_path(split)
               else new_split_workout_day_path(split, weekday:) end %>
-    <% label = if moved then "#{weekday_name}: #{day.day}, moved from #{day.weekday_name} this week"
-               elsif day then "#{weekday_name}: #{day.day}"
-               elsif left then "#{weekday_name}: no workout this week, it was moved"
-               else "#{weekday_name}: add a workout day" end %>
-    <% label += ", missed. Add it." if states[weekday] == :missed %>
-    <% label += ", trained off the plan" if states[weekday] == :extra %>
+    <% day_name = day && name_text(day.day) %>
+    <% label = if moved then t(".moved", weekday: weekday_name, day: day_name, from: I18n.t("date.day_names")[day.weekday])
+               elsif day then t(".day", weekday: weekday_name, day: day_name)
+               elsif left then t(".left", weekday: weekday_name)
+               else t(".empty", weekday: weekday_name) end %>
+    <% label += t(".missed") if states[weekday] == :missed %>
+    <% label += t(".extra") if states[weekday] == :extra %>
     <%= link_to href,
           class: class_names("week-day", "is-set": day, "is-moved": moved, "is-today": weekday == today,
                              "is-missed": states[weekday] == :missed, "is-extra": states[weekday] == :extra),
           "aria-current": ("date" if weekday == today), "aria-label": label, title: label do %>
-      <span class="week-circle"><%= weekday_name.first %></span>
-      <span class="week-label"><%= day&.day %></span>
+      <span class="week-circle"><%= weekday_name.first.upcase %></span>
+      <span class="week-label"><%= name_text(day&.day) %></span>
     <% end %>
   <% end %>
 </div>

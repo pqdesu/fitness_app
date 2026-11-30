@@ -9,20 +9,20 @@
   <div class="today-header">
     <div>
       <% if today_workout %>
-        <h2 class="today-title"><%= today_workout.day %> day</h2>
-        <% if today_workout.weekday != today.wday %><p class="today-moved">Moved from <%= today_workout.weekday_name %>, this week only</p><% end %>
+        <h2 class="today-title"><%= t(".workout_day", name: name_text(today_workout.day)) %></h2>
+        <% if today_workout.weekday != today.wday %><p class="today-moved"><%= t(".moved_from", day: I18n.t("date.day_names")[today_workout.weekday]) %></p><% end %>
       <% else %>
-        <h2 class="today-title">Rest day</h2>
+        <h2 class="today-title"><%= t(".rest_day") %></h2>
       <% end %>
     </div>
     <% if today_workout %>
       <%# Nothing is logged until the first set is added, so "Start workout" only opens the day. %>
-      <%= link_to (dashboard.today_summary.exercises.positive? ? "Continue" : "Start workout"), workout_day_path(today_workout, date: today), class: "btn btn-primary btn-sm" %>
+      <%= link_to (dashboard.today_summary.exercises.positive? ? t(".continue") : t(".start_workout")), workout_day_path(today_workout, date: today), class: "btn btn-primary btn-sm" %>
     <% else %>
       <div class="today-actions">
         <%# Or cardio instead of lifting: a button of its own, to today's Cardio workout ("Continue" once it is started, like Start workout). %>
         <% cardio_started = dashboard.week_logs.fetch(today, []).any? { |log| log.workout == WorkoutLog::CARDIO } %>
-        <%= link_to new_workout_log_path(workout: WorkoutLog::CARDIO), class: "btn btn-outline-primary btn-sm" do %><i class="fa-solid fa-person-running" aria-hidden="true"></i> <%= cardio_started ? "Continue cardio" : "Cardio" %><% end %>
+        <%= link_to new_workout_log_path(workout: WorkoutLog::CARDIO), class: "btn btn-outline-primary btn-sm" do %><i class="fa-solid fa-person-running" aria-hidden="true"></i> <%= cardio_started ? t(".continue_cardio") : t(".cardio") %><% end %>
       </div>
     <% end %>
   </div>
@@ -33,24 +33,24 @@
     <% if last_log %>
       <% last_summary = WorkoutSummary.new(last_log) %>
       <%# Each count stays whole and a "·" ends a line when it wraps, never starts one. %>
-      Last time · <%= link_to l(last_log.date, format: "%A, %B %-d"), workout_log_path(last_log, from: "dashboard") %>&nbsp;·
-      <span class="last-counts"><span class="text-nowrap"><%= pluralize(last_summary.exercises, "exercise") %>&nbsp;·</span> <span class="text-nowrap"><%= sets_and_time(last_summary.sets, last_summary.cardio_seconds) %></span></span>
+      <%= t(".last_time_html", link: link_to(l(last_log.date, format: :weekday_long).upcase_first, workout_log_path(last_log, from: "dashboard"))) %>
+      <span class="last-counts"><span class="text-nowrap"><%= t(".exercises_dot_html", count: last_summary.exercises) %></span> <span class="text-nowrap"><%= sets_and_time(last_summary.sets, last_summary.cardio_seconds) %></span></span>
       <% if last_log.workout_day.nil? %>
-        <span class="last-source">· <%= last_log.workout %>, from a deleted split</span>
+        <span class="last-source"><%= t(".from_deleted_split", workout: name_text(last_log.workout)) %></span>
       <% elsif last_log.workout_day != today_workout %>
-        <span class="last-source">· <%= last_log.workout %> in <%= last_log.workout_day.split.name %></span>
+        <span class="last-source"><%= t(".in_split", workout: name_text(last_log.workout), split: last_log.workout_day.split.name) %></span>
       <% end %>
     <% end %>
   <% end %>
   <% if today_workout.nil? %>
-    <p class="today-last">No workout is planned for <%= l today, format: "%A" %> in this split.</p>
+    <p class="today-last"><%= t(".nothing_planned", day: l(today, format: :weekday)) %></p>
     <% dashboard.week_logs.fetch(today, []).each do |rest_log| %>
       <% done = WorkoutSummary.new(rest_log) %>
       <%# A Cardio workout has no sets: before its first time it says so. %>
       <% cardio_waiting = rest_log.workout == WorkoutLog::CARDIO && done.cardio_seconds.zero? %>
       <p class="today-last today-done">
-        Logged today · <%= link_to safe_join(["#{rest_log.workout}, ", (cardio_waiting ? "no time yet" : sets_and_time(done.sets, done.cardio_seconds))]), workout_log_path(rest_log, from: "dashboard") %>
-        <% if rest_log.rest_day? %><span class="chip chip-rest">Rest day</span><% end %>
+        <%= t(".logged_today_html", link: link_to(t(".workout_and_detail_html", workout: name_text(rest_log.workout), detail: (cardio_waiting ? t(".no_time_yet") : sets_and_time(done.sets, done.cardio_seconds))), workout_log_path(rest_log, from: "dashboard"))) %>
+        <% if rest_log.rest_day? %><span class="chip chip-rest"><%= t(".rest_day") %></span><% end %>
       </p>
     <% end %>
     <% if dashboard.days.any? %>
@@ -58,35 +58,35 @@
       <%= render "shared/list_toggle", target: "rest-day-start", label: "workouts" %>
       <div class="collapse rest-day-choices" id="rest-day-start">
         <% if dashboard.week_plan.any? %>
-          <p class="today-last">From your split. Move it to today for this week, or train it as an extra.</p>
+          <p class="today-last"><%= t(".from_your_split") %></p>
           <div class="today-start chip-row">
             <% dashboard.rest_day_choices.keys.each_with_index do |name, index| %>
-              <button type="button" class="btn btn-light btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#rest-start-<%= index %>"><%= name %></button>
+              <button type="button" class="btn btn-light btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#rest-start-<%= index %>"><%= name_text(name) %></button>
             <% end %>
           </div>
         <% end %>
         <% if dashboard.other_workouts.any? %>
-          <p class="today-last">Something else. It is saved as a rest day workout and your split stays as it is.</p>
+          <p class="today-last"><%= t(".something_else") %></p>
           <div class="today-start chip-row">
             <% dashboard.other_workouts.each do |name| %>
-              <%= link_to name, new_workout_log_path(workout: name), class: "btn btn-light btn-sm rounded-pill" %>
+              <%= link_to name_text(name), new_workout_log_path(workout: name), class: "btn btn-light btn-sm rounded-pill" %>
             <% end %>
           </div>
         <% end %>
       </div>
     <% else %>
-      <p class="mb-0"><%= link_to "Add a workout day to this split", new_split_workout_day_path(split) %></p>
+      <p class="mb-0"><%= link_to t(".add_workout_day"), new_split_workout_day_path(split) %></p>
     <% end %>
   <% elsif today_lifts.any? %>
     <p class="today-last today-done">
-      Logged today · <%= pluralize(dashboard.today_summary.exercises, "exercise") %> · <%= link_to sets_and_time(dashboard.today_summary.sets, dashboard.today_summary.cardio_seconds), workout_log_path(today_log, from: "dashboard") %><% if dashboard.today_summary.top_weight %> · <span class="text-nowrap">top <%= format_weight(dashboard.today_summary.top_weight) %></span><% end %>
+      <%= t(".logged_today_summary_html", exercises: t(".exercises", count: dashboard.today_summary.exercises), link: link_to(sets_and_time(dashboard.today_summary.sets, dashboard.today_summary.cardio_seconds), workout_log_path(today_log, from: "dashboard"))) %><% if dashboard.today_summary.top_weight %><%= t(".top_weight_html", weight: format_weight(dashboard.today_summary.top_weight)) %><% end %>
     </p>
     <%# The exercises start closed, like the weekly overview's days: the line above sums them up. %>
     <%= render "shared/list_toggle", target: "today-lifts-list", label: "exercises" %>
     <div class="collapse" id="today-lifts-list"><%= render "lifts", lifts: today_lifts, list_class: "today-lifts" %></div>
     <% if last_log %><p class="today-last today-previous"><%= last_time %></p><% end %>
   <% elsif last_log.nil? %>
-    <p class="text-muted small mb-0">You have not logged a <%= today_workout.day %> session before today. Your heaviest sets will show here next time.</p>
+    <p class="text-muted small mb-0"><%= t(".never_logged", workout: name_text(today_workout.day)) %></p>
   <% else %>
     <p class="today-last"><%= last_time %></p>
     <%= render "shared/list_toggle", target: "last-lifts-list", label: "exercises" %>

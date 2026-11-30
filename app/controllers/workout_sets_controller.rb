@@ -30,23 +30,23 @@ class WorkoutSetsController < ApplicationController
     end
 
     if workout_set.persisted?
-      redirect_to back, notice: "Set #{workout_set.set_number} added."
+      redirect_to back, notice: t("flash.workout_sets.create.added", number: workout_set.set_number)
     else
-      redirect_to back, alert: "Set not added: #{errors_of(workout_set)}."
+      redirect_to back, alert: t("flash.workout_sets.create.not_added", error: errors_of(workout_set))
     end
   rescue ActiveRecord::RecordInvalid => e
     # The workout could not be started: the date is still to come, or this split already has
     # another workout logged that day.
-    redirect_to back, alert: "Set not added: #{errors_of(e.record)}."
+    redirect_to back, alert: t("flash.workout_sets.create.not_added", error: errors_of(e.record))
   end
 
   # Corrects the weight, reps or note of a set that is already recorded.
   def update
     workout_set = current_user.workout_sets.find(params[:id])
     message = if workout_set.update(workout_set_params)
-      { notice: "Set #{workout_set.set_number} updated." }
+      { notice: t("flash.workout_sets.update.updated", number: workout_set.set_number) }
     else
-      { alert: "Set not updated: #{errors_of(workout_set)}." }
+      { alert: t("flash.workout_sets.update.not_updated", error: errors_of(workout_set)) }
     end
     redirect_back_or_to page_of(workout_set), status: :see_other, **message
   end
@@ -54,7 +54,7 @@ class WorkoutSetsController < ApplicationController
   def destroy
     workout_set = current_user.workout_sets.find(params[:id])
     workout_set.destroy
-    redirect_back_or_to page_of(workout_set), notice: "Set deleted.", status: :see_other
+    redirect_back_or_to page_of(workout_set), notice: t("flash.workout_sets.destroy.deleted"), status: :see_other
   end
 
   private

@@ -10,10 +10,10 @@
 <% today = dashboard.today %>
 <div class="page-header">
   <div>
-    <h1><%= l today, format: "%A, %B %-d" %></h1>
+    <h1><%= l(today, format: :weekday_long).upcase_first %></h1>
   </div>
   <%# The phone's bottom bar has no Exercises tab; the catalogue is reached from here. %>
-  <%= link_to exercises_path, class: "btn btn-light btn-sm d-md-none" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> Exercises<% end %>
+  <%= link_to exercises_path, class: "btn btn-light btn-sm d-md-none" do %><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> <%= t(".exercises") %><% end %>
 </div>
 
 <div class="row g-3">
@@ -28,7 +28,7 @@
           <div>
             <h2><%= link_to split.name, split, class: "row-title" %></h2>
           </div>
-          <% if dashboard.several_splits? %><%= link_to "Change", splits_path(from: "dashboard"), class: "link-quiet" %><% end %>
+          <% if dashboard.several_splits? %><%= link_to t(".change"), splits_path(from: "dashboard"), class: "link-quiet" %><% end %>
         </div>
         <div class="card-body">
           <%= render "splits/week", split: split, workout_days: dashboard.days, plan: dashboard.week_plan, states: dashboard.week_states, today: today.wday %>
@@ -36,7 +36,7 @@
           <%= render "week_overview", dates: dashboard.week_dates, logs_by_date: dashboard.week_logs, summary: dashboard.week_summary, today: today %>
         </div>
       <% else %>
-        <div class="card-header"><h2>Active split</h2></div>
+        <div class="card-header"><h2><%= t(".active_split") %></h2></div>
         <%= render "splits/empty" %>
       <% end %>
     </div>
@@ -49,11 +49,11 @@
   <%# Under the right column from desktop width, after the calendar on a phone. %>
   <div class="col-lg-7 offset-lg-5 order-lg-3">
     <div class="card">
-      <div class="card-header"><h2>Recent workouts</h2><%= link_to "History", workout_logs_path, class: "link-quiet" %></div>
+      <div class="card-header"><h2><%= t(".recent_workouts") %></h2><%= link_to t(".history"), workout_logs_path, class: "link-quiet" %></div>
       <% if dashboard.recent_logs.empty? %>
         <div class="empty-state">
           <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
-          <p>No workouts logged yet. Open a workout day, open an exercise and add your first set.</p>
+          <p><%= t(".no_workouts") %></p>
         </div>
       <% else %>
         <ul class="recent-list">
