@@ -93,11 +93,11 @@ module ApplicationHelper
 
   # The app's sections: label, path, Font Awesome icon, and whether the current page belongs to it.
   # The top navbar (tablet and desktop) ends with Exercises; the phone's bottom bar has no room for
-  # it, so there Exercises is a link on the Home page and lights the Home tab.
+  # it, so there Exercises is a button on the Account page and lights the Account tab.
   def nav_sections(phone: false)
     sections = [
       ["Home", root_path, "house",
-       controller_name == "pages" || todays_workout_page? || (phone && controller_name == "exercises")],
+       controller_name == "pages" || todays_workout_page?],
       ["Splits", splits_path, "layer-group",
        controller_name.in?(%w[splits workout_days workout_exercises]) && !todays_workout_page?],
       ["History", workout_logs_path, "clock-rotate-left",

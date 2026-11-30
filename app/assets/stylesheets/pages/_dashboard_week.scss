@@ -1,12 +1,4 @@
-// Weekly overview under the split's week on the dashboard
-.week-overview {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid $line;
-  h3 { margin-bottom: .5rem; }
-}
-
-// Four figures in a row: they share the width, so they fit any phone
+// The month page's totals, four figures in a row: they share the width, so they fit any phone
 .week-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -28,24 +20,3 @@
     .is-long { font-size: $fs-small; }
   }
 }
-
-.week-overview-days {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  li {
-    display: grid;
-    grid-template-columns: 3rem 1fr auto;
-    align-items: center;
-    gap: .5rem;
-    min-height: 2.75rem;
-    padding: .4rem 0;
-    border-top: 1px solid $line;
-  }
-  // Long workout names wrap instead of pushing the row wider than the phone
-  li > :nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
-  li.is-today .week-overview-name { color: $blue; }
-}
-
-.week-overview-name { font-weight: 700; }

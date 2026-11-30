@@ -21,7 +21,7 @@
   border-top-color: $line;
   padding-top: 1rem;
   padding-bottom: 1rem;
-  border-radius: 0 0 1rem 1rem !important;
+  border-radius: 0 0 $card-border-radius $card-border-radius !important;
 }
 
 a.card-link {
@@ -49,6 +49,7 @@ a.card-link {
   margin-top: 1.25rem;
 }
 
+button.link-quiet { padding: 0; border: 0; background: none; color: $blue; }
 .link-quiet {
   font-size: $fs-small;
   font-weight: 600;

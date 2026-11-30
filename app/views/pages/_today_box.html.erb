@@ -1,5 +1,6 @@
-<%# Today's workout and what was lifted last time: the Home page's first box. The Home page leaves
-    out the date (its heading has it). On a rest day the choices fold, like the box's exercises. %>
+<%# Today's workout and what was lifted last time: the Home page's first box. Its small date line
+    and its title are the page's heading; Start workout (or Cardio) is at its foot. On a rest day the
+    choices fold, like the box's exercises. %>
 <% split = dashboard.split %>
 <% today = dashboard.today %>
 <% today_workout = dashboard.today_workout %>
@@ -8,39 +9,20 @@
 <div class="card today">
   <div class="today-header">
     <div>
+      <p class="today-date"><%= short_date today %></p>
       <% if today_workout %>
-        <h2 class="today-title"><%= today_workout.day %> day</h2>
+        <h1 class="today-title"><%= today_workout.day %> day</h1>
         <% if today_workout.weekday != today.wday %><p class="today-moved">Moved from <%= today_workout.weekday_name %>, this week only</p><% end %>
       <% else %>
-        <h2 class="today-title">Rest day</h2>
+        <h1 class="today-title">Rest day</h1>
       <% end %>
     </div>
-    <% if today_workout %>
-      <%# Nothing is logged until the first set is added, so "Start workout" only opens the day. %>
-      <%= link_to (dashboard.today_summary.exercises.positive? ? "Continue" : "Start workout"), workout_day_path(today_workout, date: today), class: "btn btn-primary btn-sm" %>
-    <% else %>
-      <div class="today-actions">
-        <%# Or cardio instead of lifting: a button of its own, to today's Cardio workout ("Continue" once it is started, like Start workout). %>
-        <% cardio_started = dashboard.week_logs.fetch(today, []).any? { |log| log.workout == WorkoutLog::CARDIO } %>
-        <%= link_to new_workout_log_path(workout: WorkoutLog::CARDIO), class: "btn btn-outline-primary btn-sm" do %><i class="fa-solid fa-person-running" aria-hidden="true"></i> <%= cardio_started ? "Continue cardio" : "Cardio" %><% end %>
-      </div>
-    <% end %>
   </div>
 
   <%# What was lifted today once there are sets; until then, what was lifted last time. %>
   <% today_lifts = dashboard.today_lifts %>
   <% last_time = capture do %>
-    <% if last_log %>
-      <% last_summary = WorkoutSummary.new(last_log) %>
-      <%# Each count stays whole and a "·" ends a line when it wraps, never starts one. %>
-      Last time · <%= link_to l(last_log.date, format: "%A, %B %-d"), workout_log_path(last_log, from: "dashboard") %>&nbsp;·
-      <span class="last-counts"><span class="text-nowrap"><%= pluralize(last_summary.exercises, "exercise") %>&nbsp;·</span> <span class="text-nowrap"><%= sets_and_time(last_summary.sets, last_summary.cardio_seconds) %></span></span>
-      <% if last_log.workout_day.nil? %>
-        <span class="last-source">· <%= last_log.workout %>, from a deleted split</span>
-      <% elsif last_log.workout_day != today_workout %>
-        <span class="last-source">· <%= last_log.workout %> in <%= last_log.workout_day.split.name %></span>
-      <% end %>
-    <% end %>
+    <% if last_log %>Last time · <%= link_to short_date(last_log.date), workout_log_path(last_log, from: "dashboard") %><% end %>
   <% end %>
   <% if today_workout.nil? %>
     <p class="today-last">No workout is planned for <%= l today, format: "%A" %> in this split.</p>
@@ -92,4 +74,15 @@
     <%= render "shared/list_toggle", target: "last-lifts-list", label: "exercises" %>
     <div class="collapse" id="last-lifts-list"><%= render "lifts", lifts: last_log.workout_log_exercises, list_class: "last-lifts" %></div>
   <% end %>
+
+  <div class="today-foot">
+    <% if today_workout %>
+      <%# Nothing is logged until the first set is added, so "Start workout" only opens the day. %>
+      <%= link_to (dashboard.today_summary.exercises.positive? ? "Continue" : "Start workout"), workout_day_path(today_workout, date: today), class: "btn btn-primary w-100" %>
+    <% else %>
+      <%# Or cardio instead of lifting: a button of its own, to today's Cardio workout ("Continue" once it is started, like Start workout). %>
+      <% cardio_started = dashboard.week_logs.fetch(today, []).any? { |log| log.workout == WorkoutLog::CARDIO } %>
+      <%= link_to new_workout_log_path(workout: WorkoutLog::CARDIO), class: "btn btn-outline-primary w-100" do %><i class="fa-solid fa-person-running" aria-hidden="true"></i> <%= cardio_started ? "Continue cardio" : "Cardio" %><% end %>
+    <% end %>
+  </div>
 </div>
