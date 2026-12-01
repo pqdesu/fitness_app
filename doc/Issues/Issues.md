@@ -5,8 +5,8 @@
 
 ### Workout page
 
-- Machine and type of machine is just double info of the same thing. Make Type of Machine 1 thing only and merge all the available options into 1.
-- Highlight when pressing edit or delete is square which looks weird since everything is rounded, make the highlight round as well
+- Machine and type of machine has double info of the same thing. Make Type of Machine be Plate loaded, Pin loaded, Smith, Cable and those categories. Now for machine it should be Hack Squat, leg extensions, Curl, Bench, Squat Rack. Also for Free weight the option for machine should be visible, Because for example I can squat in sqaute rack with free weights as barbabell. If you are unsure ask me. For Freewight limit it to Bench and Squat Rack, for now
+- Highlight when pressing edit or delete is square which looks weird since everything is rounded, make the highlight round as well - /home/pedro_hosonode/personal-projects/fitness_app/doc/Features/Pics/WhatsApp Image 2026-12-01 at 1.55.37 PM.jpeg
 
 ### Workout day page
 
