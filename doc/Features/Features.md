@@ -8,6 +8,8 @@
 
 ### Exercise page
 
+- Make machines and machine type be sorted by muscle group, for that I will need to list and give an idea how it should be, I can also find a website or api with all the listed names and stuff. But for example - Lat pulldown exercise is for the back so only lat pulldown machine or row machine and stuff for that muscle group
+
 ---
 
 # Near Future
