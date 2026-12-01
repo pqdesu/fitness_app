@@ -8,15 +8,15 @@
 
 - be able to check previous months as well
 
-### Calendar and week
-
-- Small UI issue on calendar. The numbers appeared to be slight off center. Check /home/pedro/code/pqdesu/fitness_app/doc/Features/Pics/Screenshot 2026-11-21 080640.png
-
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
 
 ## Home page
+
+### Calendar numbers not checked on an iPhone
+
+- From `calendar-number-centring`: the centring was measured in Chrome at 390px wide. Not verified in Safari on an iPhone, which can round half pixels differently; if a number still looks low there, the circle's own height is the next thing to check.
 
 ### A very heavy top weight is shown smaller and broken after its comma
 
@@ -417,6 +417,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Currently on calendar the workout days appeared to be missed (white color on calendar) and week appears to be done (filled with blue), but yesterday I missed the workoutday and still is colored as if I did the workout - Check /home/pedro/code/pqdesu/fitness_app/doc/Features/Pics/Screenshot 2026-11-21 074724.png and /home/pedro/code/pqdesu/fitness_app/doc/Features/Pics/Screenshot 2026-11-21 074728.png. I want on calendat to be filled wtih blue if a workout was logged and white like it is now if the workout has no logs. ON the week do the same. Also have a different way to show whihc day of the week it is by having a circle around the day.
 - Cause: on the calendar the only filled circle was today, and a logged day was a white ring; on the week strip every planned day was filled whether or not it was trained. A workout left with nothing in it (Friday 20: an Upper log with no exercise) counted as logged.
 - Fixed on `calendar-month-and-missed-days` (owner's rules, 2026-11-24, same on the calendar and the week strip): a day of the plan (with that week's moves) is filled blue from today on, or once trained; a planned day that passed with nothing logged is dotted (a link to add the workout late); a workout on a day the plan did not have is a light ring; today has a ring around it. "Logged" is an exercise added or the timer started, so a workout with nothing in it is not logged. Every day has a tooltip and a halo when pointed at.
+
+### Calendar and week
+
+- Small UI issue on calendar. The numbers appeared to be slight off center. Check /home/pedro/code/pqdesu/fitness_app/doc/Features/Pics/Screenshot 2026-11-21 080640.png
+- Cause: each day's number was a 21px line of text (the inherited line height of 1.5) in a 44px circle, so the line started half a pixel down and the browser rounded the number 1px low (measured on the screenshot: 1px low, half a pixel right).
+- Fixed on `calendar-number-centring`: `.calendar-day` has `line-height: 1`, so the line starts on a whole pixel and the digits' centre is 21.9px in the 44px circle. See [doc/calendar-number-centring.md](../calendar-number-centring.md).
 
 ### Deleting a workout opened from Today goes to the dashboard
 

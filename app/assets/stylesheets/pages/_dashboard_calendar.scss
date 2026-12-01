@@ -56,6 +56,8 @@
   border-radius: 50%;
   font-size: $fs-small;
   font-weight: 500;
+  // The text line as tall as the font: an inherited 1.5 leaves a half pixel above it, and the number sat 1px low
+  line-height: 1;
   // Pointing at any day, whatever its look, draws a soft halo around it
   outline: 2px solid transparent;
   outline-offset: 2px;
