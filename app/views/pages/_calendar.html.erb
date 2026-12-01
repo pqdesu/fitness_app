@@ -1,5 +1,5 @@
 <%#
-  The month of `today`, with this week's row and today marked. A day is highlighted only when a
+  The month of `month` (today's by default), with this week's row and today marked. A day is highlighted only when a
   workout was logged on it, and then it is a link to what was recorded: the workout itself, or the
   day's list in History when there were several. On the dashboard the month's name folds the
   calendar (folded to start with on a phone, always open from desktop width) and "Month" opens the month page. Locals: today, weeks (the month, as weeks of seven
@@ -10,19 +10,20 @@
   links to the workout of the plan on that date, to log it late.
 %>
 <% foldable = local_assigns.fetch(:foldable, true) %>
+<% month = local_assigns.fetch(:month, today) %>
 <% states = local_assigns.fetch(:states, {}) %>
 <% day_states = local_assigns[:day_states] %>
 <div class="card calendar-card">
   <div class="card-header">
     <% if foldable %>
-      <h2><button type="button" class="calendar-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="false" aria-controls="calendar-body"><%= l(today, format: :month_year).upcase_first %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
+      <h2><button type="button" class="calendar-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="false" aria-controls="calendar-body"><%= l(month, format: :month_year).upcase_first %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
       <%= link_to t(".month"), dashboard_month_path, class: "link-quiet" %>
     <% else %>
-      <h2><%= l(today, format: :month_year).upcase_first %></h2>
+      <h2><%= l(month, format: :month_year).upcase_first %></h2>
     <% end %>
   </div>
   <div class="<%= class_names("card-body", collapse: foldable) %>" id="calendar-body">
-    <div class="calendar" role="table" aria-label="<%= l(today, format: :month_year).upcase_first %>">
+    <div class="calendar" role="table" aria-label="<%= l(month, format: :month_year).upcase_first %>">
       <div class="calendar-week calendar-head" role="row">
         <% I18n.t("date.day_names").each do |name| %><span role="columnheader" aria-label="<%= name.upcase_first %>"><%= name.first.upcase %></span><% end %>
       </div>
@@ -32,8 +33,8 @@
             <% logs = logs_by_date.fetch(date, []) %>
             <% logged = logs.any?(&:logged?) %>
             <%# The days of the months before and after only show what was trained. %>
-            <% state = states[date] if logged || date.month == today.month %>
-            <% classes = class_names("calendar-day", "is-today": date == today, "is-outside": date.month != today.month, "has-workout": logged,
+            <% state = states[date] if logged || date.month == month.month %>
+            <% classes = class_names("calendar-day", "is-today": date == today, "is-outside": date.month != month.month, "has-workout": logged,
                                      "is-planned": state == :planned, "is-missed": state == :missed, "is-extra": state == :extra) %>
             <% current = ("date" if date == today) %>
             <% plan_day = day_states.day_on(date) if state.in?(%i[planned missed]) %>

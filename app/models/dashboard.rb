@@ -3,11 +3,14 @@
 # last time's sessions, the month calendar, the weekly overview and the recent workouts.
 # Each question is asked of the database once, the first time the page needs it.
 class Dashboard
-  attr_reader :user, :today
+  attr_reader :user, :today, :month
 
-  def initialize(user, today)
+  # month: any day of the month the calendar and the month's totals cover (the Month page can
+  # show an earlier one); today stays today, for the today ring and the missed days.
+  def initialize(user, today, month: today)
     @user = user
     @today = today
+    @month = month
   end
 
   def split
@@ -16,9 +19,7 @@ class Dashboard
     @split = user.current_split
   end
 
-  def several_splits?
-    user.splits.count > 1
-  end
+  def several_splits? = user.splits.count > 1
 
   # The split's workout days, in the order of the week.
   def days
@@ -63,9 +64,9 @@ class Dashboard
     today_log ? today_log.workout_log_exercises.select { |lift| lift.workout_sets.any? || lift.cardio_entries.any? } : []
   end
 
-  # The weeks (Sunday to Saturday) that cover this month.
+  # The weeks (Sunday to Saturday) that cover the month.
   def calendar_weeks
-    @calendar_weeks ||= (today.beginning_of_month.beginning_of_week(:sunday)..today.end_of_month.end_of_week(:sunday))
+    @calendar_weeks ||= (month.beginning_of_month.beginning_of_week(:sunday)..month.end_of_month.end_of_week(:sunday))
                         .each_slice(7).to_a
   end
 
@@ -84,9 +85,9 @@ class Dashboard
   # The same for this week, by weekday (0 = Sunday).
   def week_states = @week_states ||= day_states.of(week_dates, week_logs).transform_keys(&:wday)
 
-  # This month's workout logs, with their exercises and sets, oldest first.
+  # The month's workout logs, with their exercises and sets, oldest first.
   def month_logs
-    @month_logs ||= user.workout_logs.where(date: today.all_month).with_sets.includes(workout_day: :split)
+    @month_logs ||= user.workout_logs.where(date: month.all_month).with_sets.includes(workout_day: :split)
                         .order(:date, :id).to_a
   end
 

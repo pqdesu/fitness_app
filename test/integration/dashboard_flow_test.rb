@@ -426,6 +426,42 @@ class DashboardFlowTest < FlowTest
     end
   end
 
+  test "the Month page goes back to earlier months, never past this one" do
+    sign_in @user
+    push = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
+    push.workout_logs.create!(date: Date.new(2026, 10, 26)).workout_log_exercises.create!(name: "Squat").workout_sets.create!(reps_completed: 5, weight_used: 140)
+    push.workout_logs.create!(date: Date.new(2026, 11, 16)).workout_log_exercises.create!(name: "Bench press").workout_sets.create!(reps_completed: 8, weight_used: 60)
+
+    travel_to Time.zone.local(2026, 11, 18, 12) do
+      get dashboard_month_path
+      assert_select "h1", "November 2026"
+      assert_select "a[rel=prev][href=?][aria-label=?]", dashboard_month_path(date: "2026-10-01"), "October 2026"
+      assert_select "a[rel=next]", 0
+
+      get dashboard_month_path(date: "2026-10-01")
+      assert_select "h1", "October 2026"
+      assert_select ".month-list li", text: /Squat\s+1 set · 140 kg/
+      assert_select ".month-list li", text: /Bench press/, count: 0
+      # October's calendar: its logged day links, November's days are outside it, and no day is today
+      assert_select ".calendar[aria-label=?]", "October 2026"
+      assert_select "a.calendar-day.has-workout:not(.is-outside)", text: "26"
+      assert_select ".calendar-day.is-today", 0
+      assert_select "a[rel=prev][href=?]", dashboard_month_path(date: "2026-09-01")
+      assert_select "a[rel=next][href=?][aria-label=?]", dashboard_month_path(date: "2026-11-01"), "November 2026"
+
+      get dashboard_month_path(date: "2026-09-01")
+      assert_select "h1", "September 2026"
+      assert_select ".empty-state", /No workouts logged this month/
+
+      # a later month, or a date that does not parse, is this month
+      [dashboard_month_path(date: "2027-01-01"), dashboard_month_path(date: "nope")].each do |path|
+        get path
+        assert_select "h1", "November 2026"
+        assert_select "a[rel=next]", 0
+      end
+    end
+  end
+
   test "the calendar and the week strip fill a planned day, dot a missed one and ring one off the plan" do
     sign_in @user
     split = @user.splits.create!(name: "PPL")
