@@ -1,0 +1,10 @@
+{
+  "environments": {
+    "test": {
+      "addons": ["heroku-postgresql:in-dyno"],
+      "env": {
+        "POSTGRESQL_VERSION": "18"
+      }
+    }
+  }
+}
