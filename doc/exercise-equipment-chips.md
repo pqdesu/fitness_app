@@ -147,7 +147,7 @@ To try it: `bin/rails server -p 3001` from the branch, open a split, then a work
 - Mock-up of split and workout day rows at 390 px and 1280 px (impeccable `shot`), real classes and the app's compiled CSS: the chip centred on the muscle group, a long label cut with "…", no sideways scroll.
 - Not verified: the signed-in pages in a browser after the layout fix (the owner saw the first version); the logged workout card and the exercise page heading in a browser; a real phone; Portuguese labels in the chip; the edit page's equipment fields in the browser (only by test).
 
-## Every file changed (17)
+## Every file changed (18)
 
 Code:
 - `app/controllers/exercises_controller.rb`: `follow_equipment_on_own_plans` after a successful update.
