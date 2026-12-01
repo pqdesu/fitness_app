@@ -4,6 +4,10 @@
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
 
+### Exercise page
+
+- Edit exercise (the pencil) has no machine or equipment: only the name, the Portuguese name, the muscle group and Unilateral. The equipment fields are shown only when an exercise is created (`exercises/_form.html.erb`, `if exercise.new_record?`), since an exercise's equipment is only what its lifts start with. Today a lift's machine is changed on its own exercise page (the Equipment row) or from a logged card's ⋯ → Edit. To decide: should saving it there change only new lifts, or also the lifts already on the plans (for a shared exercise, other users' plans too)?
+
 ### Month
 
 - be able to check previous months as well
