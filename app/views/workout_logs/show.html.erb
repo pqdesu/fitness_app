@@ -54,8 +54,7 @@
           <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
           <div>
             <h2><%= name_text(entry.name) %></h2>
-            <p class="text-muted small mb-0"><%= time_parts([equipment_text(entry),
-                (safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")]) if top)]) %> <span class="chip"><%= entry_done(entry) %></span><% if entry.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
+            <p class="row-meta text-muted small mb-0"><%= equipment_chip(entry) %><% if entry.exercise&.unilateral? %><span class="chip"><%= t(".unilateral") %></span><% end %><span class="chip"><%= entry_done(entry) %></span><% if top %><%= time_parts([safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")])]) %><% end %></p>
             <% if entry.notes.present? %><p class="entry-note small mb-0"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= entry.notes %></p><% end %>
           </div>
           <div class="entry-meta">

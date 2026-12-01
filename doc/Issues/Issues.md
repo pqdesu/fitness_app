@@ -4,10 +4,6 @@
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
 
-### Exercise page
-
-- Edit exercise (the pencil) has no machine or equipment: only the name, the Portuguese name, the muscle group and Unilateral. The equipment fields are shown only when an exercise is created (`exercises/_form.html.erb`, `if exercise.new_record?`), since an exercise's equipment is only what its lifts start with. Today a lift's machine is changed on its own exercise page (the Equipment row) or from a logged card's ⋯ → Edit. To decide: should saving it there change only new lifts, or also the lifts already on the plans (for a shared exercise, other users' plans too)?
-
 ### Month
 
 - be able to check previous months as well
@@ -168,6 +164,14 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-picker-delete`: the × and the confirm box over "Add exercises" were checked in Chrome at 390 px inside a frame, not with device emulation or on a phone. Not verified: how easy the × is to hit with a thumb next to the row's checkbox, and the pop-up on the split page, a logged workout and a new workout (same partial, only the workout day's was opened).
 
+### Editing an exercise's equipment replaces each plan's own machine
+
+- From `exercise-equipment-chips`: saving a new equipment on Edit exercise copies it onto every one of the user's planned rows of that exercise, including a row whose machine was set on its own exercise page (the same exercise on two days with two machines ends up with one). Today's logged entry does not follow that change, while the exercise page's own Equipment row does update it.
+
+### The equipment chips not seen signed in after the layout fix
+
+- From `exercise-equipment-chips`: the chip line under each exercise name was checked at 390 px and 1280 px on a mock-up with the app's stylesheet, not on the signed-in split page, workout day, logged workout or exercise page, nor on a phone or in Portuguese.
+
 ## Language
 
 ### Names typed in "Add exercises" have no Portuguese name
@@ -285,6 +289,15 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `bottom-nav-speed`: the tapped tab is lit before Turbo saves the old page for Back, so `bottom_nav.js` puts the server's tab back on `turbo:before-cache`. If a later Turbo version saved the page at another moment, Back could show the wrong tab lit until the page is reloaded. Checked with turbo-rails 2.0.23 only.
 
 # Issues resolved (DONE)
+
+## Exercise page
+
+### Exercise page
+
+- Edit exercise (the pencil) has no machine or equipment: only the name, the Portuguese name, the muscle group and Unilateral. The equipment fields are shown only when an exercise is created (`exercises/_form.html.erb`, `if exercise.new_record?`), since an exercise's equipment is only what its lifts start with. Today a lift's machine is changed on its own exercise page (the Equipment row) or from a logged card's ⋯ → Edit. To decide: should saving it there change only new lifts, or also the lifts already on the plans (for a shared exercise, other users' plans too)?
+- Fixed on `exercise-equipment-chips`:
+  - Edit exercise shows the equipment fields. Saving a change also changes the user's own plans with that exercise (owner: "Also my plans"); logged workouts and other users' plans keep theirs.
+  - A lift's equipment is a rounded chip (type, machine, brand) on the split page's plan rows, a workout day, a logged workout and the exercise page, on its own line under the name with the muscle group.
 
 ## Workout page
 

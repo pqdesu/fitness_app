@@ -110,7 +110,8 @@ class EquipmentFlowTest < FlowTest
     assert_select ".page-header p", /\ABodyweight\s+Unilateral\z/
     assert_select ".page-header p .chip", "Unilateral"
     get workout_day_path(day, date: Date.current)
-    assert_select ".list-rows .small", /Bodyweight · Chest/
+    assert_select ".list-rows .chip", "Bodyweight"
+    assert_select ".list-rows .small", "Chest"
     assert_select ".list-rows .chip", "Unilateral"
     get exercises_path
     assert_select "td", text: /Single arm pec deck.*Unilateral/m

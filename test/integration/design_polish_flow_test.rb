@@ -109,9 +109,10 @@ class DesignPolishFlowTest < FlowTest
     entry.workout_sets.create!(reps_completed: 8, weight_used: 60)
     get workout_log_path(log)
     parts = css_select("#entry-#{entry.id} .time-part").map { |n| n.text.squish }
-    assert_equal 2, parts.size
-    assert parts.first.end_with?("·")
+    # the equipment is a chip of its own (owner, 2026-12-01), so the top set is the line's one part
+    assert_equal 1, parts.size
     assert_not parts.last.end_with?("·")
+    assert_select "#entry-#{entry.id} .chip", "Free weights"
   end
 
   test "an exercise name that is taken says it is already in the user's exercises" do

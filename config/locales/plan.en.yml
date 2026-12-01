@@ -113,6 +113,7 @@ en:
       name_pt_hint: "Shown to users who read the app in Portuguese. Empty, the name shows as typed."
       muscle_group: "Muscle group"
       equipment_hint: "Plans and workouts of this exercise start with this equipment."
+      edit_equipment_hint: "Saving changes your plans with this exercise. Logged workouts keep theirs."
       unilateral: "Unilateral: one arm or one leg at a time"
       shared: "Add to the shared catalogue"
       shared_hint: "Unticked, the exercise is only yours."
