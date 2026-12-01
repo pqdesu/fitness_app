@@ -4,15 +4,15 @@
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
 
-### Month
-
-- be able to check previous months as well
-
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
 
 ## Home page
+
+### The Month page's arrows not tried on a phone
+
+- From `previous-months`: the Month page's arrows are `btn-sm` icon buttons, 44px on a touch screen through the `(pointer: coarse)` rule in `_layout.scss`, compact with a mouse (like the pagination arrows). Checked in Chrome at 390px with a mouse only, not on a phone. An earlier month is judged by today's plan for missed days (see "Missed days follow today's plan, even in old weeks"), which the arrows now make easy to see.
 
 ### Calendar numbers not checked on an iPhone
 

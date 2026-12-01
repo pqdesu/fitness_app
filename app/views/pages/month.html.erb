@@ -1,15 +1,24 @@
 <% dashboard = @dashboard %>
 <% summary = dashboard.month_summary %>
 <% back_to root_path %>
+<% previous_month = dashboard.month.prev_month %>
+<% next_month = dashboard.month.next_month %>
 <div class="page-header">
   <div>
-    <h1><%= l(dashboard.today, format: :month_year).upcase_first %></h1>
+    <h1><%= l(dashboard.month, format: :month_year).upcase_first %></h1>
   </div>
+  <%# ?date= keeps every month one page in the back trail, so Back still leads Home. %>
+  <nav class="header-actions" aria-label="<%= t(".months") %>">
+    <%= link_to dashboard_month_path(date: previous_month.iso8601), class: "btn btn-light btn-sm", rel: "prev", title: l(previous_month, format: :month_year).upcase_first, "aria-label": l(previous_month, format: :month_year).upcase_first do %><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><% end %>
+    <% if next_month <= dashboard.today %>
+      <%= link_to dashboard_month_path(date: next_month.iso8601), class: "btn btn-light btn-sm", rel: "next", title: l(next_month, format: :month_year).upcase_first, "aria-label": l(next_month, format: :month_year).upcase_first do %><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><% end %>
+    <% end %>
+  </nav>
 </div>
 
 <div class="row g-3">
   <div class="col-lg-5">
-    <%= render "calendar", today: dashboard.today, weeks: dashboard.calendar_weeks, logs_by_date: dashboard.calendar_logs, states: dashboard.calendar_states, day_states: dashboard.day_states, foldable: false %>
+    <%= render "calendar", today: dashboard.today, month: dashboard.month, weeks: dashboard.calendar_weeks, logs_by_date: dashboard.calendar_logs, states: dashboard.calendar_states, day_states: dashboard.day_states, foldable: false %>
   </div>
 
   <div class="col-lg-7">

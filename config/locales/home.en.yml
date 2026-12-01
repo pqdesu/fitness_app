@@ -79,6 +79,7 @@ en:
       create_account: "Create an account"
       log_in: "Log in"
     month:
+      months: "Months"
       none: "No workouts logged this month."
       totals: "Totals"
       splits: "Splits"

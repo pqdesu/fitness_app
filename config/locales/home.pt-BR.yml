@@ -79,6 +79,7 @@ pt-BR:
       create_account: "Criar uma conta"
       log_in: "Entrar"
     month:
+      months: "Meses"
       none: "Nenhum treino registrado neste mês."
       totals: "Totais"
       splits: "Divisões"
