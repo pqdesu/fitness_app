@@ -142,6 +142,7 @@ pt-BR:
         add: "Adicionar"
         kinds:
           free_weights: "Pesos livres"
+          free_weight_machine: "Máquinas para peso livre"
           machine: "Máquinas"
           machine_type: "Tipos de máquina"
         none: "Nada ainda."

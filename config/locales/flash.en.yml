@@ -121,6 +121,7 @@ en:
           added: "%{name} added to %{kind}."
           kinds:
             free_weights: "free weights"
+            free_weight_machine: "machines for free weights"
             machine: "machines"
             machine_type: "machine types"
         update:

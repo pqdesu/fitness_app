@@ -19,7 +19,7 @@ class StandardTaskTest < ActiveSupport::TestCase
     assert_equal "Bi-set", SetTag.find_by!(name: "Superset").name_pt
     assert_equal %w[Barbell Dumbbell EZ\ bar Kettlebell Straight\ Bar W\ Bar Weight\ plate],
                  EquipmentItem.where(kind: "free_weights").order(:name).pluck(:name)
-    assert_equal %w[Cable Pin\ loaded Plate\ loaded], EquipmentItem.where(kind: "machine_type").order(:name).pluck(:name)
+    assert_equal %w[Cable Pin\ loaded Plate\ loaded Smith], EquipmentItem.where(kind: "machine_type").order(:name).pluck(:name)
     assert_equal 11, EquipmentItem.where(kind: "machine").count
     # a user's own Squat does not stand in for the shared one
     assert Exercise.where(user_id: nil, name: "Squat").exists?

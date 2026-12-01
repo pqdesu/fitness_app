@@ -1,6 +1,6 @@
 <%#
-  Equipment of a lift, or the one an exercise starts with (Equipped): free weights and which one,
-  a machine (its type, which machine, and the brand the user types), or bodyweight. The names are
+  Equipment of a lift, or the one an exercise starts with (Equipped): free weights, which one and the
+  machine they are used on (a bench, a squat rack: a kind of its own), a machine (its type, which machine, and the brand the user types), or bodyweight. The names are
   pills from the admin's catalogue (EquipmentItem); a name no longer in it stays offered while the
   lift has it. Only the kind's own pills are shown and sent (reveal_controller.js), and each list of
   names is folded to its current choice until it is opened.
@@ -10,7 +10,8 @@
 <% base = local_assigns[:id] || "#{f.object_name}_#{object.id}" %>
 <% pills = lambda do |kind, field|
      names = equipment_names(kind)
-     names |= [object[field]] if object[field].present? && object.equipment == (kind == "machine_type" ? "machine" : kind)
+     equipment = { "machine_type" => "machine", "free_weight_machine" => "free_weights" }.fetch(kind, kind)
+     names |= [object[field]] if object[field].present? && object.equipment == equipment
      [[t(".not_set"), ""], *names.map { |name| [name_text(name), name] }] if names.any?
    end %>
 <div class="equipment-fields" data-controller="reveal">
@@ -23,6 +24,10 @@
       <%= render "shared/choices", f:, field: :equipment_name, label: t(".free_weight"), selected: object.equipment_name.to_s,
             id: "#{base}_free_weight", choices:, fold: true %>
     <% end %>
+    <% if (choices = pills.("free_weight_machine", :free_weight_machine)) %>
+      <%= render "shared/choices", f:, field: :free_weight_machine, label: t(".machine"), selected: object.free_weight_machine.to_s,
+            id: "#{base}_free_weight_machine", choices:, fold: true %>
+    <% end %>
   </div>
   <div data-reveal-target="panel" data-reveal-value="machine" <%= "hidden" unless object.machine? %>>
     <% if (choices = pills.("machine_type", :machine_type)) %>
@@ -33,6 +38,8 @@
       <%= render "shared/choices", f:, field: :equipment_name, label: t(".machine"), selected: object.equipment_name.to_s,
             id: "#{base}_machine", choices:, fold: true %>
     <% end %>
+    <%# A machine the catalogue lacks is added on the Equipment page; Back returns here. %>
+    <%= link_to t(".add_machine"), admin_equipment_items_path(kind: "machine"), class: "small d-block mt-2" %>
     <%= f.label :machine_brand, t(".machine_brand"), class: "form-label mt-3", for: "#{base}_machine_brand" %>
     <%= f.text_field :machine_brand, value: object.machine_brand, placeholder: t(".brand_placeholder"), class: "form-control", id: "#{base}_machine_brand" %>
   </div>

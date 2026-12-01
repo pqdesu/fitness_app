@@ -568,9 +568,6 @@ equipment:
 - name: Weight plate
   kind: free_weights
   name_pt: Anilha
-- name: Smith machine
-  kind: machine
-  name_pt: Smith
 - name: Chest press
   kind: machine
   name_pt: Supino máquina
@@ -598,15 +595,27 @@ equipment:
 - name: Hack squat
   kind: machine
   name_pt: Hack
-- name: Cable crossover
+- name: Crossover
   kind: machine
   name_pt: Crossover
+- name: Preacher curl
+  kind: machine
+  name_pt: Rosca Scott
+- name: Bench
+  kind: free_weight_machine
+  name_pt: Banco
+- name: Squat rack
+  kind: free_weight_machine
+  name_pt: Rack de agachamento
 - name: Plate loaded
   kind: machine_type
   name_pt: Com anilhas
 - name: Pin loaded
   kind: machine_type
   name_pt: Com placas
+- name: Smith
+  kind: machine_type
+  name_pt: Smith
 - name: Cable
   kind: machine_type
   name_pt: Polia

@@ -142,6 +142,7 @@ en:
         add: "Add"
         kinds:
           free_weights: "Free weights"
+          free_weight_machine: "Machines for free weights"
           machine: "Machines"
           machine_type: "Machine types"
         none: "None yet."

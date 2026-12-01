@@ -1,7 +1,9 @@
 # The equipment catalogue an admin keeps: the free weights and the machines a lift is done on, and
-# the types of machine. Users pick from it (shared/_equipment_fields); a lift stores the names.
+# the types of machine, and the machines free weights are used on (a bench, a squat rack). Users pick
+# from it (shared/_equipment_fields); a lift stores the names.
 class EquipmentItem < ApplicationRecord
-  KINDS = { "free_weights" => "Free weights", "machine" => "Machines", "machine_type" => "Machine types" }.freeze
+  KINDS = { "free_weights" => "Free weights", "free_weight_machine" => "Machines for free weights",
+            "machine" => "Machines", "machine_type" => "Machine types" }.freeze
 
   normalizes :name, with: ->(name) { name.squish.presence }
 

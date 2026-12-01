@@ -119,4 +119,32 @@ class EquipmentFlowTest < FlowTest
     patch exercise_path(exercise), params: { exercise: { unilateral: "0" } }
     assert_not exercise.reload.unilateral?
   end
+
+  # A free weight is done on a bench or in a squat rack, picked apart from it (owner, 2026-12-01):
+  # "Dumbbell · Bench". Those machines are a kind of their own, offered only with free weights.
+  test "a free weight lift also picks the machine it is done on, and a machine lift links to add a machine" do
+    rack = EquipmentItem.create!(name: "Squat rack", kind: "free_weight_machine")
+    sign_in @user
+    get admin_equipment_items_path
+    assert_select "#equipment-free-weight-machine .row-title", "Squat rack"
+    get admin_equipment_items_path(kind: "machine")
+    assert_select "input[type=radio][name='equipment_item[kind]'][value=machine][checked]", 1
+
+    day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Legs", weekday: Date.current.wday)
+    planned = day.workout_exercises.create!(exercise: @bench)
+    page = workout_exercise_path(planned, date: Date.current)
+    get page
+    assert_select "[data-reveal-value=free_weights] input[type=radio][name='workout_exercise[free_weight_machine]'][value='Squat rack']", 1
+    assert_select "[data-reveal-value=machine] input[name='workout_exercise[free_weight_machine]']", 0
+    assert_select "[data-reveal-value=machine] a[href=?]", admin_equipment_items_path(kind: "machine")
+
+    patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "Dumbbell", free_weight_machine: "Squat rack" } }
+    assert_equal ["Dumbbell", "Squat rack", "Dumbbell · Squat rack"],
+                 planned.reload.then { |p| [p.equipment_name, p.free_weight_machine, p.equipment_label] }
+    get page
+    assert_select "[data-reveal-value=free_weights] input[value='Squat rack'][checked]", 1
+
+    patch page, params: { workout_exercise: { equipment: "machine", machine_brand: "Acme" } }
+    assert_nil planned.reload.free_weight_machine
+  end
 end
