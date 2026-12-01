@@ -3,11 +3,6 @@
 ### Bottom NAV bar
 - It feels slow and snappy. Since Bottom Nav bart should be just routing investigate why is it slow. Since it is routing it should be quick and no snap between pages being changed.
 
-### Workout page
-
-- Machine and type of machine has double info of the same thing. Make Type of Machine be Plate loaded, Pin loaded, Smith, Cable and those categories. Now for machine it should be Hack Squat, leg extensions, Curl, Bench, Squat Rack. Also for Free weight the option for machine should be visible, Because for example I can squat in sqaute rack with free weights as barbabell. If you are unsure ask me. For Freewight limit it to Bench and Squat Rack, for now
-- Highlight when pressing edit or delete is square which looks weird since everything is rounded, make the highlight round as well - /home/pedro_hosonode/personal-projects/fitness_app/doc/Features/Pics/WhatsApp Image 2026-12-01 at 1.55.37 PM.jpeg
-
 ### Workout day page
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
@@ -67,6 +62,18 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `home-page-minimalism`: Home's Recent workouts lists the last 3 workouts with a set or a cardio row (`WorkoutLog.with_entries`). A workout with only its timer, or with exercises but no sets, is not there; it is in History ("Timer only", "Nothing logged"). Someone who started the timer and expects to find the workout on Home has to go to History.
 
 ## Exercise page
+
+### "Add a machine" leaves the equipment form
+
+- From `workout-page-equipment`: the link opens the Equipment page, so a type, machine or brand picked but not saved yet is lost on the way. Back returns to the form with what was saved. Chosen by the owner over typing a new machine in the form.
+
+### A tapped menu item may stay grey on a phone
+
+- From `workout-page-equipment`: the menu's pressed item is now rounded, but Bootstrap's grey hover and focus on a menu item are not reset for touch screens as buttons are. The menu closes on a tap, so it should not show; not verified on a real phone.
+
+### The free weight machine not seen on a real phone
+
+- From `workout-page-equipment`: the second free weight pick and the rounded menu were checked in headless Chrome at 390 px only.
 
 ### "Last time" needs the exercise to still exist
 
@@ -180,6 +187,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
+### The equipment renames not yet run on Heroku
+
+- From `workout-page-equipment`: migration `20261201120000` renames lifts on "Cable crossover" to "Crossover", moves lifts on "Smith machine" to type Smith, and removes those catalogue items. It ran on the development database only. A user who renamed one of these items by hand keeps it, and a lift with a typed name the migration does not match keeps that name.
+
 ### The deploy-time catalogue seed not yet seen on Heroku
 
 - From `workout-page-fixes`: the Procfile's release now runs `bin/rails db:migrate && bin/rails seed:standard`. If `seed:standard` raised on staging (for example a name clash the local test did not cover), the release would fail and the deploy would not go live. It ran cleanly twice on a fresh local database; not yet run on Heroku.
@@ -265,6 +276,14 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ## Workout page
 
 ### Workout page
+
+- Machine and type of machine has double info of the same thing. Make Type of Machine be Plate loaded, Pin loaded, Smith, Cable and those categories. Now for machine it should be Hack Squat, leg extensions, Curl, Bench, Squat Rack. Also for Free weight the option for machine should be visible, Because for example I can squat in sqaute rack with free weights as barbabell. If you are unsure ask me. For Freewight limit it to Bench and Squat Rack, for now
+- Highlight when pressing edit or delete is square which looks weird since everything is rounded, make the highlight round as well - /home/pedro_hosonode/personal-projects/fitness_app/doc/Features/Pics/WhatsApp Image 2026-12-01 at 1.55.37 PM.jpeg
+- Fixed on `workout-page-equipment`:
+  - Free weights take a second pick, the machine they are used on: Bench or Squat rack ("Barbell · Squat rack"), a catalogue kind of its own ("Machines for free weights") offered only with free weights.
+  - Types of machine are Plate loaded, Pin loaded, Smith and Cable. "Smith machine" left the machines, "Cable crossover" is "Crossover", Preacher curl was added; the other machines stay (owner: double info is fine under the exercise name). A migration moves the lifts and catalogue rows that had the old names.
+  - "Add a machine" under the machine pills opens the Equipment page on Machines.
+  - Every menu's pressed item is a rounded pill inset from the menu's edge.
 
 - Create button is white, which does not stadn out to as a button.
 - If a workout timer is running when I go back to the Home page when nothing is recorded yet it says star workout even though I started it, CHnage it to if timer running has the go back to workout

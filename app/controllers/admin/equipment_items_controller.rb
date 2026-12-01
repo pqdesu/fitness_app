@@ -7,7 +7,8 @@ module Admin
 
     def index
       @items = EquipmentItem.order(:name).group_by(&:kind)
-      @item = EquipmentItem.new(kind: "free_weights")
+      # "Add a machine" in a lift's equipment form opens it on Machines (?kind=machine).
+      @item = EquipmentItem.new(kind: params[:kind].presence_in(EquipmentItem::KINDS.keys) || "free_weights")
     end
 
     def create

@@ -39,7 +39,8 @@ module SeedData
     def exercise_data(exercise)
       { "name" => exercise.name, "name_pt" => exercise.name_pt, "muscle_group" => exercise.muscle_group,
         "equipment" => (exercise.equipment unless exercise.equipment == "free_weights"),
-        "equipment_name" => exercise.equipment_name, "machine_type" => exercise.machine_type,
+        "equipment_name" => exercise.equipment_name,
+        "free_weight_machine" => exercise.free_weight_machine, "machine_type" => exercise.machine_type,
         "machine_brand" => exercise.machine_brand, "unilateral" => (true if exercise.unilateral?) }
     end
 
@@ -87,6 +88,7 @@ module SeedData
         "exercise" => lift.exercise && (lift.exercise.user_id ? "own" : "shared"),
         "equipment" => lift.equipment,
         "equipment_name" => lift.equipment_name,
+        "free_weight_machine" => lift.free_weight_machine,
         "machine_type" => lift.machine_type,
         "machine_brand" => lift.machine_brand
       }

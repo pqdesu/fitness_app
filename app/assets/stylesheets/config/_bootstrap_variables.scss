@@ -52,6 +52,8 @@ $focus-ring-width:    .2rem;
 $table-border-color:  $line;
 $table-bg:            transparent; // tables show the white card they sit in, not the page grey
 $dropdown-border-color: $line;
+// Menu items sit inset, so their rounded highlight never meets the menu's edge
+$dropdown-padding-x:  .375rem;
 // Badges (Active, Admin): 12px (Bootstrap's .75em would be 11.25px)
 $badge-font-size:     .8em;
 

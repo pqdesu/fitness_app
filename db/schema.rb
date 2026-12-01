@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_153313) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -47,6 +47,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_153313) do
     t.string "machine_brand"
     t.boolean "unilateral", default: false, null: false
     t.string "name_pt"
+    t.string "free_weight_machine"
     t.index "lower((name)::text)", name: "index_exercises_on_shared_name", unique: true, where: "(user_id IS NULL)"
     t.index "user_id, lower((name)::text)", name: "index_exercises_on_own_name", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["user_id"], name: "index_exercises_on_user_id"
@@ -119,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_153313) do
     t.string "equipment_name"
     t.string "machine_type"
     t.integer "position"
+    t.string "free_weight_machine"
     t.index ["exercise_id"], name: "index_workout_exercises_on_exercise_id"
     t.index ["workout_day_id", "exercise_id"], name: "index_workout_exercises_on_workout_day_id_and_exercise_id", unique: true, where: "(exercise_id IS NOT NULL)"
     t.index ["workout_day_id"], name: "index_workout_exercises_on_workout_day_id"
@@ -139,6 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_153313) do
     t.integer "position"
     t.datetime "rest_started_at"
     t.datetime "rest_ended_at"
+    t.string "free_weight_machine"
     t.index ["exercise_id"], name: "index_workout_log_exercises_on_exercise_id"
     t.index ["workout_exercise_id"], name: "index_workout_log_exercises_on_workout_exercise_id"
     t.index ["workout_log_id", "exercise_id"], name: "index_workout_log_exercises_on_workout_log_id_and_exercise_id", unique: true, where: "(exercise_id IS NOT NULL)"

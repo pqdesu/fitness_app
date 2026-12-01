@@ -39,11 +39,13 @@ end
   "free_weights" => { "Dumbbell" => "Halter", "Kettlebell" => "Kettlebell", "Barbell" => "Barra",
                       "Straight Bar" => "Barra reta", "W Bar" => "Barra W", "EZ bar" => "Barra EZ",
                       "Weight plate" => "Anilha" },
-  "machine" => { "Smith machine" => "Smith", "Chest press" => "Supino máquina", "Pec deck" => "Voador",
+  # The machines free weights are used on (owner, 2026-12-01): "Dumbbell · Bench".
+  "free_weight_machine" => { "Bench" => "Banco", "Squat rack" => "Rack de agachamento" },
+  "machine" => { "Chest press" => "Supino máquina", "Pec deck" => "Voador",
                  "Shoulder press" => "Desenvolvimento máquina", "Lat pulldown" => "Puxada", "Seated row" => "Remada sentada",
                  "Leg press" => "Leg press", "Leg extension" => "Cadeira extensora", "Leg curl" => "Mesa flexora",
-                 "Hack squat" => "Hack", "Cable crossover" => "Crossover" },
-  "machine_type" => { "Plate loaded" => "Com anilhas", "Pin loaded" => "Com placas", "Cable" => "Polia" }
+                 "Hack squat" => "Hack", "Crossover" => "Crossover", "Preacher curl" => "Rosca Scott" },
+  "machine_type" => { "Plate loaded" => "Com anilhas", "Pin loaded" => "Com placas", "Smith" => "Smith", "Cable" => "Polia" }
 }.each do |kind, names|
   names.each { |name, name_pt| standard.(EquipmentItem.where(kind:), name, name_pt) }
 end

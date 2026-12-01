@@ -105,6 +105,7 @@ en:
       machine: "Machine"
       machine_brand: "Machine brand"
       brand_placeholder: "e.g. Brand name"
+      add_machine: "Add a machine"
     exercise_picker:
       title: "Add exercises"
       close: "Close"

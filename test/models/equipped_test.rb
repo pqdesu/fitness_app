@@ -27,4 +27,18 @@ class EquippedTest < ActiveSupport::TestCase
     lift.update!(equipment: "bodyweight", equipment_name: "Dumbbell")
     assert_nil lift.equipment_name
   end
+
+  test "a free weight reads with the machine it is done on, and only free weights keep that machine" do
+    lift = WorkoutExercise.new(name: "Squat", free_weight_machine: "Squat rack")
+    assert_equal "Free weights · Squat rack", lift.equipment_label
+    lift.equipment_name = "Barbell"
+    assert_equal "Barbell · Squat rack", lift.equipment_label
+
+    user = User.create!(email: "lifter@example.com", password: "secret123")
+    day = user.splits.create!(name: "PPL").workout_days.create!(day: "Legs", weekday: 1)
+    lift = day.workout_exercises.create!(name: "Squat", equipment_name: "Barbell", free_weight_machine: " Squat rack ")
+    assert_equal "Squat rack", lift.free_weight_machine
+    lift.update!(equipment: "bodyweight")
+    assert_nil lift.free_weight_machine
+  end
 end

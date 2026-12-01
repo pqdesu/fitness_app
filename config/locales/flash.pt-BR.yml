@@ -120,6 +120,7 @@ pt-BR:
           added: "%{name} adicionado a %{kind}."
           kinds:
             free_weights: "pesos livres"
+            free_weight_machine: "máquinas para peso livre"
             machine: "máquinas"
             machine_type: "tipos de máquina"
         update:

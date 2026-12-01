@@ -105,6 +105,7 @@ pt-BR:
       machine: "Máquina"
       machine_brand: "Marca da máquina"
       brand_placeholder: "ex.: nome da marca"
+      add_machine: "Adicionar uma máquina"
     exercise_picker:
       title: "Adicionar exercícios"
       close: "Fechar"
