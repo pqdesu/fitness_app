@@ -1,8 +1,5 @@
 # Issues
 
-### Bottom NAV bar
-- It feels slow and snappy. Since Bottom Nav bart should be just routing investigate why is it slow. Since it is routing it should be quick and no snap between pages being changed.
-
 ### Workout day page
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
@@ -271,6 +268,18 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: everything on this branch (equipment pills, tags, notes, folds, ⋯ menus, drag and drop, the rest timer, cardio rows and the Cardio button) was checked in headless Chrome at 390 px only, never on a real phone.
 
+### Tab bar speed fixes not tried on a phone
+
+- From `bottom-nav-speed`: the tab lighting on tap, the single page swap and Back were checked in headless Chrome at 390 px with an 800 ms delay added, never on an iPhone or Android phone. Most of what is left of the wait is the trip from the phone to the server (Heroku waking up, or the WSL forwarding to the dev server), which this branch does not change.
+
+### A link waits on the old page instead of showing a saved copy
+
+- From `bottom-nav-speed`: Turbo no longer shows its saved copy of a page you visited before while the fresh one loads (`no-preview`, for every link, not just the tabs). On a slow connection the old page stays on screen until the new one arrives, with only the lit tab (for a tab) and Turbo's loading bar after 500 ms. The browser's Back still shows its saved copy at once.
+
+### The saved copy for Back relies on the tab being put back
+
+- From `bottom-nav-speed`: the tapped tab is lit before Turbo saves the old page for Back, so `bottom_nav.js` puts the server's tab back on `turbo:before-cache`. If a later Turbo version saved the page at another moment, Back could show the wrong tab lit until the page is reloaded. Checked with turbo-rails 2.0.23 only.
+
 # Issues resolved (DONE)
 
 ## Workout page
@@ -343,6 +352,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `workout-logs-date` (first bullet): a workout day's pages log sets on the date that workout falls on this week, so Wednesday's workout opened on Thursday fills in Wednesday, and a workout later in the week shows its day with no Add set form (the server refuses it too). "Start workout" and "Train as extra" log today. The pages carry their date, so a session started before midnight stays on its day. The Lower workout of 19 Nov was moved to 18 Nov. The note-field bullet of the same heading stays open under Issues. See [doc/workout-logs-date.md](../workout-logs-date.md).
 
 ## General
+
+### Bottom NAV bar
+- It feels slow and snappy. Since Bottom Nav bart should be just routing investigate why is it slow. Since it is routing it should be quick and no snap between pages being changed.
+- Fixed on `bottom-nav-speed`: the server answered tab pages in 30–80 ms, so the wait was on the phone. A tapped tab now lights at once instead of when the page arrives (`app/javascript/bottom_nav.js`), and a tab change draws the page once, with no old saved copy first (`turbo-cache-control: no-preview` in the layout). See [doc/bottom-nav-speed.md](../bottom-nav-speed.md).
 
 ### Alerts
 

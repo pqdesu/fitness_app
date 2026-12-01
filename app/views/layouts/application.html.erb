@@ -11,6 +11,9 @@
     <link rel="apple-touch-icon" href="/icon-180.png">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%# A link shows the page once, when it arrives: no saved copy first, which then jumped to the
+        fresh page. The browser's Back still shows its saved copy at once. %>
+    <meta name="turbo-cache-control" content="no-preview">
 
     <%# Fonts (config/_fonts.scss names them): fetched alongside the app's stylesheet, not after it. %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
