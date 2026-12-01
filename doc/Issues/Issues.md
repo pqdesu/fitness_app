@@ -1,9 +1,5 @@
 # Issues
 
-### Workout day page
-
-- When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
-
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
@@ -288,6 +284,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `bottom-nav-speed`: the tapped tab is lit before Turbo saves the old page for Back, so `bottom_nav.js` puts the server's tab back on `turbo:before-cache`. If a later Turbo version saved the page at another moment, Back could show the wrong tab lit until the page is reloaded. Checked with turbo-rails 2.0.23 only.
 
+## Split page
+
+### A tapped day not tried on a real phone
+
+- From `weekday-dropdown-fix`: "New workout day" opened from a day circle has no weekday dropdown and names the day under its title. Checked in Chrome inside a 390 px frame (the window would not resize), in English and Portuguese, not on a phone. The day is sent as a hidden field: if two tabs add a workout on the same day, the second gets the dropdown back with an error, which was tested but not seen in a browser.
+
 # Issues resolved (DONE)
 
 ## Exercise page
@@ -332,6 +334,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `portuguese-translation`: the Account page's Preferences card has English / Português (Brasil) pills (`users.locale`), and every page, message, email, date, number and confirm box follows them. Saved names stay English in the database and are shown in Portuguese: the fixed lists (workouts, muscle groups, kinds of equipment) from `names.pt-BR.yml`, and exercises, equipment and tags from their own "Name in Portuguese" (`name_pt`), which the starter catalogue and the development data already have.
 
 ## Workout day
+
+### Weekday dropdown after tapping a day
+
+- When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
+
+- Fixed on `weekday-dropdown-fix`. Cause: "New workout day" always drew the "Day of the week" select, even when the empty circle tapped on the week had already chosen it (`?weekday=`). Now `WorkoutDaysController#new` keeps that the day was tapped (`@weekday_tapped`), the form sends the day hidden (plus a `weekday` marker), and the page names it under the title ("Monday", in Portuguese "Quarta-feira"). If saving fails for another reason (no workout chosen) the day stays hidden; if the tapped day was taken meanwhile, the dropdown comes back to pick another. The Today box's "Add workout day" (no day tapped) and Edit workout day still show the dropdown.
 
 ### Long exercise names on a workout day
 

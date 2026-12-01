@@ -22,12 +22,17 @@ class SplitsFlowTest < FlowTest
     assert_equal %w[S M T W T F S], css_select(".week .week-circle").map(&:text)
     assert_select ".week a[href=?]", new_split_workout_day_path(split, weekday: 1)
 
+    # the tapped day is already chosen: no weekday dropdown, the header names it
     get new_split_workout_day_path(split, weekday: 1)
-    assert_select "select[name='workout_day[weekday]'] option[selected]", text: "Monday"
+    assert_select "select[name='workout_day[weekday]']", 0
+    assert_select "input[type=hidden][name='workout_day[weekday]'][value='1']"
+    assert_select ".page-header p", "Monday"
     # the workout is chosen from the list, not typed
     assert_equal ["Choose a workout", *WorkoutDay::NAMES], css_select("select[name='workout_day[day]'] option").map(&:text)
-    post split_workout_days_path(split), params: { workout_day: { day: "Chest day", weekday: 1 } }
+    post split_workout_days_path(split), params: { workout_day: { day: "Chest day", weekday: 1 }, weekday: "1" }
     assert_response :unprocessable_content
+    assert_select "select[name='workout_day[weekday]']", 0
+    assert_select ".page-header p", "Monday"
     post split_workout_days_path(split), params: { workout_day: { day: "Push", weekday: 1 } }
     day = split.workout_days.last
     assert_redirected_to split_path(split, anchor: "day-#{day.id}")
@@ -36,6 +41,10 @@ class SplitsFlowTest < FlowTest
     # one workout per weekday
     post split_workout_days_path(split), params: { workout_day: { day: "Pull", weekday: 1 } }
     assert_response :unprocessable_content
+    # a tapped day taken meanwhile brings the dropdown back, to pick another
+    post split_workout_days_path(split), params: { workout_day: { day: "Pull", weekday: 1 }, weekday: "1" }
+    assert_response :unprocessable_content
+    assert_select "select[name='workout_day[weekday]']"
     post split_workout_days_path(split), params: { workout_day: { day: "Pull" } }
     assert_response :unprocessable_content
     assert_equal 1, split.workout_days.count

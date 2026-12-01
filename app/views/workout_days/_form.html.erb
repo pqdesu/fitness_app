@@ -3,7 +3,13 @@
     <%= simple_form_for workout_day, url: (workout_day.persisted? ? workout_day_path(workout_day) : split_workout_days_path(split)) do |f| %>
       <%= f.input :day, label: t(".workout"), collection: WorkoutDay::NAMES.map { |name| [name_text(name), name] },
             prompt: t(".choose_workout"), autofocus: true, hint: t(".same_workout_hint") %>
-      <%= f.input :weekday, label: t(".weekday"), collection: I18n.t("date.day_names").each_with_index.map { |name, i| [name.upcase_first, i] }, include_blank: false %>
+      <%# A day tapped on the week is already chosen; the page header names it. %>
+      <% if local_assigns[:weekday_tapped] %>
+        <%= f.hidden_field :weekday %>
+        <%= hidden_field_tag :weekday, workout_day.weekday %>
+      <% else %>
+        <%= f.input :weekday, label: t(".weekday"), collection: I18n.t("date.day_names").each_with_index.map { |name, i| [name.upcase_first, i] }, include_blank: false %>
+      <% end %>
       <div class="form-actions">
         <%= f.button :submit, (workout_day.persisted? ? t(".save") : t(".add")), class: "btn-primary", data: { turbo_submits_with: t(".saving") } %>
         <%= link_to t(".cancel"), (workout_day.persisted? ? split_path(split, anchor: "day-#{workout_day.id}") : split), class: "btn btn-light" %>

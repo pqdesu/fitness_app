@@ -26,7 +26,8 @@ class WorkoutDaysController < ApplicationController
     # Coming from an empty circle of the week, the weekday is already chosen.
     free = (0..6).to_a - @split.workout_days.pluck(:weekday)
     weekday = text_param(:weekday).presence&.to_i
-    @workout_day = @split.workout_days.new(weekday: free.include?(weekday) ? weekday : free.first)
+    @weekday_tapped = free.include?(weekday)
+    @workout_day = @split.workout_days.new(weekday: @weekday_tapped ? weekday : free.first)
   end
 
   def create
@@ -34,6 +35,8 @@ class WorkoutDaysController < ApplicationController
     if @workout_day.save
       redirect_to split_path(@split, anchor: "day-#{@workout_day.id}"), notice: t("flash.workout_days.create.created")
     else
+      # The tapped day stays hidden, unless it is the day that went wrong (taken meanwhile).
+      @weekday_tapped = text_param(:weekday).present? && @workout_day.errors[:weekday].none?
       render :new, status: :unprocessable_content
     end
   end
