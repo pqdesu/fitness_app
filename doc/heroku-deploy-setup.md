@@ -8,7 +8,7 @@ This branch gives the app the two files Heroku reads from a repository, and remo
 - **`app.json`** (new): gives every Heroku CI test run its own Postgres 18 database inside the test dyno (`heroku-postgresql:in-dyno`). Until now Heroku CI had no database and failed before running a single test.
 - **Seed data rule removed** (owner, 2026-12-01: "I will not need it anymore. If test data is needed I will create a general seed file later"). The rule is gone from `CLAUDE.md`, the step is gone from the `finalize-branch` skill, and the `update-seed-data` skill is deleted.
 
-State: `bin/rails test` passes (204 runs, 0 failures) and rubocop reports no offenses. No app code changed. Heroku CI with the new `app.json` and the release phase have not run yet: they run on the push and on the next deploy.
+State: `bin/rails test` passes (204 runs, 0 failures) and rubocop reports no offenses. No app code changed. Heroku CI passed on this branch (run 11, 204 runs, 0 failures), its first green run. The release phase has not run yet: it runs on the first deploy after the merge.
 
 ## 2. Timeline
 
@@ -88,7 +88,7 @@ After:
 
 - **`db:migrate` in the release phase, not `db:prepare`.** I first wrote `db:prepare`, because on an empty database it loads `db/schema.rb` instead of replaying 31 migrations. Then I read Rails' `DatabaseTasks#prepare_all`: when it initializes an empty database it also runs `db/seeds.rb`. On Heroku that raises without `ADMIN_PASSWORD`, and with it, it loads `db/seeds/data.yml` with the owner's real users. `db:migrate` is the command Heroku's release-phase docs use. Staging's database already has every migration, so `db:migrate` only ever runs new ones there.
 - **Keep Heroku CI (the owner's choice).** The alternative was to turn Heroku CI off and rely on the GitHub Actions workflow, which runs the same tests plus rubocop, brakeman and bundler-audit. Keeping it costs CI dyno time on each push.
-- **In-dyno Postgres in CI, not a normal add-on.** `test/test_helper.rb:8` runs the tests in parallel, and Rails then creates one extra database per worker (`…-0`, `…-1`). Heroku's docs say the normal add-on gives no create or drop access, and that Rails fixtures need the in-dyno database. The in-dyno page says the limit on creating databases does not apply to it. That is implied rather than stated outright (an assumption until the first CI run).
+- **In-dyno Postgres in CI, not a normal add-on.** `test/test_helper.rb:8` runs the tests in parallel, and Rails then creates one extra database per worker (`…-0`, `…-1`). Heroku's docs say the normal add-on gives no create or drop access, and that Rails fixtures need the in-dyno database. The in-dyno page implies the limit on creating databases does not apply to it, and CI run 11 confirmed it.
 - **Postgres 18 in CI**, matching staging. GitHub Actions keeps 16; the app uses nothing version-specific.
 - **`config/database.yml` unchanged.** Its `production:` keys (`database`, `username`, `password`) are all replaced by `DATABASE_URL` on Heroku, so they do no harm.
 - **The `update-seed-data` skill deleted, not only unlinked.** The owner said they will not need it. The `seed:dump` task and `lib/seed_data/` stay: removing app code was not asked, and the owner may build a general seed file later.
@@ -116,9 +116,10 @@ heroku ci -p fitnessapp-pipeline
 - The Procfile's web command (`PORT=3999 bundle exec puma -C config/puma.rb`) started locally, and `/users/sign_up` returned 200.
 - Read on Heroku: the staging database has all 31 migrations, and sign-up returns 200.
 
+- **Heroku CI run 11** (this branch, commit `2009671`) **succeeded**, the first green run of the pipeline. It started the in-dyno Postgres (18.6) and ran `bin/rails test`: 204 runs, 2608 assertions, 0 failures. The parallel test databases were created without trouble.
+
 Not verified:
 
-- **Heroku CI with the new `app.json`.** It runs only after the push. The first run will show whether the parallel test databases can be created in the in-dyno Postgres.
 - **The release phase.** It runs on the first deploy after the merge.
 - **Replaying all 31 migrations on an empty database.** Not run; staging never needs it.
 
