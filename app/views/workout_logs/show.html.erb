@@ -54,13 +54,14 @@
           <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
           <div>
             <h2><%= name_text(entry.name) %></h2>
-            <p class="text-muted small mb-0"><%= time_parts([equipment_text(entry), (t(".unilateral") if entry.exercise&.unilateral?),
-                (safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")]) if top)]) %> <span class="chip"><%= entry_done(entry) %></span></p>
+            <p class="text-muted small mb-0"><%= time_parts([equipment_text(entry),
+                (safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")]) if top)]) %> <span class="chip"><%= entry_done(entry) %></span><% if entry.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
             <% if entry.notes.present? %><p class="entry-note small mb-0"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= entry.notes %></p><% end %>
           </div>
           <div class="entry-meta">
             <%= actions_menu name_text(entry.name) do %>
               <%= menu_link t(".edit"), edit_workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard?)) %>
+              <% if entry.exercise %><%= menu_link t(".edit_exercise"), edit_exercise_path(entry.exercise, return_to: request.fullpath) %><% end %>
               <% if i.positive? %><%= menu_button t(".move_up"), move_workout_log_exercise_path(entry, to: "up"), icon: "arrow-up" %><% end %>
               <% if i < @log_exercises.size - 1 %><%= menu_button t(".move_down"), move_workout_log_exercise_path(entry, to: "down"), icon: "arrow-down" %><% end %>
               <%= menu_delete t(".remove"), workout_log_exercise_path(entry), confirm: t(".confirm_remove", name: name_text(entry.name)) %>

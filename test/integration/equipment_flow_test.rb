@@ -105,11 +105,13 @@ class EquipmentFlowTest < FlowTest
     post workout_day_workout_log_exercises_path(other, date: Date.current), params: { exercise_ids: [exercise.id] }
     assert_equal "Plate loaded Pec Deck · MTorture", @user.workout_log_exercises.find_by!(exercise:).equipment_label
 
-    # unilateral is shown with the equipment on the exercise's page and the workout's
+    # unilateral is a pill beside the equipment on the exercise's page and the workout's (owner, 2026-12-01)
     get workout_exercise_path(planned, date: Date.current)
-    assert_select ".page-header p", "Bodyweight · Unilateral"
+    assert_select ".page-header p", /\ABodyweight\s+Unilateral\z/
+    assert_select ".page-header p .chip", "Unilateral"
     get workout_day_path(day, date: Date.current)
-    assert_select ".list-rows .small", /Bodyweight · Unilateral · Chest/
+    assert_select ".list-rows .small", /Bodyweight · Chest/
+    assert_select ".list-rows .chip", "Unilateral"
     get exercises_path
     assert_select "td", text: /Single arm pec deck.*Unilateral/m
 

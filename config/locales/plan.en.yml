@@ -80,6 +80,8 @@ en:
       in_workout: "In this workout"
       remove_confirm: "Remove %{name} and its sets from this workout?"
       added: "Added to this workout"
+      unilateral: "Unilateral"
+      edit_exercise: "Edit %{name}"
       no_time: "No time yet"
       no_sets: "No sets"
       remove_from_workout: "Remove %{name} from this workout"

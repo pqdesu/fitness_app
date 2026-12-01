@@ -1,8 +1,9 @@
 <div class="card form-card">
   <div class="card-body">
     <%= simple_form_for exercise do |f| %>
-      <%# Opened from a workout day: saving or cancelling goes back to it. %>
+      <%# Opened from a workout day or another page of a workout: saving or cancelling goes back to it. %>
       <% if @return_day %><%= hidden_field_tag :workout_day_id, @return_day.id, id: nil %><% end %>
+      <% if @return_to %><%= hidden_field_tag :return_to, @return_to, id: nil %><% end %>
       <%= f.input :name, placeholder: t(".name_placeholder"), autofocus: true %>
       <%= f.input :name_pt, label: t(".name_pt"), hint: t(".name_pt_hint"), required: false %>
       <%# Chosen from the list, as in the "Add exercises" modal; empty is listed under "Other". %>
@@ -32,7 +33,7 @@
       <% end %>
       <div class="form-actions">
         <%= f.button :submit, (exercise.persisted? ? t(".save") : t(".create")), class: "btn-primary", data: { turbo_submits_with: t(".saving") } %>
-        <%= link_to t(".cancel"), (@return_day ? workout_day_path(@return_day) : exercises_path), class: "btn btn-light" %>
+        <%= link_to t(".cancel"), (@return_to || (@return_day ? workout_day_path(@return_day) : exercises_path)), class: "btn btn-light" %>
       </div>
     <% end %>
   </div>

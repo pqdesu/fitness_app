@@ -77,8 +77,8 @@
 
   <div class="today-foot">
     <% if today_workout %>
-      <%# Nothing is logged until the first set is added, so "Start workout" only opens the day. %>
-      <%= link_to (dashboard.today_summary.exercises.positive? ? t(".continue") : t(".start_workout")), workout_day_path(today_workout, date: today), class: "btn btn-primary w-100" %>
+      <%# "Start workout" only opens the day; once it is logged (an exercise added or its timer started) it is "Continue". %>
+      <%= link_to (dashboard.today_log&.logged? ? t(".continue") : t(".start_workout")), workout_day_path(today_workout, date: today), class: "btn btn-primary w-100" %>
     <% else %>
       <%# Or cardio instead of lifting: a button of its own, to today's Cardio workout ("Continue" once it is started, like Start workout). %>
       <% cardio_started = dashboard.week_logs.fetch(today, []).any? { |log| log.workout == WorkoutLog::CARDIO } %>

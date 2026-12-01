@@ -59,9 +59,15 @@
                   <span class="row-text">
                     <span class="row-title"><%= name_text(entry.name) %></span>
                     <span class="text-muted small"><%= equipment_text(entry) %> · <%= t(".added") %></span>
+                    <% if entry.exercise&.unilateral? %><span class="chip"><%= t(".unilateral") %></span><% end %>
                     <% if entry.workout_sets.any? || entry.cardio_entries.any? %><span class="chip chip-done"><%= entry_done(entry) %></span><% else %><span class="text-muted small text-nowrap"><%= entry.cardio? ? t(".no_time") : t(".no_sets") %></span><% end %>
                   </span>
                   <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
+                <% end %>
+                <%# Its exercise is edited from here too (name, one-sided), like a planned row's. %>
+                <% if entry.exercise %>
+                  <%= link_to edit_exercise_path(entry.exercise, workout_day_id: @workout_day.id), class: "btn btn-link btn-sm row-action",
+                        "aria-label": t(".edit_exercise", name: name_text(entry.name)), title: t(".edit_exercise", name: name_text(entry.name)) do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
                 <% end %>
                 <%= button_to workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), method: :delete,
                       class: "btn btn-link btn-sm text-danger row-action", "aria-label": t(".remove_from_workout", name: name_text(entry.name)), title: t(".remove_from_workout", name: name_text(entry.name)),

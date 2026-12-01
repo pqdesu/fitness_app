@@ -2,6 +2,7 @@ en:
   workout_exercises:
     show:
       unilateral: "Unilateral"
+      edit_exercise: "Edit %{name}"
       upcoming: "%{workout} is on %{day} this week. Add sets on that day."
       nothing_yet_today: "Nothing yet today. Add your incline, speed and time below."
       nothing_yet_on: "Nothing yet on %{day}. Add your incline, speed and time below."
@@ -139,6 +140,7 @@ en:
       no_exercises: "This workout has no exercises yet. Add the first one below."
       drag: "Drag to reorder"
       unilateral: "Unilateral"
+      edit_exercise: "Edit exercise"
       top: "Top"
       edit: "Edit"
       move_up: "Move up"

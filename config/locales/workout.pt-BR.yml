@@ -2,6 +2,7 @@ pt-BR:
   workout_exercises:
     show:
       unilateral: "Unilateral"
+      edit_exercise: "Editar %{name}"
       upcoming: "%{workout} está marcado para %{day} nesta semana. Adicione séries nesse dia."
       nothing_yet_today: "Nada ainda hoje. Adicione inclinação, velocidade e tempo abaixo."
       nothing_yet_on: "Nada ainda em %{day}. Adicione inclinação, velocidade e tempo abaixo."
@@ -139,6 +140,7 @@ pt-BR:
       no_exercises: "Este treino ainda não tem exercícios. Adicione o primeiro abaixo."
       drag: "Arraste para reordenar"
       unilateral: "Unilateral"
+      edit_exercise: "Editar exercício"
       top: "Máx."
       edit: "Editar"
       move_up: "Mover para cima"
