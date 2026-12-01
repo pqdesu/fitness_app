@@ -36,7 +36,7 @@ class ExercisesController < ApplicationController
 
   def update
     if @exercise.update(exercise_params)
-      redirect_to (@return_day || exercises_path),
+      redirect_to (@return_to || @return_day || exercises_path),
                   notice: t("flash.exercises.update.updated", name: helpers.name_text(@exercise.name))
     else
       render :edit, status: :unprocessable_content
@@ -61,9 +61,11 @@ class ExercisesController < ApplicationController
     @exercise = scope.find(params[:id])
   end
 
-  # The workout day the edit was opened from (an admin renames an exercise there), to go back to.
+  # The page the edit was opened from, to go back to: a workout day (workout_day_id), or the exercise
+  # page or a logged workout (return_to, a path of this app only: url_from refuses another host).
   def set_return_day
     @return_day = current_user.workout_days.find_by(id: params[:workout_day_id]) if params[:workout_day_id].present?
+    @return_to = url_from(params[:return_to])
   end
 
   def exercise_params

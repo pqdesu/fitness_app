@@ -3,8 +3,9 @@ import { Controller } from "@hotwired/stimulus"
 // Search box of the "Add exercises" modal: hides the exercises that do not match and opens the
 // groups that still have one. With the box empty, every group goes back to how it was.
 // With no match at all, the query fills the "Create your own" name.
+// The footer's button is Create until an exercise is ticked, then Add selected.
 export default class extends Controller {
-  static targets = ["query", "name"]
+  static targets = ["query", "name", "create", "add"]
 
   connect() {
     this.groups = [...this.element.querySelectorAll("button.picker-group")].map((button) => {
@@ -37,5 +38,12 @@ export default class extends Controller {
       this.filled = query !== "" && matches === 0 ? this.queryTarget.value.trim() : ""
       this.nameTarget.value = this.filled
     }
+  }
+
+  pick() {
+    if (!this.hasAddTarget) return
+    const picked = this.element.querySelector("input[name='exercise_ids[]']:checked") !== null
+    this.addTarget.hidden = !picked
+    this.createTarget.hidden = picked
   }
 }

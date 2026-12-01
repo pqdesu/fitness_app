@@ -7,16 +7,6 @@
 
 - When adding a new workout day when creating a split I tap the day and the form the next page has a day of the week dropdown section, remove that since I already clicked on teh day I want to add it. If there is a button to just add worout without clicking on the day then ahve the dropdwon form.
 
-### Workout page
-
-- Create button is white, which does not stadn out to as a button.
-- If a workout timer is running when I go back to the Home page when nothing is recorded yet it says star workout even though I started it, CHnage it to if timer running has the go back to workout
-- Add selected is stading out too much, have the create button onn its place if no exercise has been selected. If there are exercises selected then change it to add selected.
-- I can not see tags on Mobile why? Investigate why and add it back.
-- Also where is the plate loaded, pin loaded and dumbbells kettlebell options?
-- Have the unilateral option when adding a set as well. I missed adding it when adding a exercise and now I want the option when adding a set.
-- ALso need to be able the exercises I add, I can not change if it is unilateral or not
-
 ### Month
 
 - be able to check previous months as well
@@ -185,6 +175,14 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
+### The deploy-time catalogue seed not yet seen on Heroku
+
+- From `workout-page-fixes`: the Procfile's release now runs `bin/rails db:migrate && bin/rails seed:standard`. If `seed:standard` raised on staging (for example a name clash the local test did not cover), the release would fail and the deploy would not go live. It ran cleanly twice on a fresh local database; not yet run on Heroku.
+
+### EZ bar and W Bar are two names for one bar
+
+- From `workout-page-fixes`: the owner chose to keep the old starter list with the new one, so free weights offer both "EZ bar" and "W Bar". Lifts may be split between the two names.
+
 ### Any user changes the shared lists for everyone
 
 - From `everyone-manages-lists`: renaming a catalogue exercise, a piece of equipment or a set tag changes it for every user, and deleting a tag takes it off every user's sets. Nothing records who changed what. Equipment names are copied onto each lift, so a renamed or deleted item leaves older lifts with the old name.
@@ -258,6 +256,23 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `exercise-page-features`: everything on this branch (equipment pills, tags, notes, folds, ⋯ menus, drag and drop, the rest timer, cardio rows and the Cardio button) was checked in headless Chrome at 390 px only, never on a real phone.
 
 # Issues resolved (DONE)
+
+## Workout page
+
+### Workout page
+
+- Create button is white, which does not stadn out to as a button.
+- If a workout timer is running when I go back to the Home page when nothing is recorded yet it says star workout even though I started it, CHnage it to if timer running has the go back to workout
+- Add selected is stading out too much, have the create button onn its place if no exercise has been selected. If there are exercises selected then change it to add selected.
+- I can not see tags on Mobile why? Investigate why and add it back.
+- Also where is the plate loaded, pin loaded and dumbbells kettlebell options?
+- Have the unilateral option when adding a set as well. I missed adding it when adding a exercise and now I want the option when adding a set.
+- ALso need to be able the exercises I add, I can not change if it is unilateral or not
+- Fixed on `workout-page-fixes`:
+  - Create is a blue button at the foot of "Add exercises", and becomes Add selected only while an exercise is ticked.
+  - Home says Continue once today's workout is logged (its timer started or an exercise added).
+  - The standard catalogue (`db/seeds/standard.rb`: Warm-up, Superset, 1 Partial, 2 Partials, Assisted, Drop set; Dumbbell, Kettlebell, Barbell, Straight Bar, W Bar, EZ bar, Weight plate; Plate loaded, Pin loaded, Cable; the machines and the 18 starter exercises) is created on every Heroku deploy by `bin/rails seed:standard`.
+  - An exercise's Unilateral is changed from the workout (pencil on every workout row and on the exercise page, "Edit exercise" in a logged workout card's ⋯ menu, each returning there) and shows as a pill.
 
 ## Language
 

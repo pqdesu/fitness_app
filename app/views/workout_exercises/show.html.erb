@@ -11,8 +11,13 @@
 <div class="page-header">
   <div>
     <h1><%= name_text(@workout_exercise.name) %></h1>
-    <p class="text-muted mb-0"><%= equipment_text(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> · <%= t(".unilateral") %><% end %></p>
+    <p class="text-muted mb-0"><%= equipment_text(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
   </div>
+  <%# The exercise itself (name, one-sided) is edited from here, coming back to this page. %>
+  <% if @workout_exercise.exercise %>
+    <%= link_to edit_exercise_path(@workout_exercise.exercise, return_to: request.fullpath), class: "btn btn-link btn-sm row-action",
+          "aria-label": t(".edit_exercise", name: name_text(@workout_exercise.name)), title: t(".edit_exercise", name: name_text(@workout_exercise.name)) do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
+  <% end %>
 </div>
 
 <div class="row g-3">

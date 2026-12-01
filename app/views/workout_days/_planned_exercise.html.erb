@@ -7,7 +7,8 @@
   <%= link_to workout_exercise_path(we, date: @date), class: "row-link" do %>
     <span class="row-text">
       <span class="row-title"><%= name_text(we.name) %></span>
-      <span class="text-muted small"><%= equipment_text(we) %><% if we.exercise&.unilateral? %> · <%= t(".unilateral") %><% end %><% if we.exercise&.muscle_group.present? && !we.cardio? %> · <%= name_text(we.exercise.muscle_group) %><% end %></span>
+      <span class="text-muted small"><%= equipment_text(we) %><% if we.exercise&.muscle_group.present? && !we.cardio? %> · <%= name_text(we.exercise.muscle_group) %><% end %></span>
+      <% if we.exercise&.unilateral? %><span class="chip"><%= t(".unilateral") %></span><% end %>
       <% if entry && (entry.workout_sets.any? || entry.cardio_entries.any?) %><span class="chip chip-done"><%= entry_done(entry) %></span><% elsif local_assigns[:in_workout] %><span class="text-muted small text-nowrap"><%= we.cardio? ? t(".no_time") : t(".no_sets") %></span><% end %>
     </span>
     <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
