@@ -111,6 +111,12 @@ module LiftsHelper
     lift.equipment_label { |name| name_text(name) }
   end
 
+  # A lift's equipment as a chip on its rows (owner, 2026-12-01); cardio has none, so it says
+  # "Cardio" as plain text.
+  def equipment_chip(lift)
+    tag.span(equipment_text(lift), class: lift.cardio? ? "text-muted small" : "chip")
+  end
+
   private
 
   # name (lower case) => Portuguese name, read once per page. The user's own exercises come last,

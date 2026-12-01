@@ -151,7 +151,7 @@ class ExercisesFlowTest < FlowTest
     sign_in @admin
     get edit_exercise_path(@bench)
     # Pills to tap, not a <select>, whose list can open past the bottom of a phone's screen
-    assert_equal ["Other", *Exercise::MUSCLE_GROUPS], css_select(".choices label").map(&:text)
+    assert_equal ["Other", *Exercise::MUSCLE_GROUPS], css_select("#exercise_muscle_group_list label").map(&:text)
     assert_select "input[type=radio][name='exercise[muscle_group]'][checked][value=Chest]"
     assert_select "input[type=text][name='exercise[muscle_group]']", 0
     assert_select "select", 0
@@ -165,6 +165,51 @@ class ExercisesFlowTest < FlowTest
     assert_redirected_to exercises_path
     assert_nil @bench.reload.muscle_group
     assert_equal "Other", @bench.group
+  end
+
+  # Owner, 2026-12-01: Edit exercise changes its equipment, and the user's own plans follow it.
+  test "editing an exercise's equipment changes the user's plans, not logs or other users' plans" do
+    mine = @user.splits.create!(name: "Mine").workout_days.create!(day: "Push", weekday: 1)
+    planned = mine.workout_exercises.create!(exercise: @bench)
+    logged = planned.entry_on!(Date.current - 1.day)
+    others = @admin.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1).workout_exercises.create!(exercise: @bench)
+
+    sign_in @user
+    get edit_exercise_path(@bench)
+    assert_select "input[name='exercise[equipment]']"
+    assert_select "input[name='exercise[machine_brand]']"
+
+    patch exercise_path(@bench), params: { exercise: { equipment: "machine", machine_brand: "Hammer" } }
+    assert_equal %w[machine Hammer], [@bench.reload.equipment, @bench.machine_brand]
+    assert_equal %w[machine Hammer], [planned.reload.equipment, planned.machine_brand]
+    assert_equal "free_weights", logged.reload.equipment
+    assert_equal "free_weights", others.reload.equipment
+
+    # a save that leaves the equipment alone leaves the plans alone
+    planned.update!(equipment: "bodyweight")
+    patch exercise_path(@bench), params: { exercise: { muscle_group: "Shoulders" } }
+    assert_equal "bodyweight", planned.reload.equipment
+  end
+
+  # Owner, 2026-12-01: the machine's type, name and brand as a chip on the split page and the workout pages.
+  test "a lift's equipment is a chip on the split page and the workout pages, cardio has none" do
+    split = @user.splits.create!(name: "Mine")
+    day = split.workout_days.create!(day: "Push", weekday: Date.current.wday)
+    planned = day.workout_exercises.create!(exercise: @bench, equipment: "machine", machine_type: "Plate loaded",
+                                            equipment_name: "Chest press", machine_brand: "Hammer")
+    day.workout_exercises.create!(exercise: Exercise.create!(name: "Treadmill", muscle_group: "Cardio"))
+    log = planned.entry_on!(Date.current).workout_log
+    label = "Plate loaded Chest press · Hammer"
+
+    sign_in @user
+    [split_path(split), workout_day_path(day), workout_log_path(log), workout_exercise_path(planned)].each do |path|
+      get path
+      assert_select ".chip", { text: label, count: 1 }, path
+    end
+    get split_path(split)
+    assert_select ".chip", text: "Cardio", count: 0
+    get workout_day_path(day)
+    assert_select ".chip", text: "Cardio", count: 0
   end
 
   test "every user renames from a pencil on a planned row" do

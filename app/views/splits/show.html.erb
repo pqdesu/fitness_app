@@ -60,9 +60,12 @@
           <% planned.each do |we| %>
             <li class="<%= class_names("just-moved": flash[:moved] == we.id) %>" data-sortable-url="<%= move_workout_exercise_path(we) %>">
               <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
-              <div>
+              <div class="row-text">
                 <span class="row-title"><%= name_text(we.name) %></span>
-                <% if we.exercise&.muscle_group.present? %><span class="text-muted small"><%= name_text(we.exercise.muscle_group) %></span><% end %>
+                <span class="row-meta">
+                  <%= equipment_chip(we) unless we.cardio? %>
+                  <% if we.exercise&.muscle_group.present? %><span class="text-muted small"><%= name_text(we.exercise.muscle_group) %></span><% end %>
+                </span>
               </div>
               <%= button_to workout_exercise_path(we), method: :delete, class: "btn btn-link btn-sm text-danger",
                     "aria-label": t(".remove_from_day", name: name_text(we.name), day: name_text(day.day)), title: t(".remove_from_day", name: name_text(we.name), day: name_text(day.day)) do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>

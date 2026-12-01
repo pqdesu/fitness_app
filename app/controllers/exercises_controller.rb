@@ -36,6 +36,7 @@ class ExercisesController < ApplicationController
 
   def update
     if @exercise.update(exercise_params)
+      follow_equipment_on_own_plans
       redirect_to (@return_to || @return_day || exercises_path),
                   notice: t("flash.exercises.update.updated", name: helpers.name_text(@exercise.name))
     else
@@ -66,6 +67,14 @@ class ExercisesController < ApplicationController
   def set_return_day
     @return_day = current_user.workout_days.find_by(id: params[:workout_day_id]) if params[:workout_day_id].present?
     @return_to = url_from(params[:return_to])
+  end
+
+  # A new equipment reaches the user's own plans with this exercise (owner, 2026-12-01); logged
+  # workouts keep what was used, and other users' plans stay theirs.
+  def follow_equipment_on_own_plans
+    return unless @exercise.saved_changes.keys.intersect?(Equipped::ATTRIBUTES.map(&:to_s))
+
+    current_user.workout_exercises.where(exercise: @exercise).update_all(@exercise.slice(*Equipped::ATTRIBUTES))
   end
 
   def exercise_params

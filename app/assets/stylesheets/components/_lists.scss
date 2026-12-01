@@ -24,6 +24,18 @@
 
 .chip-row { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .375rem; }
 
+// An exercise row's text: the name, then one line of what it is (equipment chip, muscle group),
+// the chip and the words centred on each other; a long chip takes the line and ends in "…".
+.row-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .25rem; min-width: 0; overflow-wrap: break-word; }
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  max-width: 100%;
+  .chip { min-width: 0; }
+}
+
 .chip {
   display: inline-block;
   padding: .125rem .625rem;

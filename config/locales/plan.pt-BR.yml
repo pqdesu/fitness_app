@@ -113,6 +113,7 @@ pt-BR:
       name_pt_hint: "Mostrado a quem usa o app em português. Vazio, o nome aparece como foi digitado."
       muscle_group: "Grupo muscular"
       equipment_hint: "Planos e treinos deste exercício começam com este equipamento."
+      edit_equipment_hint: "Salvar muda seus planos com este exercício. Treinos registrados mantêm o deles."
       unilateral: "Unilateral: um braço ou uma perna por vez"
       shared: "Adicionar ao catálogo compartilhado"
       shared_hint: "Desmarcado, o exercício é só seu."

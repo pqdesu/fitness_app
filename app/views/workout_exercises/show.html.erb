@@ -11,7 +11,7 @@
 <div class="page-header">
   <div>
     <h1><%= name_text(@workout_exercise.name) %></h1>
-    <p class="text-muted mb-0"><%= equipment_text(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
+    <p class="row-meta text-muted mb-0"><%= equipment_chip(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
   </div>
   <%# The exercise itself (name, one-sided) is edited from here, coming back to this page. %>
   <% if @workout_exercise.exercise %>
