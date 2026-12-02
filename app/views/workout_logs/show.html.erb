@@ -85,8 +85,10 @@
             <% end %>
 
             <div class="card-footer">
-              <%= render "workout_sets/rest_timer", entry: %>
-              <%= render "workout_sets/form", parent: entry, last_set: sets.last, first: sets.empty?, rest_entry: entry %>
+              <div class="add-set">
+                <%= render "workout_sets/rest_timer", entry: %>
+                <%= render "workout_sets/form", parent: entry, last_set: sets.last, first: sets.empty?, rest_entry: entry %>
+              </div>
             </div>
           <% end %>
         </div>

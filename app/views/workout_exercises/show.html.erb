@@ -54,8 +54,10 @@
               <% previous_sets = @previous.workout_sets.sort_by(&:set_number) %>
               <p class="last-time text-muted small"><%= t(".last_time_html", date: short_date(@previous.workout_log.date), sets: time_parts(previous_sets.first(6).map { |set| "#{weight_number(set.weight_used) || t(".bw")}×#{set.reps_completed}" } + (previous_sets.size > 6 ? ["…"] : []))) %></p>
             <% end %>
-            <%= render "workout_sets/rest_timer", entry: @entry, back: { workout_exercise_id: @workout_exercise.id, date: @date } %>
-            <%= render "workout_sets/form", parent: @workout_exercise, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
+            <div class="add-set">
+              <%= render "workout_sets/rest_timer", entry: @entry, back: { workout_exercise_id: @workout_exercise.id, date: @date } %>
+              <%= render "workout_sets/form", parent: @workout_exercise, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
+            </div>
           <% end %>
         </div>
       <% end %>

@@ -55,6 +55,9 @@ class RestTimerFlowTest < FlowTest
     get workout_exercise_path(@planned, date: today)
     assert_select ".rest-timer form[action=?]", rest_path, text: /Start rest/
     assert_select ".set-form[data-rest-url]", 0
+    # beside Add set's fields, "Rest" over its button (owner, 2026-12-02)
+    assert_select ".add-set > .rest-timer + form.set-form", 1
+    assert_select ".rest-timer .rest-title", "Rest"
 
     travel_to Time.current.change(usec: 0) do
       post rest_path
