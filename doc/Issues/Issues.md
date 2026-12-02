@@ -2,8 +2,9 @@
 
 ### Exercises
 
-- The equipment setting for the exercise has to be optional. As in a plus thing. So give me some ideas that can make that form look more optional then mandatory. The current UI seems mandatory by having free weights as a standard setting with Not Set as the standard options. I was thinking to have 1 more option as Not Set together with Free Weights, Machine and remove Bodyweight as it should be a weight option not equipment. Then adding not set to the Equipment form we can remove not set as a option from the dropdown of Free Weights and Machine
+- The equipment setting for the exercise has to be optional. As in a plus thing. So give me some ideas that can make that form look more optional then mandatory. The current UI seems mandatory by having free weights as a standard setting with Not Set as the standard options. I was thinking to have 1 more option as Not Set together with Free Weights, Machine and remove Bodyweight as it should be a weight option not equipment. Then adding not set to the Equipment form we can remove not set as a option from the dropdown of Free Weights and Machine. If unsure please ask
 
+- When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
