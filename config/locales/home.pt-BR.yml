@@ -135,6 +135,7 @@ pt-BR:
         days: "dias"
         exercises: "exercícios"
         workouts: "treinos"
+        tags: "etiquetas"
     navbar:
       admin: "Admin"
       account_settings: "Configurações da conta"

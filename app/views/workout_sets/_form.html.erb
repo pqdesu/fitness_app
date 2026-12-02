@@ -24,7 +24,7 @@
     <div class="set-field-reps">
       <%= f.label :reps_completed, t(".reps"), class: "form-label", for: "reps_#{suffix}" %>
       <%= f.select :reps_completed, reps_options(last_set&.reps_completed), { include_blank: (t(".reps_placeholder") unless last_set) },
-            required: true, class: "form-select wheel-select", id: "reps_#{suffix}" %>
+            required: true, class: class_names("form-select wheel-select", "is-blank": !last_set), id: "reps_#{suffix}" %>
     </div>
     <% if typed_rest %>
       <div class="set-field-rest">
@@ -37,13 +37,20 @@
     <%= f.button class: "btn btn-primary", data: { turbo_submits_with: t(".adding") } do %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_set") %><% end %>
   </div>
   <%# Tags the admin keeps (warm-up, assisted…), one tap each, none by default but a first set's
-      Warm-up when the account asks for it. %>
+      Warm-up when the account asks for it. Folded behind "Show tags" (owner, 2026-12-02); open when one
+      starts ticked, so a ticked tag is never hidden. %>
   <% warm_up_first = local_assigns[:first] && current_user.auto_warm_up? %>
   <% if set_tags.any? %>
-    <div class="col-12 set-tag-choices" role="group" aria-label="<%= t(".tags") %>">
-      <% set_tags.each do |tag| %>
-        <%= check_box_tag "workout_set[set_tag_ids][]", tag.id, warm_up_first && tag.warm_up?, id: "tag_#{suffix}_#{tag.id}", class: "btn-check" %>
-        <%= label_tag "tag_#{suffix}_#{tag.id}", name_text(tag.name), class: "btn btn-outline-primary btn-sm tag-pill" %>
+    <% tags_open = warm_up_first && set_tags.any?(&:warm_up?) %>
+    <div class="col-12">
+      <%= render "shared/list_toggle", target: "tags_#{suffix}", label: "tags", open: tags_open %>
+      <%= tag.div id: "tags_#{suffix}", class: class_names("collapse", show: tags_open) do %>
+        <div class="set-tag-choices pt-1" role="group" aria-label="<%= t(".tags") %>">
+          <% set_tags.each do |tag| %>
+            <%= check_box_tag "workout_set[set_tag_ids][]", tag.id, warm_up_first && tag.warm_up?, id: "tag_#{suffix}_#{tag.id}", class: "btn-check" %>
+            <%= label_tag "tag_#{suffix}_#{tag.id}", name_text(tag.name), class: "btn btn-outline-primary btn-sm tag-pill" %>
+          <% end %>
+        </div>
       <% end %>
     </div>
   <% end %>

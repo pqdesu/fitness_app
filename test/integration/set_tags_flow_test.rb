@@ -32,6 +32,10 @@ class SetTagsFlowTest < FlowTest
     assert_equal %w[Assisted Warm-up], css_select(".set-form .set-tag-choices label").map(&:text)
     radio_ids = css_select(".set-form .set-tag-choices input").map { |input| input["id"] }
     assert_equal radio_ids, css_select(".set-form .set-tag-choices label").map { |label| label["for"] }
+    # folded behind "Show tags", closed while none is ticked
+    fold = "tags_workout_exercise_#{@planned.id}"
+    assert_select ".set-form button.toggle-days[data-bs-target='##{fold}'][aria-expanded=false]", text: /Show tags/
+    assert_select ".set-form ##{fold}.collapse:not(.show) .set-tag-choices", 1
 
     post workout_exercise_workout_sets_path(@planned, date: Date.current),
          params: { workout_set: { reps_completed: 10, weight_used: 40, set_tag_ids: [@warm_up.id] } }
@@ -77,6 +81,9 @@ class SetTagsFlowTest < FlowTest
     get @page
     assert_select ".set-form input#tag_workout_exercise_#{@planned.id}_#{@warm_up.id}[checked]", 1
     assert_select ".set-form input#tag_workout_exercise_#{@planned.id}_#{@assisted.id}:not([checked])", 1
+    # a ticked tag is never hidden: the fold starts open
+    assert_select ".set-form #tags_workout_exercise_#{@planned.id}.collapse.show", 1
+    assert_select ".set-form button.toggle-days[aria-expanded=true]", 1
     post workout_exercise_workout_sets_path(@planned, date: Date.current),
          params: { workout_set: { reps_completed: 10, weight_used: 40, set_tag_ids: [@warm_up.id] } }
     # the next set is not a warm-up unless ticked

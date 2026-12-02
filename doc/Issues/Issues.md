@@ -59,6 +59,18 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Exercise page
 
+### The rest timer beside Reps not seen on a real phone
+
+- From `exercise-input-spacing-tags`: the rest timer is placed at the right end of Weight × Reps by a container query (`.add-set`, 20rem and wider). It was checked in headless Chrome only. An iPhone older than iOS 16 has no container queries and would always show the old row above the fields; phones under about 384px wide (iPhone SE, mini) show that row by design. Not verified on a real phone, nor on the logged workout page in a browser.
+
+### A rest of an hour or more is wider than its spot
+
+- From `exercise-input-spacing-tags`: running, the rest timer's button is its clock. "12:34" leaves 5px beside the reps box at 390px; a rest left running past an hour reads "1:00:00" and would push into the reps box. Not tried.
+
+### Set tags start open with the automatic Warm-up
+
+- From `exercise-input-spacing-tags`: the tags fold under "Show tags", but when the account's automatic Warm-up ticks Warm-up on an exercise's first set the fold starts open, so a ticked tag is never hidden. With that setting on, every exercise's first set shows the tags open.
+
 ### Migrate after merging, not before
 
 - From `optional-equipment-set-editing`: the branch's migration makes `equipment` nullable and turns bare "Free weights" and Bodyweight lifts into Not set. `master`'s code cannot read a lift with no equipment, and the worktrees share the development database, so run `bin/rails db:migrate` only once the branch is merged. The migration was only tried on a copy of the database.

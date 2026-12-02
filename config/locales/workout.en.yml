@@ -42,6 +42,7 @@ en:
       stop: "Stop"
       goes_with: "goes with set %{number}"
       start_rest: "Start rest"
+      start: "Start"
     table:
       set: "Set"
       weight: "Weight"

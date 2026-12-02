@@ -135,6 +135,7 @@ en:
         days: "days"
         exercises: "exercises"
         workouts: "workouts"
+        tags: "tags"
     navbar:
       admin: "Admin"
       account_settings: "Account settings"

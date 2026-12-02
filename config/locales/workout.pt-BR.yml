@@ -42,6 +42,7 @@ pt-BR:
       stop: "Parar"
       goes_with: "vale para a série %{number}"
       start_rest: "Iniciar descanso"
+      start: "Iniciar"
     table:
       set: "Série"
       weight: "Peso"

@@ -55,8 +55,9 @@
 // A cardio row being edited in place (cardio_entries/_entry)
 .set-field { width: 100%; min-width: 4.75rem; max-width: 7rem; }
 // Add set's fields on one row, Weight × Reps … Rest (owner, 2026-12-02): the titles above, the rest on the
-// right; on the smallest phones what does not fit goes to the next line.
-.set-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+// right, 1rem apart so the weight and the reps do not crowd the "×"; on the smallest phones what does not fit
+// goes to the next line.
+.set-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; }
 .set-fields > * { flex: 0 0 auto; }
 .set-fields .form-label { white-space: nowrap; }
 .set-fields > .weight-field { width: 8.5rem; }
@@ -69,6 +70,8 @@
   text-align: center; text-align-last: center; background-image: none; font-variant-numeric: tabular-nums;
 }
 .set-field-rest .form-select.wheel-select[name$="[rest_minutes]"] { width: 3.25rem; } // "~30"
+// Before the first set the reps wheel reads "reps": as wide as the word, so it stays inside its box
+.form-select.wheel-select.is-blank { width: auto; padding-left: .625rem; padding-right: .625rem; }
 // A set being edited in place (workout_sets/_set): each field centred in its column under its small title,
 // the boxes level with the set's number and the "×"; "+ Tags" (shown only then) opens the tags to tick;
 // Cancel and Save, thinner, cover the whole row.
@@ -252,6 +255,22 @@
 // The rest timer above Add set (workout_sets/_rest_timer), and the rest before each set in the set table
 // Its height stays the same in every state, so Add set below never moves under the thumb.
 .rest-timer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 2.75rem; margin-bottom: .75rem; }
+// A set's rest timer (workout_sets/_rest_timer) beside Add set's fields (owner, 2026-12-02): where the row has
+// room, at the right end of Weight × Reps; on a narrower screen, its own row above them. The clock is a size
+// smaller there, to fit the button.
+.add-set { position: relative; container: add-set / inline-size; }
+.add-set .rest-button { display: inline-flex; align-items: center; gap: .25rem; height: 2.75rem; padding-left: .625rem; padding-right: .625rem; }
+.add-set .rest-clock { font-size: $fs-num; }
+.add-set .rest-value { font-size: $fs-body; }
+.rest-timer .rest-title { margin-bottom: 0; }
+@container add-set (min-width: 20rem) {
+  // Stacked as Reps beside it is: its title (a .form-label), then a 2.75rem box, so both end level
+  .rest-timer { position: absolute; top: 0; right: 0; display: block; min-height: 0; margin: 0; text-align: right; }
+  .rest-timer .rest-title { display: inline-block; margin-bottom: $form-label-margin-bottom; }
+  .rest-timer form { display: flex; justify-content: flex-end; }
+  .rest-value { display: block; line-height: 2.75rem; }
+  .rest-goes-with { display: none; }
+}
 // Read at arm's length from the bench: the number leads, as the workout timer's clock does.
 .rest-clock { font-size: $fs-clock; font-family: $headers-font; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 // Only vertical padding: the table's own cell padding keeps it in line with the set numbers.
