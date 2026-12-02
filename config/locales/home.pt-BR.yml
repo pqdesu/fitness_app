@@ -100,7 +100,7 @@ pt-BR:
       delete: "Excluir"
     equipment_fields:
       not_set: "Não definido"
-      equipment: "Equipamento"
+      equipment: "Equipamento (opcional)"
       free_weight: "Peso livre"
       machine_type: "Tipo de máquina"
       machine: "Máquina"

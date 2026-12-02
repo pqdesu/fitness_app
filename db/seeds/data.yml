@@ -105,17 +105,14 @@ users:
         machine_brand: MTorture
       - name: Lat pulldown
         exercise: shared
-        equipment: free_weights
       - name: Pokemon
         exercise: shared
         equipment: machine
         machine_brand: MTorture
       - name: Plank
         exercise: shared
-        equipment: free_weights
       - name: Overhead press
         exercise: shared
-        equipment: free_weights
       - name: Calf raise
         exercise: shared
         equipment: machine
@@ -125,7 +122,6 @@ users:
       exercises:
       - name: Barbell row
         exercise: shared
-        equipment: free_weights
     - day: Legs
       weekday: 3
     - day: Upper
@@ -149,13 +145,10 @@ users:
       exercises:
       - name: Seated Lateral Raise
         exercise: own
-        equipment: free_weights
       - name: Upper back row
         exercise: own
-        equipment: free_weights
       - name: Incline dumbbell press
         exercise: shared
-        equipment: free_weights
       - name: Pec Fly
         exercise: own
         equipment: machine
@@ -166,7 +159,6 @@ users:
         machine_brand: Bull
       - name: Shoulder Press
         exercise: own
-        equipment: free_weights
       - name: Front high pulldown
         exercise: own
         equipment: machine
@@ -192,7 +184,6 @@ users:
         machine_brand: Bull
       - name: Romanian deadlift
         exercise: shared
-        equipment: free_weights
       - name: Leg extension
         exercise: own
         equipment: machine
@@ -207,19 +198,16 @@ users:
         machine_brand: Bull
       - name: Crunch
         exercise: own
-        equipment: free_weights
     - day: Upper
       weekday: 5
       exercises:
       - name: Barbell curl
         exercise: shared
-        equipment: free_weights
     - day: Lower
       weekday: 6
       exercises:
       - name: Squat
         exercise: shared
-        equipment: free_weights
   workouts:
   - date: '2026-11-16'
     workout: Upper
@@ -229,7 +217,6 @@ users:
     exercises:
     - name: Seated Lateral Raise
       exercise: own
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 1
@@ -248,7 +235,6 @@ users:
         weight: '10.0'
     - name: Upper back row
       exercise: own
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 1
@@ -264,7 +250,6 @@ users:
         weight: '70.0'
     - name: Incline dumbbell press
       exercise: shared
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 1
@@ -317,7 +302,6 @@ users:
         weight: '80.0'
     - name: Shoulder Press
       exercise: own
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 1
@@ -419,7 +403,6 @@ users:
         weight: '150.0'
     - name: Romanian deadlift
       exercise: shared
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 3
@@ -483,7 +466,6 @@ users:
         weight: '150.0'
     - name: Crunch
       exercise: own
-      equipment: free_weights
       planned_in:
         split: U/R/L/U/L
         weekday: 3
@@ -518,7 +500,6 @@ users:
     exercises:
     - name: Bench press
       exercise: shared
-      equipment: free_weights
       sets:
       - number: 1
         reps: 12
@@ -535,7 +516,6 @@ users:
     exercises:
     - name: Treadmill
       exercise: shared
-      equipment: free_weights
       cardio:
       - number: 1
         incline: '5.0'

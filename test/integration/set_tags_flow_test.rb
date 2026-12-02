@@ -41,6 +41,8 @@ class SetTagsFlowTest < FlowTest
 
     get @page
     assert_select "tbody:first-of-type .set-tags .chip-tag", "Warm-up"
+    # on the right of the set's section, after "Tags:" (owner, 2026-12-02)
+    assert_select "tbody:first-of-type .set-tags > .set-tags-label:first-child", "Tags:"
     # Tag, in the set's ⋯ menu, opens the tags; ticking one saves the set at once
     assert_select "tbody:first-of-type .actions-menu button.set-tag-toggle[data-bs-target='#set-#{first.id}-tags']", text: /Tag/
     assert_select ".actions-menu .set-tag-choices", 0
@@ -106,7 +108,7 @@ class SetTagsFlowTest < FlowTest
 
     patch note_path, params: { workout_log_exercise: { notes: "  Seat on 4  " } }
     assert_redirected_to @page
-    assert_equal ["Seat on 4", "Free weights"], entry.reload.then { |e| [e.notes, e.equipment_label] }
+    assert_equal ["Seat on 4", nil], entry.reload.then { |e| [e.notes, e.equipment_label] }
     follow_redirect!
     assert_select ".exercise-note textarea", "Seat on 4"
     # it is the logged exercise's note: the logged workout shows it

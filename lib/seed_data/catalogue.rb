@@ -23,9 +23,9 @@ module SeedData
       record&.tap { |found| found.update!(name_pt: item["name_pt"]) if found.name_pt.blank? && item["name_pt"].present? }
     end
 
-    # A lift's or an exercise's equipment (Equipped::ATTRIBUTES), free weights when the file says none.
+    # A lift's or an exercise's equipment (Equipped::ATTRIBUTES); none (Not set) when the file says none.
     def equipment_attributes(item)
-      item.slice(*Equipped::ATTRIBUTES.map(&:to_s)).with_defaults("equipment" => "free_weights")
+      item.slice(*Equipped::ATTRIBUTES.map(&:to_s))
     end
 
     def named(scope, name)

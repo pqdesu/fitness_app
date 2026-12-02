@@ -114,12 +114,11 @@ class RestTimerFlowTest < FlowTest
     assert_nil first.rest_seconds
     assert_equal [180, true], [second.rest_seconds, second.rest_approx]
 
-    # the rest shows above its set, on the exercise page and on the logged workout
+    # the rest shows in its column of the set's row (owner, 2026-12-02), on the exercise page and on the logged workout
     get workout_exercise_path(@planned, date: yesterday)
-    assert_select ".set-rest", 1
-    assert_select ".set-rest", "Rest ~3 min"
+    assert_equal ["", "~3:00"], css_select("tr.set-row td.set-rest").map { |node| node.text.strip }
     get workout_log_path(second.workout_log_exercise.workout_log)
-    assert_select ".set-rest", "Rest ~3 min"
+    assert_select "tr.set-row td.set-rest", "~3:00"
     # the logged workout of an earlier day takes the minutes too
     assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 1
   end
@@ -129,32 +128,37 @@ class RestTimerFlowTest < FlowTest
     entry = @user.workout_log_exercises.last
     entry.workout_sets.create!(weight_used: 80, reps_completed: 7, rest_seconds: 135)
     get workout_exercise_path(@planned, date: Date.current)
-    assert_select ".set-rest", "Rest 2 min 15 s"
+    assert_select "tr.set-row td.set-rest", "2:15"
   end
 
-  test "a set's Edit changes its rest: minutes and seconds when measured, about so many minutes otherwise" do
+  test "a set's Edit changes its rest in one box, 00:00, and an about rest stays about while its seconds are 00" do
     post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
     entry = @user.workout_log_exercises.last
     measured = entry.workout_sets.create!(weight_used: 80, reps_completed: 7, rest_seconds: 135)
     typed = entry.workout_sets.create!(weight_used: 80, reps_completed: 6, rest_seconds: 180, rest_approx: true)
     page = workout_exercise_path(@planned, date: Date.current)
 
+    # one box (owner, 2026-12-02), digits only, the colon put in as they are typed (clock_input_controller.js)
     get page
-    assert_select "select[form=edit_set_#{measured.id}][name=?] option[selected]", "workout_set[rest_minutes]", text: "2"
-    assert_select "select[form=edit_set_#{measured.id}][name=?] option[selected]", "workout_set[rest_secs]", text: "15"
-    assert_select "select[form=edit_set_#{typed.id}][name=?] option[selected]", "workout_set[rest_minutes]", text: "~3"
-    assert_select "select[form=edit_set_#{typed.id}][name=?]", "workout_set[rest_secs]", 0
+    assert_select "input#rest_set_#{measured.id}[form=edit_set_#{measured.id}][name='workout_set[rest_clock]'][value='02:15'][placeholder='00:00'][inputmode=numeric]", 1
+    assert_select "input#rest_set_#{typed.id}[value='03:00']", 1
 
-    patch workout_set_path(measured, workout_exercise_id: @planned.id, date: Date.current), params: { workout_set: { rest_minutes: "1", rest_secs: "30" } }
+    patch workout_set_path(measured, workout_exercise_id: @planned.id, date: Date.current), params: { workout_set: { rest_clock: "01:30" } }
     assert_redirected_to page
     assert_equal [90, false], [measured.reload.rest_seconds, measured.rest_approx]
-    patch workout_set_path(typed), params: { workout_set: { rest_minutes: "4" } }
+    # sent as it was (a note saved with the set), the rest is left as it is, "about" included
+    patch workout_set_path(typed), params: { workout_set: { rest_clock: "03:00", notes: "Felt strong" } }
+    assert_equal [180, true], [typed.reload.rest_seconds, typed.rest_approx]
+    # whole minutes keep it about; seconds make it exact
+    patch workout_set_path(typed), params: { workout_set: { rest_clock: "04:00" } }
     assert_equal [240, true], [typed.reload.rest_seconds, typed.rest_approx]
-    # a note saved without the picker keeps the rest; "–" takes it off
-    patch workout_set_path(measured), params: { workout_set: { notes: "Felt strong" } }
-    assert_equal 90, measured.reload.rest_seconds
-    patch workout_set_path(typed), params: { workout_set: { rest_minutes: "" } }
-    assert_nil typed.reload.rest_seconds
+    patch workout_set_path(typed), params: { workout_set: { rest_clock: "04:20" } }
+    assert_equal [260, false], [typed.reload.rest_seconds, typed.rest_approx]
+    # digits without the colon read the same, from the right; empty takes the rest off
+    patch workout_set_path(measured), params: { workout_set: { rest_clock: "245" } }
+    assert_equal 165, measured.reload.rest_seconds
+    patch workout_set_path(measured), params: { workout_set: { rest_clock: "" } }
+    assert_nil measured.reload.rest_seconds
   end
 
   test "another user's rest timer is not found" do

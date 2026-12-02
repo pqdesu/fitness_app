@@ -90,12 +90,13 @@
         <button type="button" class="choice-summary" data-bs-toggle="collapse" data-bs-target="#equipment-form"
                 aria-expanded="<%= equipment_open %>" aria-controls="equipment-form">
           <span class="form-label mb-0"><%= t(".equipment") %></span>
-          <span class="choice-current"><%= equipment_text(@workout_exercise) %></span>
+          <% equipment = equipment_text(@workout_exercise) %>
+          <span class="<%= class_names("choice-current", "is-unset": equipment.blank?) %>"><%= equipment.presence || t(".not_set") %></span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         <div class="<%= class_names("collapse", show: equipment_open) %>" id="equipment-form">
           <%= form_with model: @workout_exercise, url: workout_exercise_path(@workout_exercise, date: @date), class: "inline-form mt-3" do |f| %>
-            <%= render "shared/equipment_fields", f: f %>
+            <%= render "shared/equipment_fields", f: f, hide_label: true %>
             <%= f.submit t(".save_equipment"), class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: t(".saving") } %>
           <% end %>
         </div>

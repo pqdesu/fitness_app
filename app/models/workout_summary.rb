@@ -20,7 +20,7 @@ class WorkoutSummary
   end
 
   # The heaviest weight of any set; nil when only bodyweight sets (or none) were recorded. A
-  # bodyweight exercise's weight is only what was added or taken off, so it is not a top weight.
+  # bodyweight set's weight is only what was added or taken off, so it is not a top weight.
   def top_weight
     heaviest(lifts)
   end
@@ -46,7 +46,7 @@ class WorkoutSummary
   private
 
   def heaviest(entries)
-    entries.reject(&:bodyweight?).flat_map(&:workout_sets).filter_map(&:weight_used).max
+    entries.flat_map(&:workout_sets).reject(&:bodyweight?).filter_map(&:weight_used).max
   end
 
   def lifts

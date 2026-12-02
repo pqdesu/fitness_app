@@ -1,10 +1,13 @@
 <%#
-  Equipment of a lift, or the one an exercise starts with (Equipped): free weights, which one and the
-  machine they are used on (a bench, a squat rack: a kind of its own), a machine (its type, which machine, and the brand the user types), or bodyweight. The names are
-  pills from the admin's catalogue (EquipmentItem); a name no longer in it stays offered while the
-  lift has it. Only the kind's own pills are shown and sent (reveal_controller.js), and each list of
-  names is folded to its current choice until it is opened.
-  Locals: f, and optionally object (when the form has none, as the "Add exercises" create form) and id.
+  Equipment of a lift, or the one an exercise starts with (Equipped). It is optional (owner, 2026-12-02):
+  Not set, the first pill, is none at all; free weights, which one and the machine they are used on
+  (a bench, a squat rack: a kind of its own); a machine (its type, which machine, and the brand the
+  user types). The names are pills from the catalogue (EquipmentItem); a name no longer in it stays
+  offered while the lift has it. Only the kind's own pills are shown and sent (reveal_controller.js),
+  and each list of names is folded to its current choice until it is opened.
+  Locals: f, and optionally object (when the form has none, as the "Add exercises" create form), id,
+  fold: the whole section starts as one closed row, "Equipment (optional) · Not set" (the exercise forms),
+  and hide_label, when the page has such a row of its own (the exercise page).
 %>
 <% object = local_assigns[:object] || f.object %>
 <% base = local_assigns[:id] || "#{f.object_name}_#{object.id}" %>
@@ -12,12 +15,25 @@
      names = equipment_names(kind)
      equipment = { "machine_type" => "machine", "free_weight_machine" => "free_weights" }.fetch(kind, kind)
      names |= [object[field]] if object[field].present? && object.equipment == equipment
-     [[t(".not_set"), ""], *names.map { |name| [name_text(name), name] }] if names.any?
+     names.map { |name| [name_text(name), name] } if names.any?
    end %>
-<div class="equipment-fields" data-controller="reveal">
+<% fold = local_assigns[:fold] %>
+<%# The section, which the Cardio pill hides whole (components/_choices.scss). %>
+<div class="equipment-section" data-controller="reveal">
+<% if fold %>
+  <% open = f.object.try(:errors)&.any? %>
+  <% current = equipment_text(object) %>
+  <button type="button" class="choice-summary" data-bs-toggle="collapse" data-bs-target="#<%= base %>_equipment_fold"
+          aria-expanded="<%= open.present? %>" aria-controls="<%= base %>_equipment_fold">
+    <span class="form-label mb-0"><%= t(".equipment") %></span>
+    <span class="<%= class_names("choice-current", "is-unset": current.blank?) %>" data-reveal-target="current"><%= current.presence || t(".not_set") %></span>
+    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+  </button>
+<% end %>
+<div class="<%= class_names("equipment-fields", collapse: fold, show: fold && open, "mt-3": fold) %>" id="<%= base %>_equipment_fold">
   <%= render "shared/choices", f:, field: :equipment, label: t(".equipment"), selected: object.equipment,
-        id: "#{base}_equipment", choices: Equipped::EQUIPMENT.map { |value, text| [name_text(text), value] },
-        data: { reveal_target: "source", action: "reveal#toggle" } %>
+        id: "#{base}_equipment", choices: [[t(".not_set"), ""], *Equipped::EQUIPMENT.map { |value, text| [name_text(text), value] }],
+        hide_label: fold || local_assigns[:hide_label], data: { reveal_target: "source", action: "reveal#toggle" } %>
   <%# Hidden from the start when not chosen, so nothing flickers before reveal_controller.js runs. %>
   <div data-reveal-target="panel" data-reveal-value="free_weights" <%= "hidden" unless object.equipment == "free_weights" %>>
     <% if (choices = pills.("free_weights", :equipment_name)) %>
@@ -43,4 +59,5 @@
     <%= f.label :machine_brand, t(".machine_brand"), class: "form-label mt-3", for: "#{base}_machine_brand" %>
     <%= f.text_field :machine_brand, value: object.machine_brand, placeholder: t(".brand_placeholder"), class: "form-control", id: "#{base}_machine_brand" %>
   </div>
+</div>
 </div>

@@ -32,7 +32,7 @@ class LoggingFlowTest < FlowTest
     post workout_day_workout_exercises_path(day), params: { exercise_ids: [@bench.id, @squat.id] }
     assert_redirected_to plan
     assert_equal ["Bench press", "Squat"], day.workout_exercises.order(:id).pluck(:name)
-    assert_equal ["free_weights"], day.workout_exercises.pluck(:equipment).uniq
+    assert_equal [nil], day.workout_exercises.pluck(:equipment).uniq
 
     # an exercise is on a day once: ticked again, or typed again under any spelling, nothing is added
     post workout_day_workout_exercises_path(day), params: { exercise_ids: [@bench.id] }
@@ -128,11 +128,12 @@ class LoggingFlowTest < FlowTest
     # the form is pre-filled with the last set
     get workout_exercise_path(planned)
     assert_select "table.set-table tbody[data-controller='row-edit']", 2
-    assert_select "input[name='workout_set[reps_completed]'][value='6']"
+    assert_select "select[name='workout_set[reps_completed]'] option[selected][value='6']"
     assert_select "input[name='workout_set[weight_used]'][value='82.5']"
 
     # weight comes before reps, in the table and in the form
-    assert_equal %w[Set Weight Reps], css_select("table.set-table th").map(&:text).reject(&:empty?)
+    # one row per set: Set ··· Weight · Reps ·· Rest (owner, 2026-12-02)
+    assert_equal %w[Set Weight Reps Rest], css_select("table.set-table th").map(&:text).reject(&:empty?)
     assert_operator response.body.index("workout_set[weight_used]"), :<, response.body.index("workout_set[reps_completed]")
 
     # a recorded set can be corrected in place
@@ -142,8 +143,9 @@ class LoggingFlowTest < FlowTest
     assert_select "form#edit_set_#{second.id}[action='#{on_exercise_page}']"
     # deleting a set asks first, naming the set and what it held
     assert_select "form.button_to[action='#{on_exercise_page}'][data-turbo-confirm^='Delete set 2? '][data-turbo-confirm$=' reps.']"
-    # weight, reps and a note
-    assert_select "input[form='edit_set_#{second.id}']", 3
+    # the weight with its BW mark (a 0, the switch) and sign (two radios), the rest and a note as inputs; the reps a wheel
+    assert_select "input[form='edit_set_#{second.id}']", 7
+    assert_select "select[form='edit_set_#{second.id}']", 1
     assert_select "input[form='edit_set_#{second.id}'][name='workout_set[notes]']", 1
     patch on_exercise_page, params: { workout_set: { reps_completed: 5, weight_used: 85.125, notes: "  Paused   reps " } }
     assert_redirected_to exercise_page.(planned)
@@ -177,8 +179,8 @@ class LoggingFlowTest < FlowTest
     assert_equal [1, 2], entry.workout_sets.order(:set_number).pluck(:set_number)
 
     # equipment: free weights, or a machine with a typed brand
-    patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "machine", machine_brand: "" } }
-    assert_match "Machine brand can't be blank", flash[:alert]
+    patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "machine", machine_brand: "x" * 61 } }
+    assert_match "Machine brand is too long", flash[:alert]
     patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "machine", machine_brand: "Acme" } }
     assert_redirected_to exercise_page.(planned)
     assert_equal "Machine · Acme", planned.reload.equipment_label
@@ -374,11 +376,11 @@ class LoggingFlowTest < FlowTest
     get edit_workout_log_exercise_path(entry)
     assert_response :success
     assert_select "textarea[name='workout_log_exercise[notes]']"
-    patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "" } }
+    patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "x" * 61 } }
     assert_response :unprocessable_content
     patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "Beta", notes: "Left shoulder tight" } }
     assert_equal ["Machine · Beta", "Left shoulder tight"], entry.reload.then { |e| [e.equipment_label, e.notes] }
-    assert_equal "free_weights", planned.reload.equipment
+    assert_nil planned.reload.equipment
 
     get workout_log_path(log)
     assert_response :success
@@ -484,8 +486,14 @@ class LoggingFlowTest < FlowTest
 
     [workout_exercise_path(planned), workout_log_path(entry.workout_log)].each do |path|
       get path
-      assert_select "input[name='workout_set[weight_used]'][min='0'][inputmode='decimal'][step='any']", { minimum: 1 }, path
-      assert_select "input[name='workout_set[reps_completed]'][min='0'][inputmode='numeric'][required]", { minimum: 1 }, path
+      # no min: a bodyweight set's weight may be taken off the body (the server checks the others)
+      assert_select "input[name='workout_set[weight_used]'][inputmode='decimal'][step='any']:not([min])", { minimum: 1 }, path
+      assert_select ".weight-field .weight-title .bw-switch input[role=switch][name='workout_set[bodyweight]']", { minimum: 1 }, path
+      # "×" between the weight and the reps (owner, 2026-12-02)
+      assert_select ".set-form .set-fields > .set-weight, .set-form .set-fields > .weight-field + .set-times", "×"
+      # the reps are a wheel from 1 to 99 (owner, 2026-12-02), on one row with the weight
+      assert_select ".set-fields select.wheel-select[name='workout_set[reps_completed]'][required]", { minimum: 1 }, path
+      assert_equal (1..99).map(&:to_s), css_select(".set-form select[name='workout_set[reps_completed]'] option").map { |o| o["value"] }.reject(&:empty?)
     end
   end
 
@@ -544,50 +552,73 @@ class LoggingFlowTest < FlowTest
     assert_equal Date.current - 1, log.reload.date
   end
 
-  test "bodyweight is an equipment: its sets add weight to the body or take it off" do
+  test "bodyweight is a mark on each set: a switch beside the weight's title, then BW + or BW − in the field" do
     sign_in @user
     pull_up = Exercise.create!(name: "Pull-up", muscle_group: "Back")
     day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Pull", weekday: Date.current.wday)
     planned = day.workout_exercises.create!(exercise: pull_up)
     page = workout_exercise_path(planned, date: Date.current)
+    post_set = ->(fields) { post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: fields } }
 
-    # chosen like the others, on the exercise page
+    # not an equipment any more (owner, 2026-12-02)
     get page
-    assert_select "input[type=radio][name='workout_exercise[equipment]'][value=bodyweight]", 1
-    patch workout_exercise_path(planned, date: Date.current), params: { workout_exercise: { equipment: "bodyweight" } }
-    assert_equal "Bodyweight", planned.reload.equipment_label
+    assert_select "input[type=radio][name='workout_exercise[equipment]'][value=bodyweight]", 0
+    # "Weight" with the BW switch beside it; one field, the number on the left and "kg" on the far right
+    field = ".set-form .weight-field"
+    id = "workout_exercise_#{planned.id}"
+    assert_select "#{field} .weight-title > label[for=weight_#{id}]", "Weight"
+    assert_select "#{field} .weight-title .form-switch input#bw_#{id}[role=switch][name='workout_set[bodyweight]'][value='1']:not([checked]) + label[aria-label^='Bodyweight']", "BW"
+    assert_select "#{field} .weight-group > input#weight_#{id}[name='workout_set[weight_used]'][placeholder=Weight]:not([min]) + .weight-kg", "kg"
+    # with BW on, "BW +" or "BW −" leads it: two radios, each shown label ticking the other (no script)
+    sign = "#{field} .weight-group > .weight-sign-choice[role=radiogroup]"
+    assert_select "#{sign} input#plus_#{id}.visually-hidden[type=radio][name='workout_set[weight_sign]'][value=plus][checked]", 1
+    assert_select "#{sign} input#minus_#{id}.visually-hidden[type=radio][name='workout_set[weight_sign]'][value=minus]:not([checked])", 1
+    assert_select "#{sign} label.is-plus[for=minus_#{id}]", /BW\s+\+/
+    assert_select "#{sign} label.is-minus[for=plus_#{id}]", /BW\s+−/
 
-    # the weight field takes a sign, with a ± for a phone's keypad, which has no minus key
-    get page
-    assert_select "label[for='weight_workout_exercise_#{planned.id}']", text: /Bodyweight\s*BW ± kg/
-    assert_select ".input-group[data-controller=sign] button[data-action='sign#flip']", "±"
-    assert_select "input#weight_workout_exercise_#{planned.id}[data-sign-target=input]:not([min])", 1
-
-    post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: { reps_completed: 8, weight_used: 10 } }
-    post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: { reps_completed: 6, weight_used: -15.5 } }
-    post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: { reps_completed: 10, weight_used: "" } }
+    # the box holds the number alone; the sign gives it its own when BW is on
+    post_set.call(reps_completed: 8, weight_used: 10, bodyweight: "1", weight_sign: "plus")
+    post_set.call(reps_completed: 6, weight_used: 15.5, bodyweight: "1", weight_sign: "minus")
+    post_set.call(reps_completed: 10, weight_used: "", bodyweight: "1", weight_sign: "plus")
     entry = planned.entry_on(Date.current)
-    assert entry.bodyweight?
-    assert_equal [10, -15.5, nil], entry.workout_sets.order(:set_number).pluck(:weight_used)
+    assert_equal [[10, true], [-15.5, true], [nil, true]], entry.workout_sets.order(:set_number).pluck(:weight_used, :bodyweight)
 
-    # shown as "Bodyweight + 10 kg", with "BW" in place of "Bodyweight" on a phone
+    # shown as "10 kg + BW" ("Bodyweight" on a wide screen), the unit quiet
     get page
-    assert_equal ["Bodyweight BW + 10 kg", "Bodyweight BW − 15.5 kg", "Bodyweight BW"],
-                 css_select(".set-table td:nth-child(2) > span[data-row-edit-target=view]").map { |n| n.children.map(&:text).join(" ").squish }
-    assert_select ".set-table td > span .d-sm-none", %w[BW BW BW].size
+    phone_text = lambda do |node|
+      node = node.dup
+      node.css(".d-none").each(&:remove)
+      node.text.squish
+    end
+    assert_equal ["10 kg + BW", "15.5 kg − BW", "BW"], css_select(".set-table td.set-weight > span.set-value").map(&phone_text)
+    # the next set starts as the last one was: BW on, BW +
+    assert_select "#{field} input#bw_#{id}[checked]", 1
+    assert_select "#{sign} input#plus_#{id}[checked]", 1
     # a confirm is a sentence: the long words only
     second = entry.workout_sets.find_by!(set_number: 2)
-    assert_select "form[data-turbo-confirm=?]", "Delete set 2? Bodyweight − 15.5 kg × 6 reps."
-    # a set being corrected keeps its sign and its ±
-    assert_select ".input-group.set-field[data-controller=sign][hidden] input[form='edit_set_#{second.id}'][value='-15.5']", 1
+    assert_select "form[data-turbo-confirm=?]", "Delete set 2? 15.5 kg − Bodyweight × 6 reps."
+    # a set being corrected shows its number alone, BW on and BW −; a 0 goes with it, so turning BW off is saved
+    edit = "tr.set-edit-row[hidden]"
+    assert_select "#{edit} .weight-group input#weight_set_#{second.id}[form='edit_set_#{second.id}'][value='15.5']", 1
+    assert_select "#{edit} input#bw_set_#{second.id}[form='edit_set_#{second.id}'][checked]", 1
+    assert_select "#{edit} input#minus_set_#{second.id}[form='edit_set_#{second.id}'][checked]", 1
+    assert_select "input[type=hidden][name='workout_set[bodyweight]'][value='0'][form='edit_set_#{second.id}']", 1
+    third = entry.workout_sets.find_by!(set_number: 3)
+    patch workout_set_path(third), params: { workout_set: { reps_completed: 10, weight_used: 60, bodyweight: "0", weight_sign: "plus" } }
+    assert_equal [60, false], third.reload.then { |s| [s.weight_used, s.bodyweight] }
+    # a note saved with the set keeps the mark and the sign (the form sends them with it)
+    patch workout_set_path(second), params: { workout_set: { reps_completed: 6, weight_used: 15.5, bodyweight: "1", weight_sign: "minus", notes: "Band" } }
+    assert_equal [-15.5, true], second.reload.then { |s| [s.weight_used, s.bodyweight] }
 
-    # a weight below zero is only for bodyweight
-    bench = day.workout_exercises.create!(exercise: @bench)
-    post workout_exercise_workout_sets_path(bench, date: Date.current), params: { workout_set: { reps_completed: 5, weight_used: -5 } }
+    # a weight below zero is only for a bodyweight set; with BW off the sign is not used
+    post_set.call(reps_completed: 5, weight_used: -5, bodyweight: "0", weight_sign: "minus")
     assert_match "Weight must be greater than or equal to 0", flash[:alert]
-    get workout_exercise_path(bench, date: Date.current)
-    assert_select "input#weight_workout_exercise_#{bench.id}[min='0']", 1
-    assert_select ".input-group[data-controller=sign]", 0
+    bench = day.workout_exercises.create!(exercise: @bench)
+    post workout_exercise_workout_sets_path(bench, date: Date.current), params: { workout_set: { reps_completed: 5, weight_used: 5, bodyweight: "1", weight_sign: "minus" } }
+    assert_equal [-5, true], bench.entry_on(Date.current).workout_sets.sole.then { |s| [s.weight_used, s.bodyweight] }
+    # without the sign (another client) a signed weight is taken as it comes
+    post workout_exercise_workout_sets_path(bench, date: Date.current), params: { workout_set: { reps_completed: 5, weight_used: -2.5, bodyweight: "1" } }
+    assert_equal [-2.5, true], bench.entry_on(Date.current).workout_sets.order(:set_number).last.then { |s| [s.weight_used, s.bodyweight] }
   end
 
   test "the fold toggle of a logged exercise is a plain button, and the picker has a search box" do
@@ -612,16 +643,37 @@ class LoggingFlowTest < FlowTest
     post workout_exercise_workout_sets_path(planned), params: { workout_set: { reps_completed: 8, weight_used: 80 } }
     set = @user.workout_sets.sole
 
+    SetTag.create!(name: "Drop set")
     # on the exercise page and on the logged workout, the weight and the reps are buttons of the set's row edit,
     # each giving the cursor to its own field (row_edit_controller.js); the ⋯ menu keeps its Edit too
     [workout_exercise_path(planned, date: Date.current), workout_log_path(set.workout_log_exercise.workout_log)].each do |page|
       get page
-      weight = "tbody[data-controller=row-edit] td > span.set-value[role=button][tabindex='0'][data-row-edit-target=view]"
+      # the set's row is the edit's view, its reps after a "×"; editing swaps it for the edit row, each field
+      # under its own column with its small title (owner, 2026-12-02)
+      weight = "tbody[data-controller=row-edit] tr.set-row[data-row-edit-target=view] td > span.set-value[role=button][tabindex='0']"
       assert_select "#{weight}[data-row-edit-focus-param='weight_set_#{set.id}'][data-action~='click->row-edit#edit']", "80 kg"
       assert_select "#{weight}[data-row-edit-focus-param='reps_set_#{set.id}'][aria-label='Edit the reps of set 1: 8']", "8"
-      assert_select "input#weight_set_#{set.id}[name='workout_set[weight_used]'][form='edit_set_#{set.id}'][hidden]", 1
-      assert_select "input#reps_set_#{set.id}[name='workout_set[reps_completed]'][form='edit_set_#{set.id}'][hidden]", 1
-      assert_select ".set-table .actions-menu button[data-action='row-edit#edit']", 1
+      # "×" in a column of its own between the weight and the reps, everything centred (owner, 2026-12-02)
+      assert_select "tr.set-row td.set-weight + td.set-times-col > span.set-times", "×"
+      edit = "tr.set-edit-row[hidden][data-row-edit-target=field]"
+      assert_equal [nil, "set-weight", "set-times-col", "set-reps", "set-rest", nil], css_select("#{edit} > td").map { |td| td["class"] }
+      assert_select "#{edit} > td:first-child > .order-badge", "1"
+      assert_select "#{edit} td.set-weight .weight-field .weight-title > label[for=weight_set_#{set.id}]", "Weight"
+      assert_select "#{edit} td.set-weight .weight-group input#weight_set_#{set.id}[name='workout_set[weight_used]'][form='edit_set_#{set.id}'] + .weight-kg", "kg"
+      assert_select "#{edit} td.set-times-col > .set-times", "×"
+      assert_select "#{edit} td.set-reps > label[for=reps_set_#{set.id}]", "Reps"
+      assert_select "#{edit} td.set-reps > select#reps_set_#{set.id}[name='workout_set[reps_completed]'][form='edit_set_#{set.id}'] option[selected][value='8']", 1
+      # the rest in one box, "00:00", digits only (clock_input_controller.js)
+      assert_select "#{edit} td.set-rest > label[for=rest_set_#{set.id}]", "Rest"
+      assert_select "#{edit} td.set-rest input#rest_set_#{set.id}[name='workout_set[rest_clock]'][value=''][placeholder='00:00'][inputmode=numeric][data-action='input->clock-input#format']", 1
+      # "+ Tags" opens all the tags to tick
+      assert_select "tr.set-note button.set-tags-add[data-bs-toggle=collapse][data-bs-target='#set-#{set.id}-tags']", /Tags/
+      # its tags to tick, and Cancel and Save below them, Cancel on the left, Save on the right
+      assert_select "tr.set-note .collapse.set-tag-collapse input.btn-check[form='edit_set_#{set.id}'][name='workout_set[set_tag_ids][]']", { minimum: 1 }
+      assert_equal %w[set-row set-edit-row set-note set-edit-actions-row], css_select("tbody[data-controller=row-edit]").first.css("> tr").map { |tr| tr["class"] }
+      assert_equal %w[Cancel Save], css_select("tr.set-edit-actions-row[hidden][data-row-edit-target=field] .set-edit-actions > button").map { |node| node.text.strip }
+      # the ⋯ menu's Edit gives the cursor to the weight
+      assert_select ".set-table .actions-menu button[data-action='row-edit#edit'][data-row-edit-focus-param='weight_set_#{set.id}']", 1
     end
 
     # the new weight saves as before

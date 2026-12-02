@@ -1,0 +1,34 @@
+<%#
+  A set's weight, the same in Add set and in a set's Edit (owner, 2026-12-02): "Weight" with the BW switch
+  beside it, then one field, the number on the right just before "kg". With BW on the field leads
+  with "BW +" (the weight added to the body); tapping it turns it to "BW −" (taken off it, an assisted
+  pull-up) and back. No script: the two signs are radios, and each shown label ticks the other one (CSS
+  shows the ticked one's label). The box holds the number alone; the server gives it its sign
+  (WorkoutSetsController#weight_with_sign).
+  Locals: id (the fields' ids end with it), weight, bodyweight, placeholder, css (the wrapper's class), and
+  form: the id of the form the fields belong to, for a set's Edit, whose fields sit outside it; its BW then
+  also sends a 0 when off, so a note or a tag saved with the set keeps the mark.
+%>
+<% form = local_assigns[:form] %>
+<% minus = bodyweight && weight.to_f.negative? %>
+<%= hidden_field_tag "workout_set[bodyweight]", "0", id: nil, form: form if form %>
+<%= tag.div class: class_names(css, "weight-field") do %>
+  <div class="weight-title">
+    <%= label_tag "weight_#{id}", t(".weight"), class: "form-label mb-0" %>
+    <div class="form-check form-switch bw-switch">
+      <%= check_box_tag "workout_set[bodyweight]", "1", bodyweight, id: "bw_#{id}", form:, class: "form-check-input", role: "switch" %>
+      <%= label_tag "bw_#{id}", t("lifts_helper.bodyweight_short"), class: "form-check-label", title: t(".bodyweight"), "aria-label": t(".bodyweight") %>
+    </div>
+  </div>
+  <div class="input-group weight-group">
+    <div class="weight-sign-choice" role="radiogroup" aria-label="<%= t(".sign") %>">
+      <%= radio_button_tag "workout_set[weight_sign]", "plus", !minus, id: "plus_#{id}", form:, class: "visually-hidden" %>
+      <%= radio_button_tag "workout_set[weight_sign]", "minus", minus, id: "minus_#{id}", form:, class: "visually-hidden" %>
+      <%= label_tag "minus_#{id}", class: "weight-sign-flip is-plus" do %><span class="bw-word"><%= t("lifts_helper.bodyweight_short") %></span> <span class="weight-sign">+</span><% end %>
+      <%= label_tag "plus_#{id}", class: "weight-sign-flip is-minus" do %><span class="bw-word"><%= t("lifts_helper.bodyweight_short") %></span> <span class="weight-sign">−</span><% end %>
+    </div>
+    <%= number_field_tag "workout_set[weight_used]", weight_number(weight&.abs), id: "weight_#{id}", form:, step: "any",
+          placeholder:, inputmode: "decimal", class: "form-control" %>
+    <span class="input-group-text weight-kg" aria-hidden="true">kg</span>
+  </div>
+<% end %>

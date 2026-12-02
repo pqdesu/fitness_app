@@ -69,7 +69,7 @@
           </div>
           <div class="col-12">
             <%# What its lifts start with: here, in the plan or the workout it is added to, and later. %>
-            <%= render "shared/equipment_fields", f:, object: Exercise.new, id: "#{id}_new" %>
+            <%= render "shared/equipment_fields", f:, object: Exercise.new, id: "#{id}_new", fold: true %>
           </div>
           <div class="col-12">
             <div class="form-check">

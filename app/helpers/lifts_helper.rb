@@ -1,9 +1,10 @@
-# How a lift's sets and equipment are written and offered: weights ("80 kg", "Bodyweight + 10 kg"),
+# How a lift's sets and equipment are written and offered: weights ("80 kg", "10 kg + Bodyweight"),
 # a set in one line, and the shared equipment names and set tags for the forms.
 module LiftsHelper
-  # "80 kg", or "Bodyweight" for a set without a weight. On a bodyweight exercise (bodyweight: true)
-  # the weight is added or taken off: "Bodyweight + 10 kg", "Bodyweight − 10 kg", with "BW" in place
-  # of "Bodyweight" on a phone; plain: true gives the long text alone, for a sentence (a confirm).
+  # "80 kg", or "Bodyweight" for a set without a weight. On a bodyweight set (bodyweight: true) the weight
+  # is added or taken off, read as the unit wheel reads (owner, 2026-12-02): "10 kg + Bodyweight",
+  # "10 kg − Bodyweight", with "BW" in place of "Bodyweight" on a phone and the whole unit quiet, so the
+  # number leads; plain: true gives the long text alone, for a sentence (a confirm).
   def format_weight(weight, bodyweight: false, plain: false)
     return t("lifts_helper.bodyweight") if weight.nil? && !bodyweight
     return weight_with_unit(weight, plain) unless bodyweight
@@ -11,7 +12,11 @@ module LiftsHelper
     word = plain ? t("lifts_helper.bodyweight") : bodyweight_word
     return word if weight.nil? || weight.zero?
 
-    safe_join([word, " #{weight.negative? ? '−' : '+'} ", weight_with_unit(weight.abs, plain)])
+    sign = weight.negative? ? "−" : "+"
+    return "#{weight_text(weight.abs)} kg #{sign} #{word}" if plain
+
+    unit = safe_join(["kg ", tag.span(sign, class: "weight-sign"), " ", word])
+    safe_join([weight_text(weight.abs), " ", tag.span(unit, class: "unit")])
   end
 
   # "80 kg"; shown (not plain) the "kg" is a quieter .unit, so the number leads.
@@ -25,6 +30,12 @@ module LiftsHelper
   def bodyweight_word
     safe_join([tag.span(t("lifts_helper.bodyweight"), class: "d-none d-sm-inline"),
                tag.span(t("lifts_helper.bodyweight_short"), class: "d-sm-none")])
+  end
+
+  # The reps of a set as a wheel, which a phone shows as its native scroll (owner, 2026-12-02): 1 to 99,
+  # and the set's own count when it is outside them (a failed attempt's 0).
+  def reps_options(selected)
+    options_for_select(((1..99).to_a | [selected].compact).sort, selected)
   end
 
   # A weight as typed: up to three decimals, without trailing zeros (80, 32.5, 1.125).
@@ -106,15 +117,16 @@ module LiftsHelper
     portuguese_names[name.downcase] || I18n.t(name, scope: :names, default: name)
   end
 
-  # Equipped#equipment_label in the reader's language: "Halter", "Com anilhas Pec deck · Bull".
+  # Equipped#equipment_label in the reader's language: "Halter", "Com anilhas Pec deck · Bull"; nil when not set.
   def equipment_text(lift)
     lift.equipment_label { |name| name_text(name) }
   end
 
-  # A lift's equipment as a chip on its rows (owner, 2026-12-01); cardio has none, so it says
-  # "Cardio" as plain text.
+  # A lift's equipment as a chip on its rows (owner, 2026-12-01), none when it is not set; cardio has
+  # none, so it says "Cardio" as plain text.
   def equipment_chip(lift)
-    tag.span(equipment_text(lift), class: lift.cardio? ? "text-muted small" : "chip")
+    text = equipment_text(lift)
+    tag.span(text, class: lift.cardio? ? "text-muted small" : "chip") if text.present?
   end
 
   private

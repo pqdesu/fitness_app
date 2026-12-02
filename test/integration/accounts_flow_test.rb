@@ -62,7 +62,7 @@ class AccountsFlowTest < FlowTest
     assert_equal 0, entry.workout_sets.count
     assert_equal 1, day.workout_exercises.count
     assert_equal 1, log.workout_log_exercises.count
-    assert_equal "free_weights", planned.reload.equipment
+    assert_nil planned.reload.equipment
     assert Exercise.exists?(admins_own.id)
     assert Exercise.exists?(@bench.id)
   end

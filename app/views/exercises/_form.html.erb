@@ -14,7 +14,7 @@
       <%# What its planned and logged lifts start with; each lift can change it. Edited, it also changes
           the user's own plans (ExercisesController#update). %>
       <div class="mb-3">
-        <%= render "shared/equipment_fields", f:, id: "exercise" %>
+        <%= render "shared/equipment_fields", f:, id: "exercise", fold: true %>
         <div class="form-text"><%= t(exercise.new_record? ? ".equipment_hint" : ".edit_equipment_hint") %></div>
       </div>
       <div class="form-check mb-3">

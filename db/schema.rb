@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,7 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
-    t.string "equipment", default: "free_weights", null: false
+    t.string "equipment"
     t.string "equipment_name"
     t.string "machine_type"
     t.string "machine_brand"
@@ -115,7 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "name", null: false
-    t.string "equipment", default: "free_weights", null: false
+    t.string "equipment"
     t.string "machine_brand"
     t.string "equipment_name"
     t.string "machine_type"
@@ -133,7 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "name", null: false
-    t.string "equipment", default: "free_weights", null: false
+    t.string "equipment"
     t.string "machine_brand"
     t.bigint "exercise_id"
     t.string "equipment_name"
@@ -184,6 +184,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "updated_at", null: false
     t.integer "rest_seconds"
     t.boolean "rest_approx", default: false, null: false
+    t.boolean "bodyweight", default: false, null: false
     t.index ["workout_log_exercise_id", "set_number"], name: "index_workout_sets_on_workout_log_exercise_id_and_set_number", unique: true
     t.index ["workout_log_exercise_id"], name: "index_workout_sets_on_workout_log_exercise_id"
   end

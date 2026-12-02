@@ -92,8 +92,8 @@ class CardioFlowTest < FlowTest
     get workout_log_path(log)
     # the treadmill's card has the cardio form, the bench press's the set form
     assert_select "#entry-#{treadmill.id} input[name='cardio_entry[minutes]']"
-    assert_select "#entry-#{treadmill.id} input[name='workout_set[reps_completed]']", 0
-    assert_select "#entry-#{bench.id} input[name='workout_set[reps_completed]']"
+    assert_select "#entry-#{treadmill.id} [name='workout_set[reps_completed]']", 0
+    assert_select "#entry-#{bench.id} [name='workout_set[reps_completed]']"
     assert_select "#entry-#{bench.id} input[name='cardio_entry[minutes]']", 0
 
     post workout_log_exercise_cardio_entries_path(treadmill), params: { cardio_entry: { incline: "8", speed: "5.5", minutes: "30", seconds: "0" } }

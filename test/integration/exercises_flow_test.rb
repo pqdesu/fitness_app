@@ -12,7 +12,14 @@ class ExercisesFlowTest < FlowTest
     assert_select ".actions-menu form.button_to[action=?]", exercise_path(@bench), count: 0
     get new_exercise_path
     assert_response :success
+    # equipment is optional (owner, 2026-12-02): one closed row, "Equipment (optional) · Not set", that opens the pills
+    assert_select "button.choice-summary[data-bs-target='#exercise_equipment_fold'][aria-expanded=false]", /Equipment \(optional\)\s+Not set/
+    assert_select "#exercise_equipment_fold.equipment-fields.collapse:not(.show) input[name='exercise[equipment]'][value=''][checked]", 1
+    # a pick shows in the folded row (reveal_controller.js), and Cardio hides the whole section with its hint
+    assert_select ".equipment-section[data-controller=reveal] .choice-summary .choice-current[data-reveal-target=current]", "Not set"
+    assert_select ".equipment-section + .form-text", 1
     post exercises_path, params: { exercise: { name: "Good morning", muscle_group: "Legs", shared: "1" } }
+    assert_nil Exercise.find_by!(name: "Good morning").equipment
     assert Exercise.find_by!(name: "Good morning").shared?
     assert_match "added to the catalogue", flash[:notice]
     patch exercise_path(@bench), params: { exercise: { muscle_group: "Shoulders" } }
@@ -182,13 +189,13 @@ class ExercisesFlowTest < FlowTest
     patch exercise_path(@bench), params: { exercise: { equipment: "machine", machine_brand: "Hammer" } }
     assert_equal %w[machine Hammer], [@bench.reload.equipment, @bench.machine_brand]
     assert_equal %w[machine Hammer], [planned.reload.equipment, planned.machine_brand]
-    assert_equal "free_weights", logged.reload.equipment
-    assert_equal "free_weights", others.reload.equipment
+    assert_nil logged.reload.equipment
+    assert_nil others.reload.equipment
 
     # a save that leaves the equipment alone leaves the plans alone
-    planned.update!(equipment: "bodyweight")
+    planned.update!(equipment: "free_weights")
     patch exercise_path(@bench), params: { exercise: { muscle_group: "Shoulders" } }
-    assert_equal "bodyweight", planned.reload.equipment
+    assert_equal "free_weights", planned.reload.equipment
   end
 
   # Owner, 2026-12-01: the machine's type, name and brand as a chip on the split page and the workout pages.

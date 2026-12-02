@@ -40,6 +40,12 @@ class EquipmentFlowTest < FlowTest
     page = workout_exercise_path(planned, date: Date.current)
 
     get page
+    # equipment is optional (owner, 2026-12-02): Not set is the first pill, and the one a lift starts with
+    assert_select "input[type=radio][name='workout_exercise[equipment]']", 3
+    assert_select "input[type=radio][name='workout_exercise[equipment]'][value=''][checked]", 1
+    assert_select "label[for$=_equipment_none]", "Not set"
+    assert_select "legend", "Equipment (optional)"
+    assert_select ".choice-current.is-unset", "Not set"
     assert_select "[data-reveal-value=free_weights] input[type=radio][name='workout_exercise[equipment_name]'][value=Dumbbell]", 1
     assert_select "[data-reveal-value=machine] input[type=radio][name='workout_exercise[machine_type]'][value='Plate loaded']", 1
     assert_select "[data-reveal-value=machine] input[type=radio][name='workout_exercise[equipment_name]'][value='Pec Deck']", 1
@@ -49,10 +55,12 @@ class EquipmentFlowTest < FlowTest
     radio_ids = css_select(".choices input[type=radio]").map { |radio| radio["id"] }
     assert_equal radio_ids, css_select(".choices label").map { |label| label["for"] }
     assert_select ".choices input[type=radio][value='Plate loaded'][id$=_Plate_loaded]", 1
-    # the names are folded to a row with the current choice, opened by tapping it; picking one folds them again
+    # the names are folded to a row with the current choice, opened by tapping it; picking one folds them again.
+    # The lists have no "Not set" pill of their own (owner, 2026-12-02): Not set is the equipment's.
     assert_select "fieldset.is-folded[data-controller=choice-fold]", 3
     assert_select "fieldset.is-folded .choice-summary .choice-current", text: "Not set", count: 3
-    assert_select "fieldset.is-folded .choices.collapse:not(.show) input[data-action~='choice-fold#pick']", 2 + 2 + 2
+    assert_select "fieldset.is-folded .choices.collapse:not(.show) input[data-action~='choice-fold#pick']", 1 + 1 + 1
+    assert_select "fieldset.is-folded .choices input[value='']", 0
     assert_select "fieldset.is-folded legend.visually-hidden", 3
 
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "Dumbbell" } }
@@ -65,9 +73,18 @@ class EquipmentFlowTest < FlowTest
     post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: { reps_completed: 8, weight_used: 40 } }
     assert_equal "Plate loaded Pec Deck · MTorture", planned.entry_on(Date.current).equipment_label
 
-    # bodyweight has no name or type; free weights again keep no machine detail
+    # free weights again keep no machine detail
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "" } }
     assert_equal [nil, nil, nil, "Free weights"], planned.reload.then { |p| [p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
+    # a machine needs no brand (owner, 2026-12-02)
+    patch page, params: { workout_exercise: { equipment: "machine", machine_type: "Plate loaded", equipment_name: "Incline press", machine_brand: "" } }
+    assert_equal "Plate loaded Incline press", planned.reload.equipment_label
+    # Not set keeps nothing, and the lift shows no equipment chip
+    patch page, params: { workout_exercise: { equipment: "", machine_type: "Plate loaded" } }
+    assert_equal [nil, nil, nil, nil, nil], planned.reload.then { |p| [p.equipment, p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
+    get page
+    assert_select ".page-header .chip", 0
+    assert_select "input[type=radio][name='workout_exercise[equipment]'][value=''][checked]", 1
 
     # a name taken out of the catalogue stays on the lift that has it, and is still offered there
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "Dumbbell" } }
@@ -84,6 +101,9 @@ class EquipmentFlowTest < FlowTest
 
     get split_path(day.split)
     assert_select "#{picker} input[type=radio][name='exercise[equipment]'][value=machine]", 1
+    # "Create your own" folds the equipment, which is optional (owner, 2026-12-02)
+    assert_select "#{picker} button.choice-summary[aria-controls$=_new_equipment_fold]", /Equipment \(optional\)\s+Not set/
+    assert_select "#{picker} .equipment-fields.collapse:not(.show) input[name='exercise[equipment]'][value=''][checked]", 1
     assert_select "#{picker} input[type=checkbox][name='exercise[unilateral]']", 1
 
     post workout_day_workout_exercises_path(day), params: { exercise: {
@@ -96,8 +116,8 @@ class EquipmentFlowTest < FlowTest
     assert_equal "Plate loaded Pec Deck · MTorture", planned.equipment_label
 
     # the lift can change it; the exercise keeps what new lifts start with
-    patch workout_exercise_path(planned, date: Date.current), params: { workout_exercise: { equipment: "bodyweight" } }
-    assert_equal "Bodyweight", planned.reload.equipment_label
+    patch workout_exercise_path(planned, date: Date.current), params: { workout_exercise: { equipment: "free_weights" } }
+    assert_equal "Free weights", planned.reload.equipment_label
     assert_equal "Plate loaded Pec Deck · MTorture", exercise.reload.equipment_label
 
     # added to a workout while training, it starts with the exercise's equipment too
@@ -107,10 +127,10 @@ class EquipmentFlowTest < FlowTest
 
     # unilateral is a pill beside the equipment on the exercise's page and the workout's (owner, 2026-12-01)
     get workout_exercise_path(planned, date: Date.current)
-    assert_select ".page-header p", /\ABodyweight\s+Unilateral\z/
+    assert_select ".page-header p", /\AFree weights\s+Unilateral\z/
     assert_select ".page-header p .chip", "Unilateral"
     get workout_day_path(day, date: Date.current)
-    assert_select ".list-rows .chip", "Bodyweight"
+    assert_select ".list-rows .chip", "Free weights"
     assert_select ".list-rows .small", "Chest"
     assert_select ".list-rows .chip", "Unilateral"
     get exercises_path

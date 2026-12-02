@@ -96,6 +96,20 @@ class SeedDataTest < ActiveSupport::TestCase
                  WorkoutSet.pluck(:rest_seconds, :rest_approx).sort_by { |rest, _| rest || 0 }
   end
 
+  test "a bodyweight set goes into the file and comes back, and a lift with no equipment stays without" do
+    first = log_upper(Date.new(2026, 11, 16)).workout_log_exercises.order(:id).first.workout_sets.find_by!(set_number: 2)
+    first.update!(bodyweight: true, weight_used: -10)
+    SeedData.dump(@path)
+    assert_equal 1, @path.read.scan("bodyweight: true").size
+
+    [WorkoutLog, WorkoutDayMove, Split, Exercise, User, EquipmentItem, SetTag].each { |model| model.find_each(&:destroy!) }
+    SeedData.load(@path)
+    assert_equal [[BigDecimal(-10), true]], WorkoutSet.where(bodyweight: true).pluck(:weight_used, :bodyweight)
+    assert_equal 3, WorkoutSet.where(bodyweight: false).count
+    assert_nil Exercise.find_by!(name: "Bench press").equipment
+    assert_equal [nil, "machine"], WorkoutExercise.order(:id).pluck(:equipment)
+  end
+
   test "cardio rows go into the file and come back, once" do
     treadmill = Exercise.create!(name: "Treadmill", muscle_group: "Cardio")
     entry = log_upper(Date.new(2026, 11, 16)).workout_log_exercises.create!(exercise: treadmill)
