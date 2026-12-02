@@ -1,5 +1,9 @@
 # Issues
 
+### Exercises
+
+- The equipment setting for the exercise has to be optional. As in a plus thing. So give me some ideas that can make that form look more optional then mandatory. The current UI seems mandatory by having free weights as a standard setting with Not Set as the standard options. I was thinking to have 1 more option as Not Set together with Free Weights, Machine and remove Bodyweight as it should be a weight option not equipment. Then adding not set to the Equipment form we can remove not set as a option from the dropdown of Free Weights and Machine
+
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
