@@ -10,15 +10,16 @@ export default class extends Controller {
   // (data-row-edit-focus-param: the id of its input).
   edit({ params } = {}) {
     this.toggle(true)
-    // The first field, which may sit in a group (the weight of a bodyweight exercise, with its ±)
+    // The first field, which may sit in a group (the weight, after its BW switch and ±)
     const input = (params?.focus && document.getElementById(params.focus)) ||
-      this.fieldTargets.map((field) => field.matches("input") ? field : field.querySelector("input")).find(Boolean)
+      this.fieldTargets.map((field) => field.matches("input") ? field : field.querySelector("input:not([type=checkbox]):not([type=hidden])")).find(Boolean)
     input.focus()
     input.select()
   }
 
-  // The note field saves on its own when it is changed.
+  // A tag ticked or the note changed saves on its own, unless the set is being edited: Save does it then.
   save() {
+    if (this.editing) return
     this.formTarget.requestSubmit()
   }
 
@@ -31,6 +32,8 @@ export default class extends Controller {
 
   toggle(editing) {
     this.editing = editing
+    // While editing, the set's tags show as their choices, as Add set's do (.is-editing).
+    this.element.classList.toggle("is-editing", editing)
     this.viewTargets.forEach((element) => { element.hidden = editing })
     this.fieldTargets.forEach((element) => { element.hidden = !editing })
   }

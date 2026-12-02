@@ -6,8 +6,6 @@
   rest_entry, the logged exercise whose rest timer may be running.
 %>
 <% suffix = "#{parent.model_name.param_key}_#{parent.id}" %>
-<%# A bodyweight weight has a ± beside it, so it takes some of the reps' room. %>
-<% weight_col, reps_col = parent.bodyweight? ? %w[col-5 col-3] : %w[col-4 col-4] %>
 <%# An earlier day has no rest timer: its rest is typed in whole minutes, and Add set takes a row of its own. %>
 <% typed_rest = (local_assigns[:date] || parent.workout_log.date) < Date.current %>
 <% url = local_assigns[:date] ? polymorphic_path([parent, WorkoutSet], date: date) : polymorphic_path([parent, WorkoutSet]) %>
@@ -16,33 +14,26 @@
 <% rest_url = workout_log_exercise_rest_path(rest_entry) if local_assigns[:rest_entry]&.rest_running? %>
 <%= form_with model: [parent, WorkoutSet.new], url:, class: "row g-2 align-items-end inline-form set-form",
       data: { alert_when_paused: "add", rest_url:, rest_started: (local_assigns[:rest_entry].rest_started_at.iso8601 if rest_url) } do |f| %>
-  <div class="<%= weight_col %>">
-    <% if parent.bodyweight? %>
-      <%# On a bodyweight exercise the weight is added (+) or taken off (−); empty is bodyweight alone. %>
-      <%= f.label :weight_used, class: "form-label", for: "weight_#{suffix}" do %><%= bodyweight_word %> ± kg<% end %>
-      <div class="input-group" data-controller="sign">
-        <button type="button" class="btn btn-light sign-toggle" data-action="sign#flip" aria-label="<%= t(".sign") %>">±</button>
-        <%= f.number_field :weight_used, value: weight_number(last_set&.weight_used), step: "any", placeholder: "0",
-              inputmode: "decimal", class: "form-control", id: "weight_#{suffix}", data: { sign_target: "input" } %>
+  <%# One row, Weight × Reps … Rest (owner, 2026-12-02), as a set's Edit: the weight (workout_sets/_weight_field,
+      BW and its sign as the last set had them), "×", the reps as a wheel, and on an earlier day the rest on the right;
+      each box as wide as it holds. Add set takes the row below. %>
+  <div class="col-12 set-fields">
+    <%= render "workout_sets/weight_field", id: suffix, weight: last_set&.weight_used, bodyweight: last_set&.bodyweight?,
+          placeholder: t("workout_sets.weight_field.weight_placeholder"), css: "set-field-weight" %>
+    <span class="set-times" aria-hidden="true">×</span>
+    <div class="set-field-reps">
+      <%= f.label :reps_completed, t(".reps"), class: "form-label", for: "reps_#{suffix}" %>
+      <%= f.select :reps_completed, reps_options(last_set&.reps_completed), { include_blank: (t(".reps_placeholder") unless last_set) },
+            required: true, class: "form-select wheel-select", id: "reps_#{suffix}" %>
+    </div>
+    <% if typed_rest %>
+      <div class="set-field-rest">
+        <%= f.label :rest_minutes, t(".rest_min"), class: "form-label", for: "rest_#{suffix}" %>
+        <%= f.select :rest_minutes, (1..30).map { |m| ["~#{m}", m] }, { include_blank: "–" }, class: "form-select wheel-select", id: "rest_#{suffix}" %>
       </div>
-    <% else %>
-      <%= f.label :weight_used, t(".weight_kg"), class: "form-label", for: "weight_#{suffix}" %>
-      <%= f.number_field :weight_used, value: weight_number(last_set&.weight_used), step: "any", min: 0, placeholder: "kg",
-            inputmode: "decimal", class: "form-control", id: "weight_#{suffix}" %>
     <% end %>
   </div>
-  <div class="<%= reps_col %>">
-    <%= f.label :reps_completed, t(".reps"), class: "form-label", for: "reps_#{suffix}" %>
-    <%= f.number_field :reps_completed, value: last_set&.reps_completed, min: 0, required: true, placeholder: t(".reps_placeholder"),
-          inputmode: "numeric", class: "form-control", id: "reps_#{suffix}" %>
-  </div>
-  <% if typed_rest %>
-    <div class="col-4">
-      <%= f.label :rest_minutes, t(".rest_min"), class: "form-label", for: "rest_#{suffix}" %>
-      <%= f.select :rest_minutes, (1..30).map { |m| ["~#{m}", m] }, { include_blank: "–" }, class: "form-select", id: "rest_#{suffix}" %>
-    </div>
-  <% end %>
-  <div class="<%= typed_rest ? "col-12" : "col-4" %> d-grid">
+  <div class="col-12 d-grid">
     <%= f.button class: "btn btn-primary", data: { turbo_submits_with: t(".adding") } do %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_set") %><% end %>
   </div>
   <%# Tags the admin keeps (warm-up, assisted…), one tap each, none by default but a first set's

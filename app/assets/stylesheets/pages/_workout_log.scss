@@ -3,22 +3,44 @@
 // The cards sit in their own list (for dragging), so the card after it is spaced as the cards are
 .entry-list + .card { margin-top: 1rem; }
 .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
-.set-table td:first-child, .set-table th:first-child { width: 80px; }
-.set-table td { vertical-align: middle; }
+// A set table (workout_sets/_table, owner 2026-12-02): Set · Weight × Reps · Rest · ⋯, each column a fixed
+// width, so a set's Edit lines its fields up under the titles; the weight takes what the others leave. The
+// weight hugs the "×" from the left and the reps from the right, so "×" stands midway between them in every
+// row; the rest is centred.
+.set-table { table-layout: fixed; }
+.set-table th, .set-table td { padding-left: .25rem; padding-right: .25rem; vertical-align: middle; }
+.set-table th:first-child, .set-table td:first-child { width: 2.75rem; padding-left: .75rem; }
+.set-table th:last-child, .set-table td:last-child { width: 3.25rem; padding-right: .5rem; }
+.set-table .set-times-col { width: 1rem; padding-left: 0; padding-right: 0; }
+.set-table th.set-reps { width: 3.25rem; }
+.set-table th.set-rest { width: 4.25rem; }
+.set-table .set-weight, .set-table .set-times-col, .set-table .set-reps, .set-table .set-rest { font-variant-numeric: tabular-nums; }
+.set-table .set-weight { text-align: end; padding-right: .5rem; }
+.set-table .set-reps { text-align: start; padding-left: .5rem; }
+// a figure's tap area reaches into that padding, so the title, the figure and its edit field share one edge
+.set-table .set-weight .set-value { margin-right: calc(-1 * var(--tap)); }
+.set-table .set-reps .set-value { margin-left: calc(-1 * var(--tap)); }
+.set-table .set-times-col, .set-table .set-rest { text-align: center; }
 .set-table td > span { white-space: nowrap; }
-// The weights line up on the right, like figures in a column, the heading above them too
-.set-table th:nth-child(2), .set-table td:nth-child(2) { text-align: end; font-variant-numeric: tabular-nums; }
-// Room between the right-aligned weights and the reps
-.set-table th:nth-child(3), .set-table td:nth-child(3) { padding-left: 1.5rem; }
-// "kg" is a quiet unit beside the number (LiftsHelper#format_weight)
-.unit { font-family: $body-font; font-size: $fs-meta; font-weight: 500; color: $muted; }
+// "×" between the weight and the reps (owner, 2026-12-02), level with the middle of the figures: Plus Jakarta
+// Sans draws it a little low, 0.065em at this size, measured from its glyph
+.set-times { display: inline-block; color: $muted; font-family: $headers-font; font-size: $fs-title; line-height: 1; transform: translateY(-.065em); }
+// The rest before the set, "2:15" or "~3:00": quiet, read after the numbers.
+.set-table td.set-rest { font-size: $fs-small; color: $muted; white-space: nowrap; }
+// "kg" is a quiet unit beside the number (LiftsHelper#format_weight). Its line is no taller than the
+// number's, so the weight sits on the same line as the reps beside it.
+.unit { font-family: $body-font; font-size: $fs-meta; font-weight: 500; line-height: 1; color: $muted; }
+// The + and − of a bodyweight weight's unit ("10 kg + BW") sit below the middle of the letters beside them;
+// raised by what the font is off, measured from its glyphs (the self-hosted Inter has no "case" feature to do
+// it): 0.075em. A transform, not a relative offset, which the browser rounds to whole pixels.
+.weight-sign { display: inline-block; transform: translateY(-.075em); }
 // A set's weight and reps open its edit when tapped: a 44px target that lights up a little.
 // An inline block one 44px line tall: the number and its "kg" share a baseline (a flex box centred them apart).
 .set-table .set-value {
+  --tap: .5rem;
   display: inline-block;
   line-height: 2.75rem;
-  margin-left: -.5rem;
-  padding: 0 .5rem;
+  padding: 0 var(--tap);
   border-radius: $border-radius;
   cursor: pointer;
   // The numbers are what is read at a glance: the headline font, a step up
@@ -30,9 +52,40 @@
   &:focus-visible { outline: 0; box-shadow: 0 0 0 2px $surface, 0 0 0 4px $blue; }
   @media (hover: hover) and (pointer: fine) { &:hover { background-color: $primary-soft; } }
 }
-// A set being edited in place (see workout_sets/_set)
+// A cardio row being edited in place (cardio_entries/_entry)
 .set-field { width: 100%; min-width: 4.75rem; max-width: 7rem; }
-.set-edit-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .375rem; }
+// Add set's fields on one row, Weight × Reps … Rest (owner, 2026-12-02): the titles above, the rest on the
+// right; on the smallest phones what does not fit goes to the next line.
+.set-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.set-fields > * { flex: 0 0 auto; }
+.set-fields .form-label { white-space: nowrap; }
+.set-fields > .weight-field { width: 8.5rem; }
+.set-fields > .set-times { line-height: 2.75rem; }
+.set-field-rest { margin-left: auto; }
+// A wheel: a select, which a phone shows as its native scroll; as wide as its two digits, the value centred
+// and no arrow
+.form-select.wheel-select {
+  width: 2.375rem; padding-left: 0; padding-right: 0;
+  text-align: center; text-align-last: center; background-image: none; font-variant-numeric: tabular-nums;
+}
+.set-field-rest .form-select.wheel-select[name$="[rest_minutes]"] { width: 3.25rem; } // "~30"
+// A set being edited in place (workout_sets/_set): each field centred in its column under its small title,
+// the boxes level with the set's number and the "×"; "+ Tags" (shown only then) opens the tags to tick;
+// Cancel and Save, thinner, cover the whole row.
+.set-table .set-edit-row td { vertical-align: bottom; padding-top: .75rem; padding-bottom: .25rem; }
+.set-table .set-edit-row .order-badge { margin-bottom: calc((2.75rem - 1.625rem) / 2); }
+.set-table .set-edit-row .set-times { line-height: 2.75rem; }
+// The weight's title and field on the right of their column, the reps' on the left, the rest centred
+.set-edit-weight .weight-title { justify-content: flex-end; }
+.set-edit-weight .weight-group { margin-left: auto; }
+.set-edit-rest { margin: 0 auto; }
+.set-table .set-edit-row td.set-rest { padding-left: 0; padding-right: 0; }
+.set-edit-rest { width: calc(5ch + .75rem + 2px); padding-left: .375rem; padding-right: .375rem; text-align: center; font-variant-numeric: tabular-nums; }
+.set-tags-add { display: none; padding: 0 0 .5rem; font-size: $fs-small; text-decoration: none; }
+.is-editing .set-tags-add { display: inline-flex; align-items: center; gap: .25rem; }
+.set-table .set-edit-actions-row td { padding: .25rem .5rem 1rem .75rem; }
+.set-edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.set-edit-actions .btn { --bs-btn-padding-y: .375rem; }
 .set-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: .25rem; }
 // Each set is its own tbody: the row of numbers, its note field, then Save and Cancel while editing
 .set-table tbody { border-top: 1px solid $line; }
@@ -40,13 +93,14 @@
 .set-table > tbody > tr > td { border-bottom: 0; }
 // One row per set: the numbers row is 56px, with room around the 44px targets (the ⋯, the tappable
 // weight and reps); the note row has no space of its own until it shows something.
-.set-table tr:not(.set-note):not(.set-rest-row) td { height: 3.5rem; padding-top: .375rem; padding-bottom: .375rem; }
-.set-table tr:not(.set-note):has(+ .set-note:not([hidden]):has(.set-tags, .set-note-text, .show, .collapsing, .set-edit-bar)) td { border-bottom: 0; padding-bottom: 0; }
-.set-note td { padding: 0; border-bottom: 0; }
-// Its tags and note start under the weight, not under the set number, with room below before the next set.
-.set-note:has(.set-tags, .set-note-text, .show, .collapsing, .set-edit-bar) td { padding: .25rem 1.25rem 1rem calc(80px + 1.25rem); }
+.set-table .set-row td { height: 3.5rem; padding-top: .375rem; padding-bottom: .375rem; }
+.set-table .set-row:has(~ .set-note:has(.set-tags, .set-note-text, .show, .collapsing)) td { padding-bottom: 0; }
+.set-table .set-note td { padding: 0; border-bottom: 0; }
+// Its tags and note start under the weight, not under the set number, with room below before the next set;
+// while the set is edited they start at the left, under "+ Tags".
+.set-table .set-note:has(.set-tags, .set-note-text, .show, .collapsing) td { padding: .25rem .75rem 1rem 2.75rem; }
+.set-table .is-editing .set-note.set-note td { padding-left: .75rem; padding-bottom: .25rem; }
 .set-note-text { margin: 0; font-size: $fs-small; line-height: 1.5; color: $muted; overflow-wrap: anywhere; }
-.set-table .set-note td:first-child { width: auto; }
 .entry-note { color: $muted; margin-top: .125rem; }
 // History list on a phone: date, workout, split and counts in one cell (workout_logs/index)
 // width 100% + max-width 0: the phone's one cell takes the card's width instead of growing to its
@@ -86,19 +140,27 @@
 // "Add set" stays on one line in its third of a 360px phone
 .set-form .btn { padding-left: .5rem; padding-right: .5rem; white-space: nowrap; }
 
-// On a phone the four columns of a set table share less than 370px: the number, weight and reps
-// columns give up side padding, and the weight and reps fields of a set being edited may narrow,
-// so the row being edited and the ⋯ of the other rows fit in the card together.
+// On a phone a cardio row's fields may narrow.
 @include media-breakpoint-down(sm) {
-  .set-table {
-    th, td { padding-left: .5rem; padding-right: .5rem; }
-    th:first-child, td:first-child { width: 3.5rem; padding-left: 1.25rem; }
-    th:last-child, td:last-child { padding-right: 1.25rem; }
-    // under the weight: the 3.5rem number column, then the weight cell's own padding
-    .set-note:has(.set-tags, .set-note-text, .show, .collapsing, .set-edit-bar) td { padding-left: 4rem; padding-right: .75rem; }
-  }
-
   .set-field { min-width: 0; }
+}
+// The smallest phones: narrower fixed columns and the figures a step smaller, so a set's row ("10 kg + BW")
+// and its Edit fit; the weight field there drops "BW" from its sign (.bw-word, a container query).
+@media (max-width: 359.98px) {
+  .set-table {
+    th:first-child, td:first-child { width: 2.25rem; padding-left: .5rem; }
+    th:last-child, td:last-child { width: 2.75rem; padding-right: .25rem; }
+    th.set-reps { width: 2.75rem; }
+    th.set-rest { width: 3.75rem; }
+    .set-times-col { width: .75rem; }
+    td.set-rest { font-size: $fs-meta; }
+    .set-value { --tap: .25rem; font-size: $fs-title; }
+    .set-weight { padding-right: .25rem; }
+    .set-reps { padding-left: .25rem; }
+    .set-note:has(.set-tags, .set-note-text, .show, .collapsing) td { padding-left: 2.25rem; }
+    .is-editing .set-note.set-note td, .set-edit-actions-row td { padding-left: .5rem; }
+  }
+  .set-edit-rest { font-size: $fs-small; }
 }
 
 // On a wide screen the Details card (date and notes) stays in view beside a long list of
@@ -107,15 +169,47 @@
   .log-details { position: sticky; top: 5rem; }
 }
 
-// The ± of a bodyweight exercise's weight (sign_controller.js), beside its field. In a set being
-// edited the group takes the field's width, and an input group must not show while hidden.
-.sign-toggle { padding-left: .625rem; padding-right: .625rem; font-weight: 700; }
-@media (pointer: coarse) { .sign-toggle { min-width: 2.75rem; } }
-.input-group.set-field[hidden] { display: none; }
-.input-group.set-field { max-width: 9rem; flex-wrap: nowrap; }
+// A set's weight (workout_sets/_weight_field, owner 2026-12-02): "Weight" with the BW switch beside it, then
+// one field, one border and one focus ring: the number on the right, just before "kg", quiet as in the set
+// rows, and with BW on "BW +" or "BW −" leading it (a thin line after it). As tall as any field, 44px on a
+// touch screen. Narrow (a 320px phone's Edit), the sign drops its "BW".
+.weight-field { container-type: inline-size; }
+.weight-title { display: flex; align-items: center; gap: .5rem; margin-bottom: $form-label-margin-bottom; }
+// The switch's padding gives a thumb a 44px target without making the title's line taller.
+.bw-switch { display: flex; align-items: center; gap: .375rem; min-height: 0; margin: -.75rem 0; padding: .75rem 0; }
+.bw-switch .form-check-input { float: none; margin: 0; cursor: pointer; }
+.bw-switch .form-check-label { font-size: $form-label-font-size; font-weight: $form-label-font-weight; color: $form-label-color; cursor: pointer; }
+.weight-group {
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 8.5rem;
+  min-height: $input-height;
+  overflow: hidden; // the square parts keep inside the rounded border (the focus ring is outside it)
+  border: $input-border-width solid $input-border-color;
+  border-radius: $input-border-radius;
+  background-color: $input-bg;
+  transition: $input-transition;
+  &:focus-within { border-color: $input-focus-border-color; box-shadow: $input-focus-box-shadow; }
+  > * {
+    min-height: 0 !important; margin-left: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background-color: transparent; box-shadow: none !important;
+  }
+  // the number on the right of its box, just before its "kg" (owner, 2026-12-02)
+  > .form-control { flex: 1 1 auto; width: 1%; min-width: 0; padding-left: .375rem; padding-right: .125rem; text-align: end; }
+  > .weight-kg { flex: 0 0 auto; padding-left: .125rem; padding-right: .375rem; font-size: $fs-meta; font-weight: 500; color: $muted; }
+  // "BW +" / "BW −": shown with BW on; each label ticks the other sign, so a tap turns it
+  > .weight-sign-choice { display: none; flex: 0 0 auto; align-items: center; border-right: 1px solid $line !important; }
+}
+@media (pointer: coarse) { .weight-group { min-height: 2.75rem; } }
+.weight-field:has(.bw-switch :checked) .weight-sign-choice { display: flex; }
+.weight-sign-flip { display: none; align-items: center; gap: .25rem; margin: 0; padding: 0 .375rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.weight-sign-choice:has([value=plus]:checked) .is-plus, .weight-sign-choice:has([value=minus]:checked) .is-minus { display: inline-flex; }
+@container (max-width: 7rem) { .bw-word { display: none; } }
 
 // A set's tags (warm-up, assisted…): chips above its note, and pills to tick when adding or editing it
-.set-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-bottom: .5rem; }
+// A set's tags on the right of its section, after "Tags:" (owner, 2026-12-02)
+.set-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .375rem; margin-bottom: .5rem; }
+.set-tags-label { font-size: $fs-label; font-weight: 600; color: $muted; }
 .set-tags:last-child { margin-bottom: 0; }
 .chip-tag { background: $primary-soft; color: $blue; }
 .set-tag-choices { display: flex; flex-wrap: wrap; gap: .375rem; }
@@ -161,11 +255,6 @@
 // Read at arm's length from the bench: the number leads, as the workout timer's clock does.
 .rest-clock { font-size: $fs-clock; font-family: $headers-font; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 // Only vertical padding: the table's own cell padding keeps it in line with the set numbers.
-.set-table .set-rest-row td { padding-top: .75rem; padding-bottom: 0; border-bottom: 0; font-size: $fs-label; color: $muted; }
-// The rest picker in a set's Edit, left of Save and Cancel; its lists open as the phone's wheel
-.rest-picker { display: flex; align-items: center; gap: .25rem; margin-right: auto; font-size: $fs-small; }
-.rest-picker .form-select { width: auto; }
-.rest-picker-label { margin-right: .125rem; color: $muted; }
 
 // A cardio row (cardio_entries/_entry): its first column is the row's number, like a set's, and
 // Edit turns incline, speed and time into fields in the same row, with ✓ and × in place of the ⋯

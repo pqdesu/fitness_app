@@ -47,9 +47,10 @@ module ApplicationHelper
       "0 #{t('application_helper.units.s')}"
   end
 
-  # The rest before a set: to the second when measured, "~3 min" when typed in whole minutes.
+  # The rest before a set, in its column of the set table: "2:15" when measured, "~3:00" when typed in
+  # whole minutes.
   def rest_text(set)
-    set.rest_approx ? "~#{set.rest_seconds / 60} #{t('application_helper.units.min')}" : duration_text(set.rest_seconds)
+    "#{'~' if set.rest_approx}#{short_clock(set.rest_seconds)}"
   end
 
   # Seconds as a clock reads them: 0:42:13. The same as timer_controller.js shows while it runs.

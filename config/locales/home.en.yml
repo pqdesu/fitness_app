@@ -100,7 +100,7 @@ en:
       delete: "Delete"
     equipment_fields:
       not_set: "Not set"
-      equipment: "Equipment"
+      equipment: "Equipment (optional)"
       free_weight: "Free weight"
       machine_type: "Type of machine"
       machine: "Machine"

@@ -2,8 +2,6 @@
 
 ### Exercises
 
-- The equipment setting for the exercise has to be optional. As in a plus thing. So give me some ideas that can make that form look more optional then mandatory. The current UI seems mandatory by having free weights as a standard setting with Not Set as the standard options. I was thinking to have 1 more option as Not Set together with Free Weights, Machine and remove Bodyweight as it should be a weight option not equipment. Then adding not set to the Equipment form we can remove not set as a option from the dropdown of Free Weights and Machine. If unsure please ask
-
 - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
 # Potential issues
 
@@ -60,6 +58,30 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `home-page-minimalism`: Home's Recent workouts lists the last 3 workouts with a set or a cardio row (`WorkoutLog.with_entries`). A workout with only its timer, or with exercises but no sets, is not there; it is in History ("Timer only", "Nothing logged"). Someone who started the timer and expects to find the workout on Home has to go to History.
 
 ## Exercise page
+
+### Migrate after merging, not before
+
+- From `optional-equipment-set-editing`: the branch's migration makes `equipment` nullable and turns bare "Free weights" and Bodyweight lifts into Not set. `master`'s code cannot read a lift with no equipment, and the worktrees share the development database, so run `bin/rails db:migrate` only once the branch is merged. The migration was only tried on a copy of the database.
+
+### A failed attempt (0 reps) cannot be picked any more
+
+- From `optional-equipment-set-editing`: the reps are a wheel from 1 to 99 (owner's request). A set that already has 0 keeps it as a choice, but a new set cannot be recorded with 0 reps.
+
+### "10 kg − BW" reads as 10 minus bodyweight
+
+- From `optional-equipment-set-editing`: an assisted set (weight taken off the body) shows as "10 kg − BW", the wording the owner chose after "10 kg + BW". Read as arithmetic it is the reverse of what it means.
+
+### A long weight is cut in a set's Edit with BW on
+
+- From `optional-equipment-set-editing`: at 390px wide, with "BW +" leading the field, a five-character weight such as "102.5" is slightly clipped in the Edit row; weights up to "100" fit. Under 7rem the sign drops its "BW" word (a container query). Seen in headless Chrome only.
+
+### Wheels and edit buttons under the 44px touch size
+
+- From `optional-equipment-set-editing`: the reps and rest wheels are 38px wide and the Edit's Cancel and Save 38px tall, below the app's 44px rule, so the row fits. Not tried with a thumb on a real phone, nor the iOS wheels themselves.
+
+### The set table on a 320px phone and on a wide screen
+
+- From `optional-equipment-set-editing`: under 360px the figures are a step smaller, "×" sits 10px from each figure, and Add set on an earlier day puts its rest on a second line. On a wide screen the weight column takes the spare width, so the weight sits far from the set number. Neither checked in Portuguese.
 
 ### "Add a machine" leaves the equipment form
 
@@ -359,6 +381,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `dropdowns-off-screen`. Cause: the fields were native `<select>`s, whose option list the browser draws itself; a page cannot make it open upward. On a real phone it opens the system picker, but desktop Chrome's device mode draws its desktop list, which ran past the screen. The muscle group (the "Add exercises" modal and the exercise form) and the equipment (the exercise page and the logged exercise's edit page) are now pills to tap (`shared/_choices`), with no list to open. The workout and weekday selects on the workout day form, at the top of the page, and the user menu, which already flips up, are unchanged.
 
 ## Exercises
+
+### Equipment looked mandatory
+
+- The equipment setting for the exercise has to be optional. As in a plus thing. So give me some ideas that can make that form look more optional then mandatory. The current UI seems mandatory by having free weights as a standard setting with Not Set as the standard options. I was thinking to have 1 more option as Not Set together with Free Weights, Machine and remove Bodyweight as it should be a weight option not equipment. Then adding not set to the Equipment form we can remove not set as a option from the dropdown of Free Weights and Machine. If unsure please ask
+- Fixed on `optional-equipment-set-editing`: "Not set" is the first equipment pill and the default (`equipment` NULL, no chip); the sub-lists have no "Not set" of their own; the machine brand is optional; the section reads "Equipment (optional)" and is folded on the exercise forms. Bodyweight left the equipment: it is a BW switch beside each set's weight, with "BW +" or "BW −" in the field (`workout_sets.bodyweight`). Bare "Free weights" lifts became Not set (the migration). The same branch reworked the set row and its Edit. See [doc/optional-equipment-set-editing.md](../optional-equipment-set-editing.md).
 
 ### Only an admin managed the catalogue, the equipment and the set tags
 

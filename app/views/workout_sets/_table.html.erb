@@ -1,5 +1,6 @@
-<%# The recorded sets of one exercise. Locals: sets, and optionally workout_exercise and date (see workout_sets/_set). %>
+<%# The recorded sets of one exercise: Set · Weight × Reps · Rest · ⋯, each column a fixed width and its
+    contents centred (owner, 2026-12-02), so a set's Edit lines its fields up under the titles. Locals: sets, and optionally workout_exercise and date (see workout_sets/_set). %>
 <table class="table app-table set-table">
-  <thead><tr><th><%= t(".set") %></th><th><%= t(".weight") %></th><th><%= t(".reps") %></th><th></th></tr></thead>
+  <thead><tr><th><%= t(".set") %></th><th class="set-weight"><%= t(".weight") %></th><th class="set-times-col"></th><th class="set-reps"><%= t(".reps") %></th><th class="set-rest"><%= t(".rest") %></th><th></th></tr></thead>
   <%= render partial: "workout_sets/set", collection: sets, as: :set, locals: { workout_exercise: local_assigns[:workout_exercise], date: local_assigns[:date] } %>
 </table>

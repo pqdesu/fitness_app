@@ -98,8 +98,9 @@ class DesignPolishFlowTest < FlowTest
     sign_in @user
     get workout_exercise_path(@planned, date: Date.current)
     assert_select "form.set-form button[data-turbo-submits-with='Adding…']", /Add set/
-    assert_select "form.set-form input[placeholder=kg]", 1
-    assert_select "form.set-form input[placeholder=reps]", 1
+    assert_select "form.set-form input[placeholder=Weight]", 1
+    # the reps are a wheel (owner, 2026-12-02); before the first set it reads "reps"
+    assert_select "form.set-form select[name='workout_set[reps_completed]'] option[value='']", "reps"
   end
 
   test "a logged workout's meta line keeps each part whole with its separator" do

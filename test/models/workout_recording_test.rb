@@ -44,15 +44,19 @@ class WorkoutRecordingTest < ActiveSupport::TestCase
     assert_not @day.workout_exercises.build(exercise_id: 0, name: "Ghost").valid?
   end
 
-  test "equipment is free weights or a machine with a brand" do
+  test "equipment is optional: none, free weights, or a machine whose brand is optional too" do
     lift = @day.workout_exercises.build(name: "Leg press")
-    assert_equal "free_weights", lift.equipment
+    assert_nil lift.equipment
+    assert lift.valid?
+    assert_nil lift.equipment_label
+
+    lift.equipment = "free_weights"
     assert lift.valid?
     assert_equal "Free weights", lift.equipment_label
 
     lift.equipment = "machine"
-    assert_not lift.valid?
-    assert lift.errors[:machine_brand].any?
+    assert lift.valid?
+    assert_equal "Machine", lift.equipment_label
     lift.machine_brand = "Acme"
     assert lift.valid?
     assert_equal "Machine · Acme", lift.equipment_label

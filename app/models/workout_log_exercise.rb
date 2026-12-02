@@ -19,7 +19,7 @@ class WorkoutLogExercise < ApplicationRecord
   normalizes :notes, with: ->(notes) { notes.strip.presence }
   validates :notes, length: { maximum: 500 }
 
-  # The heaviest set of this exercise; between equal weights (or bodyweight sets), the most reps.
+  # The heaviest set of this exercise; between equal weights (or sets with no weight), the most reps.
   def top_set
     workout_sets.max_by { |set| [set.weight_used || 0, set.reps_completed] }
   end

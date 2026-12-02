@@ -40,10 +40,10 @@ class WorkoutSetsController < ApplicationController
     redirect_to back, alert: t("flash.workout_sets.create.not_added", error: errors_of(e.record))
   end
 
-  # Corrects the weight, reps or note of a set that is already recorded.
+  # Corrects the weight (and its bodyweight mark), reps or note of a set that is already recorded.
   def update
     workout_set = current_user.workout_sets.find(params[:id])
-    message = if workout_set.update(workout_set_params)
+    message = if workout_set.update(workout_set_params(workout_set))
       { notice: t("flash.workout_sets.update.updated", number: workout_set.set_number) }
     else
       { alert: t("flash.workout_sets.update.not_updated", error: errors_of(workout_set)) }
@@ -71,21 +71,48 @@ class WorkoutSetsController < ApplicationController
     workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
   end
 
-  def workout_set_params
-    set_params = params.expect(workout_set: [:reps_completed, :weight_used, :notes, :rest_minutes, :rest_secs,
-                                             { set_tag_ids: [] }])
-    set_params.merge(rest_from_picker(set_params.extract!(:rest_minutes, :rest_secs)))
+  def workout_set_params(workout_set = nil)
+    set_params = params.expect(workout_set: [:reps_completed, :weight_used, :weight_sign, :bodyweight, :notes, :rest_minutes,
+                                             :rest_clock, { set_tag_ids: [] }])
+    rest = set_params.extract!(:rest_minutes, :rest_clock)
+    weight_with_sign(set_params).merge(rest_from_picker(rest)).merge(rest_from_clock(rest, workout_set))
   end
 
-  # The rest picker: minutes with seconds is an exact rest (a measured one corrected); minutes alone
-  # is a rest typed in, "~3 min"; "–" is none. Not sent: the rest is left as it is.
+  # The weight's sign (owner, 2026-12-02): with the BW switch on, "BW +" adds the weight to the body and "BW −"
+  # takes it off (an assisted pull-up). The box holds the number alone; this gives it its sign. Without the
+  # sign (another client) a signed weight is taken as it comes.
+  def weight_with_sign(set_params)
+    sign = set_params.delete(:weight_sign)
+    bodyweight = ActiveModel::Type::Boolean.new.cast(set_params[:bodyweight])
+    return set_params unless bodyweight && WorkoutSet::WEIGHT_SIGNS.include?(sign)
+
+    magnitude = set_params[:weight_used].to_s.strip.delete_prefix("-").presence
+    set_params[:weight_used] = sign == "minus" ? "-#{magnitude}" : magnitude if magnitude
+    set_params
+  end
+
+  # Add set's rest picker, on an earlier day: whole minutes, a rest typed in, "~3 min"; "–" is none.
+  # Not sent: the rest is left as it is.
   def rest_from_picker(picker)
     return {} unless picker.key?(:rest_minutes)
     return { rest_seconds: nil, rest_approx: false } if picker[:rest_minutes].blank?
 
-    seconds = picker[:rest_minutes].to_i * 60
-    return { rest_seconds: seconds, rest_approx: true } unless picker.key?(:rest_secs)
+    { rest_seconds: picker[:rest_minutes].to_i * 60, rest_approx: true }
+  end
 
-    { rest_seconds: seconds + picker[:rest_secs].to_i, rest_approx: false }
+  # A set's Edit: its rest in one box as a clock, "03:00" (owner, 2026-12-02); digits are read as minutes and
+  # seconds, and empty takes the rest off. Sent as it was (a note, a tag or the weight saved), it leaves the
+  # rest as it is. A rest typed in whole minutes stays "about" that while its seconds are 00.
+  def rest_from_clock(clock, workout_set)
+    return {} unless workout_set && clock.key?(:rest_clock)
+
+    digits = clock[:rest_clock].to_s.delete("^0-9")
+    return { rest_seconds: nil, rest_approx: false } if digits.empty?
+
+    minutes, seconds = digits.rjust(3, "0").then { |d| [d[0...-2].to_i, d[-2..].to_i] }
+    total = (minutes * 60) + seconds
+    return {} if total == workout_set.rest_seconds
+
+    { rest_seconds: total, rest_approx: workout_set.rest_approx && seconds.zero? }
   end
 end

@@ -29,7 +29,7 @@ Do not reopen these unless the owner brings them up.
 1. **Keep the planning layer.** Splits, workout days and planned exercises stay. The owner was offered a logging-only version and chose to keep the planning.
 2. **Keep the shared exercise catalogue and the admin role.** Users can select an exercise from the catalogue, or create their own. Every user can add to the catalogue and edit its entries; only an admin can delete them (owner, 2026-12-01, replacing "only an admin can add, edit or delete").
 3. **A user-created exercise is saved as that user's own exercise.** Only they see it, and it appears in the picker next to the catalogue.
-4. **Equipment is per lift.** Free weights, or a machine. For a machine the user types the brand name as free text.
+4. **Equipment is per lift, and optional.** Not set (the default), free weights, or a machine, whose brand the user may type as free text (owner, 2026-12-02). Bodyweight is a BW mark on each set's weight, not an equipment.
 5. **A split is shown as a week,** Sunday to Saturday, one circle per weekday with its initial letter, coloured when that weekday has a workout day and blank when it does not.
 6. **The plan is only which exercises, and it is made on the split page.** There are no target sets, reps or weights in the plan. The split page sets the workouts on the week and the exercises of each; nothing else changes the plan.
 7. **Sets are added by opening an exercise.** Each set has a weight and reps, shown in that order (weight first). "Add set" adds the next one. A recorded set can be corrected in place or deleted.
@@ -116,7 +116,7 @@ Rules worth knowing:
 - Renaming an `Exercise` renames its planned and logged rows. An exercise that is part of someone's plan cannot be deleted.
 - A `WorkoutLog` copies its user and workout name from the workout day when created. `WorkoutLog.of_workout("Lower")` finds Legs and Lower sessions from any split.
 - A `WorkoutLogExercise` started from the plan copies the plan's exercise and equipment. `top_set` is the heaviest set, with reps as the tie-break.
-- A `WorkoutSet` numbers itself as the next set. Reps can be zero (a failed attempt). Weight is optional (bodyweight) and is a `decimal(8, 3)`.
+- A `WorkoutSet` numbers itself as the next set. Reps can be zero (a failed attempt). Weight is optional (bodyweight) and is a `decimal(8, 3)`. A set marked `bodyweight` (its BW button) has its weight added to or taken off the body, so it may be negative and is never a top weight.
 - `User#current_split` is the active split, or the oldest split when none is chosen.
 - A user has one `WorkoutLog` per workout per date (Legs and Lower together). `WorkoutExercise#entry_on!(date)` finds or creates that log and the exercise's entry in it; every set added from an exercise page goes through it.
 - A `WorkoutLogExercise` may link to a planned exercise of the log's own day, or of the same workout in another of the user's splits.
