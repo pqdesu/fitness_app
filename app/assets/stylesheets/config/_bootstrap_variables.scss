@@ -6,6 +6,9 @@ $headings-font-family:   $headers-font;
 $headings-font-weight:   700;
 $body-bg:                $light-gray;
 $font-size-base:         $fs-body;
+// Off: Turbo scrolls each new page to the top (Back to its saved place), and smooth scrolling
+// made every page change glide there for about 250 ms after it was drawn.
+$enable-smooth-scroll:   false;
 
 // Form fields stay at 16px, small ones too: Safari on an iPhone zooms the page into any field
 // whose text is smaller, so every weight or reps typed at the gym would zoom it.
