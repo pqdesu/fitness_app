@@ -16,7 +16,10 @@
 <div class="card calendar-card">
   <div class="card-header">
     <% if foldable %>
-      <h2><button type="button" class="calendar-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="false" aria-controls="calendar-body"><%= l(month, format: :month_year).upcase_first %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
+      <%# The name folds the calendar on a phone; from desktop width the calendar is always open, so the name is a plain heading
+          there and nothing announces a fold ("collapsed") that does not happen. %>
+      <h2 class="d-lg-none"><button type="button" class="calendar-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#calendar-body" aria-expanded="false" aria-controls="calendar-body"><%= l(month, format: :month_year).upcase_first %><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></h2>
+      <h2 class="d-none d-lg-block"><%= l(month, format: :month_year).upcase_first %></h2>
       <%= link_to t(".month"), dashboard_month_path, class: "link-quiet" %>
     <% else %>
       <h2><%= l(month, format: :month_year).upcase_first %></h2>
