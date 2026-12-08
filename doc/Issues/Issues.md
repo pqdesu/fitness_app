@@ -36,10 +36,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
 
-### Moving exercises without dragging
-
-- From `exercise-page-features`: the plan on the split page and the workout day's two cards can only be reordered or moved between cards by dragging (the ↑ ↓ arrows were removed by the owner's choice). A keyboard or screen reader cannot do it there. A logged workout keeps Move up / Move down in each row's ⋯ menu. On a workout day's page, a planned exercise leaves the workout only by dragging it back.
-
 ### The moved-row highlight does not flash twice
 
 - From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
@@ -113,6 +109,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### Moving exercises without dragging
+
+- From `exercise-page-features`: the plan on the split page and the workout day's two cards can only be reordered or moved between cards by dragging (the ↑ ↓ arrows were removed by the owner's choice). A keyboard or screen reader cannot do it there. A logged workout keeps Move up / Move down in each row's ⋯ menu. On a workout day's page, a planned exercise leaves the workout only by dragging it back.
+- Fixed on `move-without-dragging`: every drag has buttons for the keyboard and screen readers, hidden until Tab reaches them so the rows look the same to a finger (owner's choice, 2026-12-08). The split page has Move up / Move down; a workout day's "In this workout" has Move up / Move down and, on a planned row, Take out of the workout (asking first when it has sets); "Still to do" has Add to the workout. The page comes back with the focus on that row's buttons (`ActionsMenuHelper#row_moves`, `row_moves.js`). See [doc/move-without-dragging.md](../move-without-dragging.md).
 
 ### Exercises
   - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask

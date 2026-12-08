@@ -25,5 +25,5 @@ div.card-link {
 // A day's plan row: drag handle, name, ×. The × is a full finger-sized target.
 .day-plan .list-rows li {
   form { margin: 0; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; text-decoration: none; }
+  > form .btn { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; text-decoration: none; }
 }
