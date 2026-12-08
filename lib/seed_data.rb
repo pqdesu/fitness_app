@@ -48,4 +48,12 @@ module SeedData
   def self.describe(counts)
     counts.map { |name, count| "#{count} #{name}" }.join(", ")
   end
+
+  # One line per user in the database, for db:seed and seed:load to print.
+  def self.user_lines
+    User.order(:id).map do |user|
+      counts = { splits: user.splits.count, workouts: user.workout_logs.count, sets: user.workout_sets.count }
+      "  #{user.email}#{' (admin)' if user.admin?}: #{describe(counts)}"
+    end
+  end
 end

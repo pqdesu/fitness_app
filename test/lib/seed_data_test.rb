@@ -144,6 +144,13 @@ class SeedDataTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { SeedData.dump(@path, as: "test@user.com") }
   end
 
+  test "user_lines gives each user of the database with what they have" do
+    log_upper(Date.new(2026, 11, 16))
+    User.create!(email: "boss@example.com", password: "secret123", admin: true)
+    assert_equal ["  lifter@example.com: 1 splits, 1 workouts, 4 sets", "  boss@example.com (admin): 0 splits, 0 workouts, 0 sets"],
+                 SeedData.user_lines
+  end
+
   test "a dump keeps what the file had and adds what is new; mock workouts are left out" do
     old = log_upper(Date.new(2026, 11, 9))
     SeedData.dump(@path)

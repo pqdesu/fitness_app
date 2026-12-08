@@ -21,3 +21,5 @@ load Rails.root.join("db/seeds/standard.rb")
 if SeedData::PATH.exist?
   puts "Base data: #{SeedData.describe(SeedData.load)}"
 end
+
+puts "Users in the database:", SeedData.user_lines

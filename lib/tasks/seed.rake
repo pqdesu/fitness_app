@@ -23,5 +23,6 @@ namespace :seed do
   desc "Create what db/seeds/data.yml has and the database does not"
   task load: :environment do
     puts "Loaded #{SeedData::PATH.relative_path_from(Rails.root)}: #{SeedData.describe(SeedData.load)}"
+    puts "Users in the database:", SeedData.user_lines
   end
 end
