@@ -29,6 +29,9 @@ en:
       account: "Account"
   actions_menu_helper:
     actions_for: "Actions for %{name}"
+    move_up: "Move up"
+    move_down: "Move down"
+    moves_for: "Move %{name}"
   calendar_helper:
     workouts:
       one: "%{names} workout"

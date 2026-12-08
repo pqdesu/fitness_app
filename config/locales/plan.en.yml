@@ -85,6 +85,8 @@ en:
       drag_hint: "Drag an exercise here, or open one and add a set."
       still_to_do: "Still to do"
       all_in: "Everything planned is in this workout."
+      take_out: "Take out of the workout"
+      add_in: "Add to the workout"
   exercises:
     new:
       title: "New exercise"

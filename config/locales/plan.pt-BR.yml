@@ -85,6 +85,8 @@ pt-BR:
       drag_hint: "Arraste um exercício para cá ou abra um e adicione uma série."
       still_to_do: "Ainda falta"
       all_in: "Tudo o que foi planejado está neste treino."
+      take_out: "Tirar do treino"
+      add_in: "Adicionar ao treino"
   exercises:
     new:
       title: "Novo exercício"

@@ -27,6 +27,23 @@ module ActionsMenuHelper
     end)
   end
 
+  # The moves a row otherwise only gets by dragging, for the keyboard and screen readers: hidden until
+  # Tab reaches them (.visually-hidden-focusable), so a finger sees the row as before. up_path and down_path are
+  # move paths (nil at the ends of the list); the block adds the row's other moves (into or out of a card).
+  def row_moves(name, up_path: nil, down_path: nil, &extra)
+    buttons = { "arrow-up" => [up_path, "move_up"], "arrow-down" => [down_path, "move_down"] }.filter_map do |icon, (path, key)|
+      next unless path
+
+      label = safe_join([icon_tag(icon), t("actions_menu_helper.#{key}")], " ")
+      button_to(path, method: :patch, class: "btn btn-light btn-sm") { label }
+    end
+    buttons << capture(&extra) if extra
+    return if buttons.empty?
+
+    tag.div(safe_join(buttons), class: "row-moves visually-hidden-focusable", role: "group",
+                                aria: { label: t("actions_menu_helper.moves_for", name:) })
+  end
+
   def icon_tag(name)
     tag.i(class: "fa-solid fa-#{name}", aria: { hidden: true })
   end
