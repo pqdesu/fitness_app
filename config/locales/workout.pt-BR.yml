@@ -22,13 +22,12 @@ pt-BR:
     form:
       reps: "Reps"
       reps_placeholder: "reps"
-      rest_min: "Descanso ~min"
       adding: "Adicionando…"
       add_set: "Adicionar série"
       tags: "Etiquetas da nova série"
     rest_alert:
       save_title: "Seu cronômetro de descanso está rodando"
-      save_detail: "Salvar o descanso até agora ou sem descanso nesta série?"
+      save_detail: "Salvar o descanso até agora na última série ou deixá-la sem descanso?"
       save_primary: "Salvar descanso e adicionar"
       save_secondary: "Adicionar sem descanso"
       forgot_rest: "Esqueceu de parar o cronômetro de descanso?"
@@ -40,7 +39,6 @@ pt-BR:
       rest: "Descanso"
       stop_rest: "Parar descanso"
       stop: "Parar"
-      goes_with: "vale para a série %{number}"
       start_rest: "Iniciar descanso"
       start: "Iniciar"
     table:
