@@ -64,11 +64,9 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `cardio-timer`: a Cardio workout has no workout timer, so nothing else ends a cardio timer that was started and forgotten. It runs until Stop, Stop and add, or the throw-away ×, like a rest timer left running, and the leave-page box only asks when leaving by a link.
 
-### Keyboard focus leaves "Add exercises" after a cancelled delete
+### The confirm box restarts a pop-up's focus trap through Bootstrap's private field
 
-- From `exercise-picker-delete`: an admin's × in "Add exercises" opens the confirm box as a second Bootstrap modal, which takes over the focus trap (`confirm_dialog.js` gives it back to nothing). After Cancel the pop-up stays open, but Tab can move focus to the page behind it until the pop-up is closed and opened again. Mouse and touch are not affected.
-
-## Workout page
+- From `picker-focus-after-cancel`: `confirm_dialog.js` switches off the focus trap of a pop-up under the confirm box ("Add exercises") and back on after it through `Modal#_focustrap`, which is not Bootstrap's public API (checked with Bootstrap 5.3.8). If an upgrade renames it, the trap is no longer restarted: while the box is open the focus sits in the pop-up behind it (Escape closes the pop-up instead of the box), and after Cancel Tab can reach the page. Nothing else breaks.
 
 ### An added cardio exercise's page pre-fills less than a planned one's
 
@@ -110,6 +108,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Exercise page
 
+### Keyboard focus leaves "Add exercises" after a cancelled delete
+
+- From `exercise-picker-delete`: an admin's × in "Add exercises" opens the confirm box as a second Bootstrap modal, which takes over the focus trap (`confirm_dialog.js` gives it back to nothing). After Cancel the pop-up stays open, but Tab can move focus to the page behind it until the pop-up is closed and opened again. Mouse and touch are not affected.
+
+## Workout page
+- Fixed on `picker-focus-after-cancel`: the cause was wider. Bootstrap's focus traps share one set of listeners on the page, so opening the confirm box over "Add exercises" left the pop-up's trap listening while the box took the focus: the focus was pulled back behind the box (Escape closed "Add exercises" and left the box open), and after it closed nothing restarted the pop-up's trap. `confirm_dialog.js` now switches the pop-up's trap off before the box opens and on again after it closes, and puts the focus back on what opened the box (the × pressed, or the ⋯ of a menu item that has closed). See [doc/picker-focus-after-cancel.md](../picker-focus-after-cancel.md).
 ### Moving exercises without dragging
 
 - From `exercise-page-features`: the plan on the split page and the workout day's two cards can only be reordered or moved between cards by dragging (the ↑ ↓ arrows were removed by the owner's choice). A keyboard or screen reader cannot do it there. A logged workout keeps Move up / Move down in each row's ⋯ menu. On a workout day's page, a planned exercise leaves the workout only by dragging it back.

@@ -39,6 +39,14 @@ Turbo.config.forms.confirm = (message) => {
   icon.querySelector("i").className = `fa-solid ${look.icon}`
 
   const modal = window.bootstrap.Modal.getOrCreateInstance(element)
+  // What was focused when the box opened (the × pressed), and a pop-up the box opens over ("Add exercises").
+  const opener = document.activeElement
+  const below = [...document.querySelectorAll(".modal.show")].find((other) => other !== element)
+  // That pop-up's focus trap must stand aside while the box is open: left on, it pulls the focus back
+  // to the pop-up as the box takes it, so Escape and Enter reach the pop-up instead of the box.
+  // _focustrap is Bootstrap 5.3's own (private); its traps share one set of listeners on the document.
+  const belowTrap = below && window.bootstrap.Modal.getInstance(below)?._focustrap
+  belowTrap?.deactivate()
 
   return new Promise((resolve) => {
     let accepted = false
@@ -48,6 +56,13 @@ Turbo.config.forms.confirm = (message) => {
     // Bootstrap focuses the box itself, not a button, so a stray Enter deletes nothing.
     element.addEventListener("hidden.bs.modal", () => {
       accept.removeEventListener("click", onAccept)
+      // The pop-up keeps the focus again, and it goes back where it was (the × pressed).
+      if (below?.classList.contains("show")) belowTrap?.activate()
+      if (opener?.isConnected) {
+        opener.focus()
+        // An item of a ⋯ menu is hidden once its menu closed: the ⋯ takes the focus instead.
+        if (document.activeElement !== opener) opener.closest(".dropdown")?.querySelector("[data-bs-toggle=dropdown]")?.focus()
+      }
       resolve(accepted)
     }, { once: true })
 
