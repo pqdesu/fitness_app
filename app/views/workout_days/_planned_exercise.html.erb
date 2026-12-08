@@ -1,6 +1,6 @@
 <%# A planned exercise on a workout day's page. Locals: we (the planned exercise), entry (its logged
-    exercise on the page's date, if it is in the workout, whose equipment it shows), li (the row's attributes), draggable (shows the drag handle), and in_workout, so a
-    row of the workout with no set yet says so and does not look like one still to do. %>
+    exercise on the page's date, if it is in the workout, whose equipment it shows), li (the row's attributes), draggable (shows the drag handle), in_workout, so a
+    row of the workout with no set yet says so and does not look like one still to do, and moves (ActionsMenuHelper#row_moves, what the drag does, for the keyboard). %>
 <%= tag.li(**li) do %>
   <% if draggable %><span class="drag-handle" title="<%= t(local_assigns[:in_workout] ? ".drag_reorder" : ".drag_into") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span><% end %>
   <% entry = local_assigns[:entry] %>
@@ -21,4 +21,5 @@
     <%= link_to edit_exercise_path(we.exercise, workout_day_id: @workout_day.id), class: "btn btn-link btn-sm row-action",
           "aria-label": t(".edit", name: name_text(we.name)), title: t(".edit", name: name_text(we.name)) do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
   <% end %>
+  <%= local_assigns[:moves] %>
 <% end %>

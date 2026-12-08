@@ -41,15 +41,23 @@
           <%= exercise_picker_button "btn-primary btn-sm" %>
         </div>
         <%= tag.ul class: "list-rows day-in-workout", data: { controller: "sortable", sortable_group_value: "day" } do %>
-          <% @in_workout.each do |entry, planned| %>
+          <% @in_workout.each_with_index do |(entry, planned), i| %>
             <% li = { class: class_names("just-moved": flash[:moved] == entry.id),
                       data: { sortable_url: move_workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date) } } %>
             <% remove_confirm = t(".remove_confirm", name: name_text(entry.name)) %>
+            <%# What the drag does, for the keyboard: up, down and, for a planned row, back to "Still to do" (ActionsMenuHelper#row_moves). %>
+            <% move = ->(to) { move_workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date, to:) } %>
+            <% up = move.("up") if i.positive? %>
+            <% down = move.("down") if i < @in_workout.size - 1 %>
             <% if planned %>
               <%# Dragged back to "Still to do" it leaves the workout and stays on the plan. %>
               <% li[:data].merge!(sortable_into_url: workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), sortable_into_method: "delete",
                                   sortable_confirm: (remove_confirm if entry.workout_sets.any?)) %>
-              <%= render "planned_exercise", we: planned, entry:, li:, draggable: true, in_workout: true %>
+              <% moves = row_moves(name_text(entry.name), up_path: up, down_path: down) do %>
+                <%= button_to workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), method: :delete, class: "btn btn-light btn-sm",
+                      form: { data: ({ turbo_confirm: remove_confirm } if entry.workout_sets.any?) } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i> <%= t(".take_out") %><% end %>
+              <% end %>
+              <%= render "planned_exercise", we: planned, entry:, li:, draggable: true, in_workout: true, moves: %>
             <% else %>
               <%# Added while training, not planned: removing one takes it out of this workout, and it is gone. It cannot go to the plan's block. %>
               <%= tag.li(**li) do %>
@@ -63,6 +71,7 @@
                 <%= button_to workout_log_exercise_path(entry, workout_day_id: @workout_day.id, date: @date), method: :delete,
                       class: "btn btn-link btn-sm text-danger row-action", "aria-label": t(".remove_from_workout", name: name_text(entry.name)), title: t(".remove_from_workout", name: name_text(entry.name)),
                       form: { data: ({ turbo_confirm: remove_confirm } if entry.workout_sets.any?) } do %><i class="fa-solid fa-xmark" aria-hidden="true"></i><% end %>
+                <%= row_moves name_text(entry.name), up_path: up, down_path: down %>
               <% end %>
             <% end %>
           <% end %>
@@ -75,8 +84,15 @@
       <div class="card-header"><h2><%= t(".still_to_do") %> <span class="text-muted fw-normal">· <%= @to_do.size %></span></h2></div>
       <%= tag.ul class: "list-rows day-to-do", data: ({ controller: "sortable", sortable_group_value: "day", sortable_sort_value: false } unless upcoming) do %>
         <% @to_do.each do |we| %>
-          <% li = upcoming ? {} : { data: { sortable_into_url: workout_day_workout_log_exercises_path(@workout_day, date: @date, workout_exercise_id: we.id), sortable_into_method: "post" } } %>
-          <%= render "planned_exercise", we:, li:, draggable: !upcoming %>
+          <% add_path = workout_day_workout_log_exercises_path(@workout_day, date: @date, workout_exercise_id: we.id) %>
+          <% li = upcoming ? {} : { data: { sortable_into_url: add_path, sortable_into_method: "post" } } %>
+          <%# Dragging it in, for the keyboard: it joins the workout last. %>
+          <% unless upcoming %>
+            <% moves = row_moves(name_text(we.name)) do %>
+              <%= button_to add_path, class: "btn btn-light btn-sm", form: { data: { alert_when_paused: "add" } } do %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_in") %><% end %>
+            <% end %>
+          <% end %>
+          <%= render "planned_exercise", we:, li:, draggable: !upcoming, moves: %>
         <% end %>
         <% if @to_do.empty? %><li class="day-hint text-muted small"><%= t(".all_in") %></li><% end %>
       <% end %>

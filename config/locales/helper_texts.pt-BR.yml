@@ -29,6 +29,9 @@ pt-BR:
       account: "Conta"
   actions_menu_helper:
     actions_for: "Ações de %{name}"
+    move_up: "Mover para cima"
+    move_down: "Mover para baixo"
+    moves_for: "Mover %{name}"
   calendar_helper:
     workouts:
       one: "treino %{names}"
