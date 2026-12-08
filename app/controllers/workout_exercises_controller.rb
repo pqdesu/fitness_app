@@ -44,17 +44,18 @@ class WorkoutExercisesController < ApplicationController
     end
   end
 
-  # Changes the equipment used for this exercise. Sets already recorded on the page's date were
-  # done on the equipment being chosen now, so that entry follows; other workouts keep theirs.
+  # Changes the equipment used for this exercise on the page's date only, logging the workout with it
+  # if it has nothing yet (owner, 2026-12-08). The plan keeps its own: Edit exercise changes that.
   def update
     date = logging_date(@workout_exercise.workout_day)
-    if @workout_exercise.update(equipment_params)
-      @workout_exercise.entry_on(date)&.update(equipment_params)
-      redirect_to workout_exercise_path(@workout_exercise, date:), notice: t("flash.workout_exercises.update.saved")
-    else
-      redirect_to workout_exercise_path(@workout_exercise, date:),
-                  alert: t("flash.workout_exercises.update.not_saved", error: errors_of(@workout_exercise))
+    entry = nil
+    saved = WorkoutLog.transaction do
+      entry = @workout_exercise.entry_on!(date)
+      entry.update(equipment_params) || raise(ActiveRecord::Rollback) # a refused save logs nothing
     end
+    equipment_saved(date, saved ? nil : entry)
+  rescue ActiveRecord::RecordInvalid => e # a day still to come cannot be logged
+    equipment_saved(date, e.record)
   end
 
   # Moves an exercise to where it was dropped in the day's plan (split page); the workout day follows it.
@@ -88,6 +89,16 @@ class WorkoutExercisesController < ApplicationController
 
   def set_workout_exercise
     @workout_exercise = current_user.workout_exercises.find(params[:id])
+  end
+
+  # Back to the exercise page, saying the equipment was saved, or why not (refused: the record refused).
+  def equipment_saved(date, refused)
+    message = if refused
+      { alert: t("flash.workout_exercises.update.not_saved", error: errors_of(refused)) }
+    else
+      { notice: t("flash.workout_exercises.update.saved") }
+    end
+    redirect_to workout_exercise_path(@workout_exercise, date:), **message
   end
 
   def equipment_params

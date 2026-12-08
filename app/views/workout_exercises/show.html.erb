@@ -22,7 +22,7 @@
 <div class="page-header">
   <div>
     <h1><%= name_text(lift.name) %></h1>
-    <p class="row-meta text-muted mb-0"><%= equipment_chip(lift) %><% if lift.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
+    <p class="row-meta text-muted mb-0"><%= equipment_chip(@entry || lift) %><% if lift.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
   </div>
   <%# The exercise itself (name, one-sided) is edited from here, coming back to this page. %>
   <% if lift.exercise %>
@@ -94,7 +94,8 @@
       </div>
     <% end %>
 
-    <% unless cardio %>
+    <%# Nothing is logged on a day still to come, so it has no equipment to choose. %>
+    <% unless cardio || upcoming %>
     <%# One row, "Equipment · Dumbbell", that opens the form: the choice is rarely changed. %>
     <% equipment_open = lift.errors.any? %>
     <div class="card">
@@ -102,13 +103,14 @@
         <button type="button" class="choice-summary" data-bs-toggle="collapse" data-bs-target="#equipment-form"
                 aria-expanded="<%= equipment_open %>" aria-controls="equipment-form">
           <span class="form-label mb-0"><%= t(".equipment") %></span>
-          <% equipment = equipment_text(lift) %>
+          <% equipment = equipment_text(@entry || lift) %>
           <span class="<%= class_names("choice-current", "is-unset": equipment.blank?) %>"><%= equipment.presence || t(".not_set") %></span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         <div class="<%= class_names("collapse", show: equipment_open) %>" id="equipment-form">
-          <%# A planned exercise's equipment also follows onto its day's entry (WorkoutExercisesController#update); an added one's is its own. %>
-          <%= form_with model: lift, url: (@workout_exercise ? workout_exercise_path(@workout_exercise, date: @date) : workout_log_exercise_path(@entry)), class: "inline-form mt-3" do |f| %>
+          <%# The day's equipment only, the plan keeps its own (WorkoutExercisesController#update, owner 2026-12-08).
+              The planned page still sends workout_exercise[...], to its own route. %>
+          <%= form_with model: @entry || lift, scope: lift.model_name.param_key, url: (@workout_exercise ? workout_exercise_path(@workout_exercise, date: @date) : workout_log_exercise_path(@entry)), class: "inline-form mt-3" do |f| %>
             <%= render "shared/equipment_fields", f: f, hide_label: true %>
             <%= f.submit t(".save_equipment"), class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: t(".saving") } %>
           <% end %>

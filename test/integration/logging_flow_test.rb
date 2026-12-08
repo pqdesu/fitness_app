@@ -183,11 +183,11 @@ class LoggingFlowTest < FlowTest
     assert_match "Machine brand is too long", flash[:alert]
     patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "machine", machine_brand: "Acme" } }
     assert_redirected_to exercise_page.(planned)
-    assert_equal "Machine · Acme", planned.reload.equipment_label
-    # the sets already recorded today were done on it, so today's entry follows
+    # it is today's equipment only: the plan keeps its own (owner, 2026-12-08)
     assert_equal "Machine · Acme", entry.reload.equipment_label
+    assert_nil planned.reload.equipment
     patch workout_exercise_path(planned), params: { workout_exercise: { equipment: "free_weights" } }
-    assert_nil planned.reload.machine_brand
+    assert_nil entry.reload.machine_brand
     assert_equal "Free weights", entry.reload.equipment_label
 
     get workout_day_path(day)
