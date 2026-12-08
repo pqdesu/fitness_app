@@ -1,8 +1,5 @@
 # Issues
 
-### Exercises
-
-- When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
 # Potential issues
 
 Risks a branch knowingly left behind: not seen as a bug yet, but they could become one. Each says which branch it comes from. When one is seen for real it moves up to the open issues; when it is fixed it moves to "Issues resolved".
@@ -58,6 +55,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `home-page-minimalism`: Home's Recent workouts lists the last 3 workouts with a set or a cardio row (`WorkoutLog.with_entries`). A workout with only its timer, or with exercises but no sets, is not there; it is in History ("Timer only", "Nothing logged"). Someone who started the timer and expects to find the workout on Home has to go to History.
 
 ## Exercise page
+
+### Saving equipment while the timer is paused does not ask
+
+- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
 
 ### Rests shift once, on the first deploy
 
@@ -358,6 +359,15 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### Exercises
+  - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
+- Fixed on `equipment-for-the-day` (owner, 2026-12-08: "I want to only change the equipment globally only when I chaneg on the split pages but for during the workout day I want to only change for the day"):
+  - Edit exercise (the pencil) is the one global change: the exercise and the user's own plans with it, never logged workouts (`ExercisesController#follow_equipment_on_own_plans`, unchanged). The split page has no equipment editor of its own (owner: Edit exercise only).
+  - A planned exercise's page (from a workout day) now saves the equipment on that day's logged exercise only (`WorkoutExercisesController#update` through `WorkoutExercise#entry_on!`); the plan keeps its own, so next week starts from the plan again. With nothing logged yet the save logs the workout with that exercise (owner: "Save it, log workout"); a refused save logs nothing.
+  - The exercise page and the workout day's row show that day's equipment; a day still to come has no Equipment card.
+  - An exercise added while training already saved on its own entry only (`WorkoutLogExercisesController#update`).
+  - The two screenshots show the equipment form from before 2026-12-02 (Bodyweight pill, "Free weight" dropdown), since replaced.
 
 ### Timer
   - The rest timer currently reloads the whole page, which when adding the weight reloads it and resets the input. I want the start timer and stop timer for rest to no do that.

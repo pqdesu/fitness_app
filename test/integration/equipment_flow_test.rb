@@ -38,6 +38,8 @@ class EquipmentFlowTest < FlowTest
     day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: Date.current.wday)
     planned = day.workout_exercises.create!(exercise: @bench)
     page = workout_exercise_path(planned, date: Date.current)
+    # what the page saves: that day's lift, not the plan (owner, 2026-12-08)
+    today = -> { planned.entry_on(Date.current) }
 
     get page
     # equipment is optional (owner, 2026-12-02): Not set is the first pill, and the one a lift starts with
@@ -64,24 +66,26 @@ class EquipmentFlowTest < FlowTest
     assert_select "fieldset.is-folded legend.visually-hidden", 3
 
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "Dumbbell" } }
-    assert_equal "Dumbbell", planned.reload.equipment_label
+    assert_equal "Dumbbell", today.call.equipment_label
     get page
     assert_select "[data-reveal-value=free_weights] .choice-current", "Dumbbell"
     patch page, params: { workout_exercise: { equipment: "machine", machine_type: "Plate loaded", equipment_name: "Pec Deck", machine_brand: "MTorture" } }
-    assert_equal "Plate loaded Pec Deck · MTorture", planned.reload.equipment_label
-    # the first set's entry takes the plan's equipment
+    assert_equal "Plate loaded Pec Deck · MTorture", today.call.equipment_label
+    # the first set joins that lift and keeps its equipment; the plan keeps its own
     post workout_exercise_workout_sets_path(planned, date: Date.current), params: { workout_set: { reps_completed: 8, weight_used: 40 } }
-    assert_equal "Plate loaded Pec Deck · MTorture", planned.entry_on(Date.current).equipment_label
+    assert_equal "Plate loaded Pec Deck · MTorture", today.call.equipment_label
+    assert_equal 1, today.call.workout_sets.count
+    assert_nil planned.reload.equipment
 
     # free weights again keep no machine detail
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "" } }
-    assert_equal [nil, nil, nil, "Free weights"], planned.reload.then { |p| [p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
+    assert_equal [nil, nil, nil, "Free weights"], today.call.then { |p| [p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
     # a machine needs no brand (owner, 2026-12-02)
     patch page, params: { workout_exercise: { equipment: "machine", machine_type: "Plate loaded", equipment_name: "Incline press", machine_brand: "" } }
-    assert_equal "Plate loaded Incline press", planned.reload.equipment_label
+    assert_equal "Plate loaded Incline press", today.call.equipment_label
     # Not set keeps nothing, and the lift shows no equipment chip
     patch page, params: { workout_exercise: { equipment: "", machine_type: "Plate loaded" } }
-    assert_equal [nil, nil, nil, nil, nil], planned.reload.then { |p| [p.equipment, p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
+    assert_equal [nil, nil, nil, nil, nil], today.call.then { |p| [p.equipment, p.equipment_name, p.machine_type, p.machine_brand, p.equipment_label] }
     get page
     assert_select ".page-header .chip", 0
     assert_select "input[type=radio][name='workout_exercise[equipment]'][value=''][checked]", 1
@@ -91,7 +95,7 @@ class EquipmentFlowTest < FlowTest
     @dumbbell.destroy!
     get page
     assert_select "input[type=radio][name='workout_exercise[equipment_name]'][value=Dumbbell][checked]", 1
-    assert_equal "Dumbbell", planned.reload.equipment_label
+    assert_equal "Dumbbell", today.call.equipment_label
   end
 
   test "a new exercise sets the equipment its lifts start with, and can be unilateral" do
@@ -115,15 +119,16 @@ class EquipmentFlowTest < FlowTest
     planned = day.workout_exercises.find_by!(exercise:)
     assert_equal "Plate loaded Pec Deck · MTorture", planned.equipment_label
 
-    # the lift can change it; the exercise keeps what new lifts start with
+    # the day's lift can change it; the plan and the exercise keep what new lifts start with
     patch workout_exercise_path(planned, date: Date.current), params: { workout_exercise: { equipment: "free_weights" } }
-    assert_equal "Free weights", planned.reload.equipment_label
+    assert_equal "Free weights", planned.entry_on(Date.current).equipment_label
+    assert_equal "Plate loaded Pec Deck · MTorture", planned.reload.equipment_label
     assert_equal "Plate loaded Pec Deck · MTorture", exercise.reload.equipment_label
 
     # added to a workout while training, it starts with the exercise's equipment too
     other = @user.splits.create!(name: "Other").workout_days.create!(day: "Upper", weekday: Date.current.wday)
     post workout_day_workout_log_exercises_path(other, date: Date.current), params: { exercise_ids: [exercise.id] }
-    assert_equal "Plate loaded Pec Deck · MTorture", @user.workout_log_exercises.find_by!(exercise:).equipment_label
+    assert_equal "Plate loaded Pec Deck · MTorture", other.log_on(Date.current).workout_log_exercises.find_by!(exercise:).equipment_label
 
     # unilateral is a pill beside the equipment on the exercise's page and the workout's (owner, 2026-12-01)
     get workout_exercise_path(planned, date: Date.current)
@@ -161,11 +166,54 @@ class EquipmentFlowTest < FlowTest
 
     patch page, params: { workout_exercise: { equipment: "free_weights", equipment_name: "Dumbbell", free_weight_machine: "Squat rack" } }
     assert_equal ["Dumbbell", "Squat rack", "Dumbbell · Squat rack"],
-                 planned.reload.then { |p| [p.equipment_name, p.free_weight_machine, p.equipment_label] }
+                 planned.entry_on(Date.current).then { |p| [p.equipment_name, p.free_weight_machine, p.equipment_label] }
     get page
     assert_select "[data-reveal-value=free_weights] input[value='Squat rack'][checked]", 1
 
     patch page, params: { workout_exercise: { equipment: "machine", machine_brand: "Acme" } }
-    assert_nil planned.reload.free_weight_machine
+    assert_nil planned.entry_on(Date.current).free_weight_machine
+  end
+
+  # A change made during a workout is that day's only (owner, 2026-12-08): "I want to only change the equipment
+  # globally only when I change on the split pages but for during the workout day I want to only change for the day".
+  # The plan's equipment changes through Edit exercise.
+  test "equipment changed on a workout day's exercise stays on that day, and logs the workout if it had nothing" do
+    sign_in @user
+    split = @user.splits.create!(name: "PPL")
+    day = split.workout_days.create!(day: "Push", weekday: Date.current.wday)
+    planned = day.workout_exercises.create!(exercise: @bench, equipment: "machine", machine_brand: "Bull")
+    page = workout_exercise_path(planned, date: Date.current)
+
+    # a refused save logs nothing
+    patch page, params: { workout_exercise: { equipment: "machine", machine_brand: "x" * 61 } }
+    assert_match "Machine brand is too long", flash[:alert]
+    assert_nil day.log_on(Date.current)
+
+    # no set yet: the workout is logged with this exercise, on the new equipment; the plan keeps Bull
+    patch page, params: { workout_exercise: { equipment: "machine", machine_brand: "Life Fitness" } }
+    assert_redirected_to page
+    assert_equal "Machine · Life Fitness", planned.entry_on(Date.current).equipment_label
+    assert_equal "Machine · Bull", planned.reload.equipment_label
+    get page
+    assert_select ".page-header .chip", "Machine · Life Fitness"
+    assert_select ".choice-summary .choice-current", "Machine · Life Fitness"
+    get workout_day_path(day, date: Date.current)
+    assert_select ".list-rows .chip", "Machine · Life Fitness"
+    get split_path(split)
+    assert_select "#day-#{day.id} .chip", "Machine · Bull"
+
+    # another day of the workout starts from the plan again
+    last_week = Date.current - 7
+    get workout_exercise_path(planned, date: last_week)
+    assert_select ".page-header .chip", "Machine · Bull"
+
+    # a day still to come logs nothing and has no equipment to choose
+    tomorrow = Date.current + 1
+    get workout_exercise_path(planned, date: tomorrow)
+    assert_select "#equipment-form", 0
+    patch workout_exercise_path(planned, date: tomorrow), params: { workout_exercise: { equipment: "free_weights" } }
+    assert_match "Equipment not saved", flash[:alert]
+    assert_nil day.log_on(tomorrow)
+    assert_equal "Machine · Bull", planned.reload.equipment_label
   end
 end
