@@ -169,7 +169,7 @@ Not verified:
 
 The development data used for the check was put back. Monday's logged exercises and the Upper plan now have their `position` numbered, in the same order as before.
 
-## 8. Every file changed (16)
+## 8. Every file changed (17)
 
 - **Code:**
   - `app/helpers/actions_menu_helper.rb`: `row_moves`.
