@@ -1,12 +1,16 @@
-<%# The heaviest set of each exercise of a logged workout. Locals: lifts (logged exercises), list_class. %>
+<%# The heaviest set of each exercise of a logged workout, each one a link to its exercise page (owner, 2026-12-08).
+    Locals: lifts (logged exercises), list_class. %>
 <ul class="list-rows <%= list_class %>">
   <% lifts.each do |lift| %>
     <% top = lift.top_set %>
     <li>
-      <span class="row-title"><%= name_text(lift.name) %></span>
-      <span class="top-set">
-        <% if lift.cardio_entries.any? %><%= entry_done(lift) %><% elsif top %><%= weight_and_reps(top) %><% else %><span class="text-muted"><%= t(".no_sets") %></span><% end %>
-      </span>
+      <%= link_to workout_log_exercise_path(lift, from: "dashboard"), class: "row-link" do %>
+        <span class="row-title me-auto"><%= name_text(lift.name) %></span>
+        <span class="top-set">
+          <% if lift.cardio_entries.any? %><%= entry_done(lift) %><% elsif top %><%= weight_and_reps(top) %><% else %><span class="text-muted"><%= t(".no_sets") %></span><% end %>
+        </span>
+        <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
+      <% end %>
     </li>
   <% end %>
 </ul>

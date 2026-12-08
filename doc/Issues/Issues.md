@@ -1,13 +1,5 @@
 # Issues
 
-### Workout
-
-- When adding the weight for an exercise form the plan it opens the page for the exercise but when adding/editing the exercise that I add on topof the exercises already set for the workout it send the user to the workout page with the retractable exercise logs. Images: 
-  - doc/Features/Pics/Screenshot 2026-12-08 142939.png
-  - doc/Features/Pics/Screenshot 2026-12-08 142944.png
-  - doc/Features/Pics/Screenshot 2026-12-08 142949.png
-- I want whether is a exercises added or already set for the day to open the exercise page the same page as when opening a already set exercise. I don't want the retractable pages anymore, 1 page per exercise so it is easier to maintain. The workout page should be a list of the exercises and then each exercise we can edit and add weight.
-
 ### Exercises
 
 - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
@@ -215,6 +207,24 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-equipment-chips`: the chip line under each exercise name was checked at 390 px and 1280 px on a mock-up with the app's stylesheet, not on the signed-in split page, workout day, logged workout or exercise page, nor on a phone or in Portuguese.
 
+## Workout page
+
+### The one-exercise-page flow not tried on a real phone
+
+- From `exercise-page-everywhere`: the new list rows (tap, the ⋯ menu, drag and drop) and the exercise page of an added exercise were checked in headless Chrome at 390 px (no horizontal overflow, a tap on an added row landed on its page), not on a real phone. Dragging rows by touch is not verified.
+
+### Old Edit links of a logged exercise now give a 404
+
+- From `exercise-page-everywhere`: `/workout_log_exercises/:id/edit` no longer exists (the exercise page replaces it), so a bookmark or an open tab on it shows "not found".
+
+### An added exercise's page pre-fills less than a planned one's
+
+- From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only, where a planned one looks back through earlier days. An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
+
+### Logged workout rows no longer show the top set
+
+- From `exercise-page-everywhere`: a row of a logged workout shows the exercise, its equipment and whether it has sets, not its heaviest set; the numbers are one tap away on the exercise page.
+
 ## Language
 
 ### Names typed in "Add exercises" have no Portuguese name
@@ -376,6 +386,18 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
   - Home says Continue once today's workout is logged (its timer started or an exercise added).
   - The standard catalogue (`db/seeds/standard.rb`: Warm-up, Superset, 1 Partial, 2 Partials, Assisted, Drop set; Dumbbell, Kettlebell, Barbell, Straight Bar, W Bar, EZ bar, Weight plate; Plate loaded, Pin loaded, Cable; the machines and the 18 starter exercises) is created on every Heroku deploy by `bin/rails seed:standard`.
   - An exercise's Unilateral is changed from the workout (pencil on every workout row and on the exercise page, "Edit exercise" in a logged workout card's ⋯ menu, each returning there) and shows as a pill.
+
+### Workout
+
+- When adding the weight for an exercise form the plan it opens the page for the exercise but when adding/editing the exercise that I add on topof the exercises already set for the workout it send the user to the workout page with the retractable exercise logs. Images: 
+  - doc/Features/Pics/Screenshot 2026-12-08 142939.png
+  - doc/Features/Pics/Screenshot 2026-12-08 142944.png
+  - doc/Features/Pics/Screenshot 2026-12-08 142949.png
+- I want whether is a exercises added or already set for the day to open the exercise page the same page as when opening a already set exercise. I don't want the retractable pages anymore, 1 page per exercise so it is easier to maintain. The workout page should be a list of the exercises and then each exercise we can edit and add weight.
+- Fixed on `exercise-page-everywhere`:
+  - An exercise added while training has its own exercise page (`/workout_log_exercises/:id`), the same template as a planned one's, so a workout day's row, a logged workout's row and Home's Today box all open the same page. The separate Edit page is gone.
+  - Saving a set, a note or the equipment, the rest timer and the cardio rows come back to that page.
+  - A logged workout's page is a plain list of its exercises (no folding cards); each row opens its exercise page.
 
 ## Language
 

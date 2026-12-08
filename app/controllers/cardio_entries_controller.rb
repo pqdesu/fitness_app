@@ -1,10 +1,10 @@
 # A cardio exercise's rows: incline, speed and time. They are added, corrected and deleted the way
-# sets are (WorkoutSetsController), from a planned exercise's page or a logged workout's page.
+# sets are (WorkoutSetsController), from an exercise's page, planned or added.
 class CardioEntriesController < ApplicationController
   include LoggingDate
 
   # From an exercise of a workout day the row goes into that workout's session of the page's date,
-  # created with its first row (WorkoutExercise#entry_on!); from a logged workout, into that entry.
+  # created with its first row (WorkoutExercise#entry_on!); from an added exercise's page, into that entry.
   def create
     cardio_entry = nil
     back = nil
@@ -17,7 +17,7 @@ class CardioEntriesController < ApplicationController
         entry = planned.entry_on!(date)
       else
         entry = current_user.workout_log_exercises.find(params[:workout_log_exercise_id])
-        back = workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
+        back = entry_page(entry)
       end
 
       # Adding while the cardio timer runs stops it: the row takes its time unless one was typed.
@@ -65,13 +65,12 @@ class CardioEntriesController < ApplicationController
   def name_of(cardio_entry) = "#{helpers.name_text(cardio_entry.workout_log_exercise.name)} #{cardio_entry.entry_number}"
 
   # The exercise page sends its workout_exercise_id (see cardio_entries/_entry); otherwise it was
-  # the logged workout page.
+  # an added exercise's own page.
   def page_of(cardio_entry)
     planned = current_user.workout_exercises.find_by(id: params[:workout_exercise_id]) if params[:workout_exercise_id].present?
     return workout_exercise_path(planned, date: text_param(:date).presence) if planned
 
-    entry = cardio_entry.workout_log_exercise
-    workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
+    entry_page(cardio_entry.workout_log_exercise)
   end
 
   # The time comes as minutes and seconds; both empty is no time, which the row refuses.

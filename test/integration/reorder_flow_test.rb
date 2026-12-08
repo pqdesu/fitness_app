@@ -35,8 +35,8 @@ class ReorderFlowTest < FlowTest
     log = @user.workout_logs.create!(workout: "Push", workout_day: @day, date: Date.current)
     bench, squat, deadlift = @planned.map { |planned| log.workout_log_exercises.create!(workout_exercise: planned) }
     get workout_log_path(log)
-    assert_equal ["Bench press", "Squat", "Deadlift"], css_select(".entry-card h2").map(&:text)
-    # each card is dragged by its handle
+    assert_equal ["Bench press", "Squat", "Deadlift"], css_select("[data-controller=sortable] .row-title").map(&:text)
+    # each row is dragged by its handle
     assert_select "[data-controller=sortable] > #entry-#{squat.id}[data-sortable-url=?] .drag-handle", move_workout_log_exercise_path(squat), 1
     # and Move up / Move down stay in each exercise's ⋯ menu; the first has no Move up, the last no Move down
     assert_select "#entry-#{bench.id} .actions-menu form[action=?]", move_workout_log_exercise_path(bench, to: "up"), 0
@@ -49,7 +49,7 @@ class ReorderFlowTest < FlowTest
     patch move_workout_log_exercise_path(bench, to: "down")
 
     get workout_log_path(log)
-    assert_equal ["Deadlift", "Squat", "Bench press"], css_select(".entry-card h2").map(&:text)
+    assert_equal ["Deadlift", "Squat", "Bench press"], css_select("[data-controller=sortable] .row-title").map(&:text)
     get split_path(@day.split)
     assert_equal ["Bench press", "Squat", "Deadlift"], css_select("#day-#{@day.id} .row-title").map(&:text)
     # the workout day's page shows that workout in its own order
@@ -82,9 +82,9 @@ class ReorderFlowTest < FlowTest
                     move_workout_log_exercise_path(bulgarian_entry, workout_day_id: @day.id, date:), 1
       assert_select ".day-in-workout li[data-sortable-url=?] .drag-handle", move_workout_log_exercise_path(squat_entry, workout_day_id: @day.id, date:), 1
       assert_select ".day-to-do li[data-sortable-into-url] .drag-handle", 2
-      # a planned exercise in the workout still opens its page; an added one its workout
+      # a planned exercise in the workout opens its page, and so does an added one (the same page)
       assert_select ".day-in-workout a.row-link[href=?]", workout_exercise_path(squat, date:)
-      assert_select ".day-in-workout a.row-link[href=?]", workout_log_path(log, anchor: "entry-#{bulgarian_entry.id}")
+      assert_select ".day-in-workout a.row-link[href=?]", workout_log_exercise_path(bulgarian_entry)
 
       # Bulgarian split squat was done before Squat
       patch move_workout_log_exercise_path(bulgarian_entry, workout_day_id: @day.id, date:, to: 1)
@@ -95,7 +95,7 @@ class ReorderFlowTest < FlowTest
 
       # the logged workout has the same order; the plan keeps its own
       get workout_log_path(log)
-      assert_equal ["Bulgarian split squat", "Squat"], css_select(".entry-card h2").map(&:text)
+      assert_equal ["Bulgarian split squat", "Squat"], css_select("[data-controller=sortable] .row-title").map(&:text)
       get split_path(@day.split)
       assert_equal ["Bench press", "Squat", "Deadlift"], css_select("#day-#{@day.id} .row-title").map(&:text)
 
@@ -209,7 +209,7 @@ class ReorderFlowTest < FlowTest
     log = @user.workout_logs.sole
     post workout_log_workout_log_exercises_path(log), params: { exercise_ids: [row.id] }
     get workout_log_path(log)
-    assert_equal ["Squat", "Bench press", "Row"], css_select(".entry-card h2").map(&:text)
+    assert_equal ["Squat", "Bench press", "Row"], css_select("[data-controller=sortable] .row-title").map(&:text)
   end
 
   test "another user's exercises cannot be moved" do

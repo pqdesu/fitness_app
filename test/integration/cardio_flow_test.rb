@@ -82,33 +82,36 @@ class CardioFlowTest < FlowTest
     assert_equal 0, @user.workout_logs.count
   end
 
-  test "on a logged workout cardio rows are added, corrected and deleted" do
+  test "on a logged exercise's page cardio rows are added, corrected and deleted" do
     sign_in @user
     log = @user.workout_logs.create!(workout: "Push", date: Date.current)
     bench = log.workout_log_exercises.create!(exercise: @bench)
     treadmill = log.workout_log_exercises.create!(exercise: @treadmill)
-    page = workout_log_path(log, anchor: "entry-#{treadmill.id}")
+    page = workout_log_exercise_path(treadmill)
 
-    get workout_log_path(log)
-    # the treadmill's card has the cardio form, the bench press's the set form
-    assert_select "#entry-#{treadmill.id} input[name='cardio_entry[minutes]']"
-    assert_select "#entry-#{treadmill.id} [name='workout_set[reps_completed]']", 0
-    assert_select "#entry-#{bench.id} [name='workout_set[reps_completed]']"
-    assert_select "#entry-#{bench.id} input[name='cardio_entry[minutes]']", 0
+    # the treadmill's page has the cardio form, the bench press's the set form
+    get page
+    assert_select "input[name='cardio_entry[minutes]']"
+    assert_select "[name='workout_set[reps_completed]']", 0
+    get workout_log_exercise_path(bench)
+    assert_select "[name='workout_set[reps_completed]']"
+    assert_select "input[name='cardio_entry[minutes]']", 0
 
     post workout_log_exercise_cardio_entries_path(treadmill), params: { cardio_entry: { incline: "8", speed: "5.5", minutes: "30", seconds: "0" } }
     assert_redirected_to page
     follow_redirect!
-    assert_select "#entry-#{treadmill.id} table.cardio-table td", text: "30:00"
-    assert_select "#entry-#{treadmill.id} .chip", text: "30 min"
+    assert_select "table.cardio-table td", text: "30:00"
     row = treadmill.cardio_entries.sole
+    # the workout's list says its time
+    get workout_log_path(log)
+    assert_select "#entry-#{treadmill.id} .chip", text: "30 min"
 
     # corrected in place
     patch cardio_entry_path(row), params: { cardio_entry: { incline: "10", speed: "5.5", minutes: "32", seconds: "15" } }
     assert_redirected_to page
     follow_redirect!
-    assert_select "#entry-#{treadmill.id} table.cardio-table td", text: "10 %"
-    assert_select "#entry-#{treadmill.id} table.cardio-table td", text: "32:15"
+    assert_select "table.cardio-table td", text: "10 %"
+    assert_select "table.cardio-table td", text: "32:15"
 
     # no one else's rows (a 404 does not persist the test session, so sign in before each request)
     sign_in @admin
@@ -122,16 +125,16 @@ class CardioFlowTest < FlowTest
     assert_response :not_found
     assert_equal 1935, row.reload.duration_seconds
 
-    # its Edit (the card's ⋯ menu) keeps the note, with no equipment to choose
+    # its page keeps the note, with no equipment to choose
     sign_in @user
-    get edit_workout_log_exercise_path(treadmill)
+    get page
     assert_select "textarea[name='workout_log_exercise[notes]']"
     assert_select "[name='workout_log_exercise[equipment]']", 0
 
     delete cardio_entry_path(row)
     assert_redirected_to page
     follow_redirect!
-    assert_select "#entry-#{treadmill.id} table.cardio-table", 0
+    assert_select "table.cardio-table", 0
   end
 
   # A workout with its exercises (name => sets of [reps, weight]) and cardio (name => rows of seconds).
@@ -297,18 +300,16 @@ class CardioFlowTest < FlowTest
     assert_nil entry.reload.rest_started_at
   end
 
-  test "a Cardio workout opens its first exercise, and a timed cardio exercise stays open" do
+  test "a Cardio workout is a list of its cardio exercises, each opening its own page with its timer" do
     sign_in @user
     log = @user.workout_logs.create!(workout: WorkoutLog::CARDIO, date: Date.current)
     first = log.workout_log_exercises.create!(exercise: @treadmill)
     second = log.workout_log_exercises.create!(exercise: Exercise.create!(name: "Rower", muscle_group: "Cardio"))
     get workout_log_path(log)
-    assert_select "#entry-#{first.id}-sets.show"
-    assert_select "#entry-#{second.id}-sets.show", 0
-
-    second.update!(rest_started_at: Time.current)
-    get workout_log_path(log)
-    assert_select "#entry-#{second.id}-sets.show"
+    [first, second].each { |entry| assert_select "#entry-#{entry.id} a.row-link[href=?]", workout_log_exercise_path(entry) }
+    assert_select ".collapse[id^=entry-]", 0
+    get workout_log_exercise_path(first)
+    assert_select "form[action^=?] button", workout_log_exercise_rest_path(first), /Start cardio timer/
   end
 
   test "a time typed over the timer's is the one saved, and the timer can be thrown away" do
@@ -349,13 +350,15 @@ class CardioFlowTest < FlowTest
 
     get workout_log_path(log)
     assert_select ".timer-card", 0
-    assert_select "form[action='#{workout_log_exercise_rest_path(entry)}'] button", /Start cardio timer/
+    get workout_log_exercise_path(entry)
+    assert_select "form[action^='#{workout_log_exercise_rest_path(entry)}'] button", /Start cardio timer/
 
     # other workouts keep theirs
     lifting = @day.workout_logs.create!(date: Date.current)
-    lifting.workout_log_exercises.create!(exercise: @treadmill)
+    lifted = lifting.workout_log_exercises.create!(exercise: @treadmill)
     get workout_log_path(lifting)
     assert_select ".timer-card"
+    get workout_log_exercise_path(lifted)
     assert_select ".cardio-timer"
   end
 

@@ -23,7 +23,7 @@ class NavigationFlowTest < FlowTest
       edit_workout_day_path(day) => split_path(split, anchor: "day-#{day.id}"),
       workout_exercise_path(planned) => workout_day_path(day, date: Date.current),
       workout_log_path(log) => workout_day_path(day, date: log.date),
-      edit_workout_log_exercise_path(entry) => workout_log_path(log)
+      workout_log_exercise_path(entry) => workout_day_path(day, date: log.date)
     }.each do |path, parent|
       get path
       assert_response :success, "#{path} failed"
@@ -230,18 +230,19 @@ class NavigationFlowTest < FlowTest
     # its own forms post without from=; the page they came from carries it back
     patch workout_log_path(log), params: { workout_log: { notes: "Felt strong" } }, headers: from_home
     assert_redirected_to page
-    post workout_log_exercise_workout_sets_path(entry), params: { workout_set: { reps_completed: 8, weight_used: 80 } }, headers: from_home
-    assert_redirected_to workout_log_path(log, from: "dashboard", anchor: "entry-#{entry.id}")
 
-    # the exercise's Edit page keeps it in its link, form, Cancel and back arrow
+    # the workout's rows open the exercise's own page with it, and its back arrow leads to the workout
     get page
-    edit = edit_workout_log_exercise_path(entry, from: "dashboard")
-    assert_select ".actions-menu a[href=?]", edit
-    get edit
-    assert_select "form[action=?]", workout_log_exercise_path(entry, from: "dashboard")
-    assert_select "a.btn[href=?]", page, text: "Cancel"
+    exercise_page = workout_log_exercise_path(entry, from: "dashboard")
+    assert_select "#entry-#{entry.id} a.row-link[href=?]", exercise_page
+    get exercise_page
+    assert_select "a.back-link[href=?]", page
+    # what is saved there comes back to it, still opened from Home
+    from_exercise = { "Referer" => "http://www.example.com#{exercise_page}" }
+    post workout_log_exercise_workout_sets_path(entry), params: { workout_set: { reps_completed: 8, weight_used: 80 } }, headers: from_exercise
+    assert_redirected_to exercise_page
     patch workout_log_exercise_path(entry, from: "dashboard"), params: { workout_log_exercise: { notes: "Seat 4" } }
-    assert_redirected_to workout_log_path(log, from: "dashboard", anchor: "entry-#{entry.id}")
+    assert_redirected_to exercise_page
 
     # opened from History, nothing is added
     patch workout_log_path(log), params: { workout_log: { notes: "Again" } }, headers: { "Referer" => "http://www.example.com#{workout_log_path(log)}" }

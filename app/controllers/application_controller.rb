@@ -61,6 +61,12 @@ class ApplicationController < ActionController::Base
     workout_log_path(log, from: ("dashboard" if from_dashboard? || referer_from_dashboard?), **)
   end
 
+  # A logged exercise's own page (workout_log_exercises#show), where its sets are added: the way back after
+  # a change made on it, keeping from=dashboard like workout_log_page.
+  def entry_page(entry)
+    workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard? || referer_from_dashboard?))
+  end
+
   def referer_from_dashboard?
     Rack::Utils.parse_query(URI(request.referer.to_s).query)["from"] == "dashboard"
   rescue URI::InvalidURIError

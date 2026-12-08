@@ -162,7 +162,7 @@ class DashboardFlowTest < FlowTest
       # opening one shows the workout and its exercises, and goes back to the dashboard
       get workout_log_path(last, from: "dashboard")
       assert_select "h1", "Push workout"
-      assert_equal ["Bench press", "Dips"], css_select(".entry-card h2").map(&:text)
+      assert_equal ["Bench press", "Dips"], css_select("[data-controller=sortable] .row-title").map(&:text)
       assert_select ".back-link[href=?]", root_path, count: 1
 
       # a day with two workouts (the second from another split) opens that day's list, which leads to each of them
@@ -303,7 +303,7 @@ class DashboardFlowTest < FlowTest
       entry = log.workout_log_exercises.sole
       post workout_log_exercise_workout_sets_path(entry), params: { workout_set: { reps_completed: 6, weight_used: 65 } }
       assert_equal 2, entry.workout_sets.count
-      get edit_workout_log_exercise_path(entry)
+      get workout_log_exercise_path(entry)
       assert_response :success
       get workout_logs_path
       assert_select "td", text: "Push"

@@ -50,7 +50,7 @@ Rails.application.routes.draw do
       post :pause
     end
   end
-  resources :workout_log_exercises, only: [:edit, :update, :destroy] do
+  resources :workout_log_exercises, only: [:show, :update, :destroy] do
     # Move to another place in that workout (dragged, or Move up/down); the plan keeps its order
     patch :move, on: :member
     resources :workout_sets, only: [:create]

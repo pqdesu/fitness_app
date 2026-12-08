@@ -1,22 +1,33 @@
 <%# Saving a set or its note comes back to this same page: Turbo morphs it in place and keeps the scroll, so it does not jump. %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<% back_to workout_day_path(@workout_day, date: @date) %>
+<%# The one page of an exercise in a workout (owner, 2026-12-08): a planned one (@workout_exercise, from workout_exercises#show)
+    or one of a logged workout however it got there (@entry alone, from workout_log_exercises#show, with the log's date). %>
+<% lift = @workout_exercise || @entry %>
+<% if @workout_exercise %>
+  <% back_to workout_day_path(@workout_day, date: @date) %>
+<% elsif from_dashboard? %>
+  <% back_to workout_log_path(@log, from: "dashboard") %>
+<% else %>
+  <% back_to(@workout_day ? workout_day_path(@workout_day, date: @date) : workout_log_path(@log)) %>
+<% end %>
 <% upcoming = @date > Date.current %>
+<%# Where its rest timer and cardio timer come back to: the planned exercise's page, else its own (the controller's entry_page). %>
+<% back = @workout_exercise ? { workout_exercise_id: @workout_exercise.id, date: @date } : {} %>
 <%# Cardio is logged as incline, speed and time: no sets, equipment or rest timer (it has its own timer). %>
-<% cardio = @workout_exercise.cardio? %>
+<% cardio = lift.cardio? %>
 <%# Before the paused-timer alert, so it asks first and each asks once (rest_alert_controller.js). %>
 <%= render "workout_sets/rest_alert" if !cardio || @entry&.rest_running? %>
 <%= render "workout_logs/timer_alert", log: @log, leave: false %>
-<% content_for :title, name_text(@workout_exercise.name) %>
+<% content_for :title, name_text(lift.name) %>
 <div class="page-header">
   <div>
-    <h1><%= name_text(@workout_exercise.name) %></h1>
-    <p class="row-meta text-muted mb-0"><%= equipment_chip(@workout_exercise) %><% if @workout_exercise.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
+    <h1><%= name_text(lift.name) %></h1>
+    <p class="row-meta text-muted mb-0"><%= equipment_chip(lift) %><% if lift.exercise&.unilateral? %> <span class="chip"><%= t(".unilateral") %></span><% end %></p>
   </div>
   <%# The exercise itself (name, one-sided) is edited from here, coming back to this page. %>
-  <% if @workout_exercise.exercise %>
-    <%= link_to edit_exercise_path(@workout_exercise.exercise, return_to: request.fullpath), class: "btn btn-link btn-sm row-action",
-          "aria-label": t(".edit_exercise", name: name_text(@workout_exercise.name)), title: t(".edit_exercise", name: name_text(@workout_exercise.name)) do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
+  <% if lift.exercise %>
+    <%= link_to edit_exercise_path(lift.exercise, return_to: request.fullpath), class: "btn btn-link btn-sm row-action",
+          "aria-label": t(".edit_exercise", name: name_text(lift.name)), title: t(".edit_exercise", name: name_text(lift.name)) do %><i class="fa-solid fa-pen" aria-hidden="true"></i><% end %>
   <% end %>
 </div>
 
@@ -47,16 +58,16 @@
       <% unless upcoming %>
         <div class="card-footer">
           <% if cardio %>
-            <%= render "cardio_entries/timer", entry: @entry, planned: @workout_exercise, date: @date, back: { workout_exercise_id: @workout_exercise.id, date: @date } %>
-            <%= render "cardio_entries/form", parent: @workout_exercise, last: @last_cardio, date: @date, entry: @entry %>
+            <%= render "cardio_entries/timer", entry: @entry, planned: @workout_exercise, date: @date, back: back %>
+            <%= render "cardio_entries/form", parent: lift, last: @last_cardio, date: @date, entry: @entry %>
           <% else %>
             <% if @previous %>
               <% previous_sets = @previous.workout_sets.sort_by(&:set_number) %>
               <p class="last-time text-muted small"><%= t(".last_time_html", date: short_date(@previous.workout_log.date), sets: time_parts(previous_sets.first(6).map { |set| "#{weight_number(set.weight_used) || t(".bw")}×#{set.reps_completed}" } + (previous_sets.size > 6 ? ["…"] : []))) %></p>
             <% end %>
             <div class="add-set">
-              <%= render "workout_sets/rest_timer", entry: @entry, back: { workout_exercise_id: @workout_exercise.id, date: @date } %>
-              <%= render "workout_sets/form", parent: @workout_exercise, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
+              <%= render "workout_sets/rest_timer", entry: @entry, back: back %>
+              <%= render "workout_sets/form", parent: lift, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
             </div>
           <% end %>
         </div>
@@ -71,9 +82,9 @@
       <div class="card exercise-note">
         <div class="card-header"><h2><%= t(".note") %></h2></div>
         <div class="card-body">
-          <%= form_with model: @entry, url: workout_log_exercise_path(@entry, workout_exercise_id: @workout_exercise.id, date: @date),
+          <%= form_with model: @entry, url: workout_log_exercise_path(@entry, workout_exercise_id: @workout_exercise&.id, date: (@date if @workout_exercise)),
                 class: "inline-form" do |f| %>
-            <%= f.label :notes, t(".note_on", name: name_text(@workout_exercise.name)), class: "visually-hidden" %>
+            <%= f.label :notes, t(".note_on", name: name_text(lift.name)), class: "visually-hidden" %>
             <div class="input-group">
               <%= f.text_area :notes, rows: 2, maxlength: 500, placeholder: t(".note_placeholder"),
                     class: "form-control" %>
@@ -86,18 +97,19 @@
 
     <% unless cardio %>
     <%# One row, "Equipment · Dumbbell", that opens the form: the choice is rarely changed. %>
-    <% equipment_open = @workout_exercise.errors.any? %>
+    <% equipment_open = lift.errors.any? %>
     <div class="card">
       <div class="card-body">
         <button type="button" class="choice-summary" data-bs-toggle="collapse" data-bs-target="#equipment-form"
                 aria-expanded="<%= equipment_open %>" aria-controls="equipment-form">
           <span class="form-label mb-0"><%= t(".equipment") %></span>
-          <% equipment = equipment_text(@workout_exercise) %>
+          <% equipment = equipment_text(lift) %>
           <span class="<%= class_names("choice-current", "is-unset": equipment.blank?) %>"><%= equipment.presence || t(".not_set") %></span>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         <div class="<%= class_names("collapse", show: equipment_open) %>" id="equipment-form">
-          <%= form_with model: @workout_exercise, url: workout_exercise_path(@workout_exercise, date: @date), class: "inline-form mt-3" do |f| %>
+          <%# A planned exercise's equipment also follows onto its day's entry (WorkoutExercisesController#update); an added one's is its own. %>
+          <%= form_with model: lift, url: (@workout_exercise ? workout_exercise_path(@workout_exercise, date: @date) : workout_log_exercise_path(@entry)), class: "inline-form mt-3" do |f| %>
             <%= render "shared/equipment_fields", f: f, hide_label: true %>
             <%= f.submit t(".save_equipment"), class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: t(".saving") } %>
           <% end %>

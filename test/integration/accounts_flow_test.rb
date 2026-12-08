@@ -36,7 +36,7 @@ class AccountsFlowTest < FlowTest
     admins_own = Exercise.create!(name: "Secret lift", user: @admin)
 
     [split_path(split), workout_day_path(day), workout_exercise_path(planned), workout_log_path(log),
-     edit_workout_log_exercise_path(entry), edit_exercise_path(admins_own)].each do |path|
+     workout_log_exercise_path(entry), edit_exercise_path(admins_own)].each do |path|
       sign_in @user # a 404 does not persist the test session, so sign in before each request
       get path
       assert_response :not_found, "#{path} was reachable"

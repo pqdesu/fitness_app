@@ -84,6 +84,7 @@ pt-BR:
         note_saved: "Nota salva."
         note_not_saved: "Nota não salva: %{error}."
         updated: "%{name} atualizado."
+        not_updated: "%{name} não atualizado: %{error}."
       destroy:
         removed: "%{name} removido deste treino."
     workout_sets:

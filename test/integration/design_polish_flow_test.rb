@@ -103,17 +103,15 @@ class DesignPolishFlowTest < FlowTest
     assert_select "form.set-form select[name='workout_set[reps_completed]'] option[value='']", "reps"
   end
 
-  test "a logged workout's meta line keeps each part whole with its separator" do
+  test "a logged workout's row is a link with the equipment as a chip of its own and what was done" do
     sign_in @user
     log = @day.workout_logs.create!(date: Date.current)
     entry = log.workout_log_exercises.create!(name: "Bench press", equipment: "free_weights")
     entry.workout_sets.create!(reps_completed: 8, weight_used: 60)
     get workout_log_path(log)
-    parts = css_select("#entry-#{entry.id} .time-part").map { |n| n.text.squish }
-    # the equipment is a chip of its own (owner, 2026-12-01), so the top set is the line's one part
-    assert_equal 1, parts.size
-    assert_not parts.last.end_with?("·")
-    assert_select "#entry-#{entry.id} .chip", "Free weights"
+    # the equipment is a chip of its own (owner, 2026-12-01); the row says what was done, the sets are on its page
+    assert_select "#entry-#{entry.id} a.row-link .chip", "Free weights"
+    assert_select "#entry-#{entry.id} a.row-link .chip-done", "1 set"
   end
 
   test "an exercise name that is taken says it is already in the user's exercises" do

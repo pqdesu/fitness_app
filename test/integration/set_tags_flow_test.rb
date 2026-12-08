@@ -61,8 +61,8 @@ class SetTagsFlowTest < FlowTest
           params: { workout_set: { reps_completed: 10, weight_used: 40, set_tag_ids: [""] } }
     assert_empty first.reload.set_tags
 
-    # the logged workout page shows them too
-    get workout_log_path(first.workout_log_exercise.workout_log_id)
+    # the exercise's own page shows them too
+    get workout_log_exercise_path(first.workout_log_exercise)
     assert_select ".set-tags .chip-tag", %w[Assisted Warm-up].size
 
     # an admin deleting a tag takes it off the sets

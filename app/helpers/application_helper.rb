@@ -116,7 +116,7 @@ module ApplicationHelper
   def todays_workout_page?
     date =
       case "#{controller_name}##{action_name}"
-      when "workout_days#show", "workout_exercises#show" then @date
+      when "workout_days#show", "workout_exercises#show", "workout_log_exercises#show" then @date
       when "workout_logs#new" then Date.current
       when "workout_logs#show" then @workout_log.date
       end

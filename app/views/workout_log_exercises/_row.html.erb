@@ -1,0 +1,19 @@
+<%# A logged exercise as one link to its own page (owner, 2026-12-08), like a planned exercise's row. On a workout day's
+    page, added: true says it is not on the plan. Locals: entry, path (its page), and optionally added. %>
+<%= link_to path, class: "row-link" do %>
+  <span class="row-text">
+    <span class="row-title"><%= name_text(entry.name) %></span>
+    <span class="row-meta">
+      <% if entry.cardio? %>
+        <span class="text-muted small"><%= equipment_text(entry) %><% if local_assigns[:added] %> · <%= t(".added") %><% end %></span>
+      <% else %>
+        <%= equipment_chip(entry) %>
+        <% if entry.exercise&.unilateral? %><span class="chip"><%= t(".unilateral") %></span><% end %>
+        <% if local_assigns[:added] %><span class="text-muted small"><%= t(".added") %></span><% end %>
+      <% end %>
+    </span>
+    <% if entry.workout_sets.any? || entry.cardio_entries.any? %><span class="chip chip-done"><%= entry_done(entry) %></span><% else %><span class="text-muted small text-nowrap"><%= entry.cardio? ? t(".no_time") : t(".no_sets") %></span><% end %>
+    <% if entry.notes.present? %><span class="entry-note small"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= entry.notes %></span><% end %>
+  </span>
+  <i class="fa-solid fa-chevron-right row-chevron" aria-hidden="true"></i>
+<% end %>

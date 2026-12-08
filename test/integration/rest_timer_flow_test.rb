@@ -36,7 +36,7 @@ class RestTimerFlowTest < FlowTest
     post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
     entry = @user.workout_log_exercises.last
     post workout_log_exercise_rest_path(entry)
-    assert_redirected_to workout_log_path(entry.workout_log_id, anchor: "entry-#{entry.id}")
+    assert_redirected_to workout_log_exercise_path(entry)
     travel 90.seconds do
       delete workout_log_exercise_rest_path(entry)
       post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 7 } }
@@ -85,9 +85,9 @@ class RestTimerFlowTest < FlowTest
     get workout_exercise_path(@planned, date: today)
     assert_select ".rest-timer form[action=?]", rest_path, text: /Start rest/
 
-    # the logged workout has Start rest on each exercise of today
-    get workout_log_path(entry.workout_log)
-    assert_select "#entry-#{entry.id} .rest-timer form[action=?]", workout_log_exercise_rest_path(entry), text: /Start rest/
+    # an exercise of today's logged workout has its own page, with Start rest
+    get workout_log_exercise_path(entry)
+    assert_select ".rest-timer form[action=?]", workout_log_exercise_rest_path(entry), text: /Start rest/
   end
 
   test "an earlier day has no rest timer" do
@@ -98,7 +98,7 @@ class RestTimerFlowTest < FlowTest
     get workout_exercise_path(@planned, date: yesterday)
     assert_select ".order-badge", "1"
     assert_select ".rest-timer", 0
-    get workout_log_path(entry.workout_log)
+    get workout_log_exercise_path(entry)
     assert_select ".rest-timer", 0
   end
 
@@ -117,10 +117,10 @@ class RestTimerFlowTest < FlowTest
     assert_nil first.rest_seconds
     assert_equal [180, true], [second.rest_seconds, second.rest_approx]
 
-    # the rest shows in its column of the set's row (owner, 2026-12-02), on the exercise page and on the logged workout
+    # the rest shows in its column of the set's row (owner, 2026-12-02), on the exercise page, planned or logged
     get workout_exercise_path(@planned, date: yesterday)
     assert_equal ["", "~3:00"], css_select("tr.set-row td.set-rest").map { |node| node.text.strip }
-    get workout_log_path(second.workout_log_exercise.workout_log)
+    get workout_log_exercise_path(second.workout_log_exercise)
     assert_select "tr.set-row td.set-rest", "~3:00"
     # the logged workout of an earlier day takes the minutes too
     assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 1
