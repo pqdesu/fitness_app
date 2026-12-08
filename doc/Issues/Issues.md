@@ -1,5 +1,13 @@
 # Issues
 
+### Workout
+
+- When adding the weight for an exercise form the plan it opens the page for the exercise but when adding/editing the exercise that I add on topof the exercises already set for the workout it send the user to the workout page with the retractable exercise logs. Images: 
+  - doc/Features/Pics/Screenshot 2026-12-08 142939.png
+  - doc/Features/Pics/Screenshot 2026-12-08 142944.png
+  - doc/Features/Pics/Screenshot 2026-12-08 142949.png
+- I want whether is a exercises added or already set for the day to open the exercise page the same page as when opening a already set exercise. I don't want the retractable pages anymore, 1 page per exercise so it is easier to maintain. The workout page should be a list of the exercises and then each exercise we can edit and add weight.
+
 ### Exercises
 
 - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
