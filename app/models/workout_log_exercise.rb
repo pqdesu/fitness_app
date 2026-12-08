@@ -44,16 +44,35 @@ class WorkoutLogExercise < ApplicationRecord
   # Cardio has no equipment: it says so wherever a lift's equipment is written.
   def equipment_label(&translate) = cardio? ? (translate || :itself.to_proc).call("Cardio") : super
 
-  # rest_started_at and rest_ended_at are this logged exercise's timer: the rest before a set of a
+  # rest_started_at and rest_ended_at are this logged exercise's timer: the rest after a set of a
   # lift, or the time of a cardio exercise (a logged exercise is one or the other).
   def rest_running? = rest_started_at.present? && rest_ended_at.nil?
+
+  # Stop. A lift's rest goes straight onto its last set, the one it followed (owner, 2026-12-08), and the
+  # timer is done. A cardio timer keeps its end, for its Add form to take (CardioEntriesController#create).
+  # Returns the set that took the rest, if any.
+  def stop_rest!
+    return unless rest_running?
+
+    if cardio?
+      update!(rest_ended_at: Time.current)
+      return
+    end
+
+    transaction do
+      last_set = workout_sets.reorder(:set_number).last
+      last_set&.update!(rest_seconds: (Time.current - rest_started_at).round, rest_approx: false)
+      update!(rest_started_at: nil, rest_ended_at: nil)
+      last_set
+    end
+  end
 
   # A stopped timer in seconds, to fill the cardio form with; nil when there is none.
   def timer_seconds
     (rest_ended_at - rest_started_at).round if rest_started_at && rest_ended_at
   end
 
-  # The rest stopped with Stop, in seconds, for the set added next; the timer is then done.
+  # A cardio timer's time, taken by the row it is added to; the timer is then done.
   def take_rest!
     seconds = (rest_ended_at - rest_started_at).round if rest_ended_at && rest_started_at
     update!(rest_started_at: nil, rest_ended_at: nil) if rest_started_at

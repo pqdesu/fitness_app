@@ -21,10 +21,9 @@ class WorkoutSetsController < ApplicationController
         back = entry_page(entry)
       end
 
+      # A rest still running ends here, on the set it followed (rest_alert_controller.js normally stops it first).
+      entry.stop_rest!
       workout_set = entry.workout_sets.new(workout_set_params)
-      # The rest timer, stopped before this set; a rest typed in by hand comes first.
-      measured = entry.take_rest!
-      workout_set.rest_seconds ||= measured
       # A set that is not saved must not leave an empty workout behind.
       raise ActiveRecord::Rollback unless workout_set.save
     end
@@ -70,10 +69,10 @@ class WorkoutSetsController < ApplicationController
   end
 
   def workout_set_params(workout_set = nil)
-    set_params = params.expect(workout_set: [:reps_completed, :weight_used, :weight_sign, :bodyweight, :notes, :rest_minutes,
+    set_params = params.expect(workout_set: [:reps_completed, :weight_used, :weight_sign, :bodyweight, :notes,
                                              :rest_clock, { set_tag_ids: [] }])
-    rest = set_params.extract!(:rest_minutes, :rest_clock)
-    weight_with_sign(set_params).merge(rest_from_picker(rest)).merge(rest_from_clock(rest, workout_set))
+    rest = set_params.extract!(:rest_clock)
+    weight_with_sign(set_params).merge(rest_from_clock(rest, workout_set))
   end
 
   # The weight's sign (owner, 2026-12-02): with the BW switch on, "BW +" adds the weight to the body and "BW −"
@@ -87,15 +86,6 @@ class WorkoutSetsController < ApplicationController
     magnitude = set_params[:weight_used].to_s.strip.delete_prefix("-").presence
     set_params[:weight_used] = sign == "minus" ? "-#{magnitude}" : magnitude if magnitude
     set_params
-  end
-
-  # Add set's rest picker, on an earlier day: whole minutes, a rest typed in, "~3 min"; "–" is none.
-  # Not sent: the rest is left as it is.
-  def rest_from_picker(picker)
-    return {} unless picker.key?(:rest_minutes)
-    return { rest_seconds: nil, rest_approx: false } if picker[:rest_minutes].blank?
-
-    { rest_seconds: picker[:rest_minutes].to_i * 60, rest_approx: true }
   end
 
   # A set's Edit: its rest in one box as a clock, "03:00" (owner, 2026-12-02); digits are read as minutes and

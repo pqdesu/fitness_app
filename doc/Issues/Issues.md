@@ -59,9 +59,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Exercise page
 
-### The rest timer beside Reps not seen on a real phone
+### Rests shift once, on the first deploy
 
-- From `exercise-input-spacing-tags`: the rest timer is placed at the right end of Weight × Reps by a container query (`.add-set`, 20rem and wider). It was checked in headless Chrome only. An iPhone older than iOS 16 has no container queries and would always show the old row above the fields; phones under about 384px wide (iPhone SE, mini) show that row by design. Not verified on a real phone, nor on the logged workout page in a browser.
+- From `rest-timer-fixes`: the migration `MoveRestsToTheSetBefore` moves every saved rest one set earlier and drops each first set's rest. It must run once only: the development database already ran it, so `master` there shows each rest one set early until this branch is merged. Its `down` moves the rests back but cannot bring the dropped ones back. A `seed:dump` of the live database taken before the deploy would merge the old, unshifted rests back into `db/seeds/data.yml`. The live run (Heroku's release phase) is not verified.
+
+### The rest timer in the header not seen on a real phone
+
+- From `rest-timer-fixes`: the rest timer sits in the exercise card's header beside "Today", and Start and Stop redraw only the timer (a Turbo Stream). Checked in headless Chrome at 390 px in English only. Not seen: a real phone, Portuguese ("Descanso", "Iniciar") at 320 px, an earlier day's page, and the cardio timer in a browser (its tests pass).
 
 ### A rest of an hour or more is wider than its spot
 
@@ -354,6 +358,21 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### Timer
+  - The rest timer currently reloads the whole page, which when adding the weight reloads it and resets the input. I want the start timer and stop timer for rest to no do that.
+  - Location and where currently is being recorded is off putting (next to weight and sets). I want the timer to sit on next to the Today, past workouts no need to have a timer. And when saving the workout the time should be recorded on the previously set workout. Do these changes to the existing data as well.
+  - With the open space from the timer please move the Reps and Weight input to the left.
+- Fixed on `rest-timer-fixes` (doc: `doc/rest-timer-fixes.md`):
+  - Start and Stop answer with a Turbo Stream that redraws only the timer (and, on Stop, the set that took the rest), so what is typed in Add set stays.
+  - The timer sits in the exercise card's header beside "Today". Stop saves the rest on the set just done (owner: "Yes"); Add set while a rest runs ends it on the set before. Add set has no rest field on an earlier day; a past set's rest is corrected in its Edit.
+  - A migration moved every existing rest one set earlier and dropped each first set's rest (owner: "If there is a rest time set on the first set remove it"); `db/seeds/data.yml` got the same shift.
+  - Weight × Reps starts at the left.
+
+### The rest timer beside Reps not seen on a real phone
+
+- From `exercise-input-spacing-tags`: the rest timer is placed at the right end of Weight × Reps by a container query (`.add-set`, 20rem and wider). It was checked in headless Chrome only. An iPhone older than iOS 16 has no container queries and would always show the old row above the fields; phones under about 384px wide (iPhone SE, mini) show that row by design. Not verified on a real phone, nor on the logged workout page in a browser.
+- No longer applies on `rest-timer-fixes`: the timer left Weight × Reps for the card header, and the container query is gone.
 
 ### Exercise page
 

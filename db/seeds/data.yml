@@ -747,11 +747,11 @@ users:
       - number: 1
         reps: 9
         weight: '14.0'
+        rest: 15
+        rest_approx: false
       - number: 2
         reps: 9
         weight: '14.0'
-        rest: 15
-        rest_approx: false
     - name: Incline Press
       exercise: own
       equipment: free_weights
@@ -798,8 +798,6 @@ users:
       - number: 1
         reps: 5
         weight: '40.0'
-        rest: 120
-        rest_approx: true
       - number: 2
         reps: 8
         weight: '70.0'
@@ -911,18 +909,18 @@ users:
         weight: '120.0'
         tags:
         - Warm Up
+        rest: 163
+        rest_approx: false
       - number: 2
         reps: 5
         weight: '180.0'
         tags:
         - Warm Up
-        rest: 163
+        rest: 94
         rest_approx: false
       - number: 3
         reps: 8
         weight: '235.0'
-        rest: 94
-        rest_approx: false
     - name: Squat
       exercise: shared
       equipment: machine
@@ -936,11 +934,11 @@ users:
       - number: 1
         reps: 5
         weight: '60.0'
+        rest: 123
+        rest_approx: false
       - number: 2
         reps: 6
         weight: '150.0'
-        rest: 123
-        rest_approx: false
       - number: 3
         reps: 6
         weight: '80.0'
@@ -960,16 +958,16 @@ users:
         weight: '60.0'
         tags:
         - Warm Up
+        rest: 99
+        rest_approx: false
       - number: 2
         reps: 9
         weight: '120.0'
-        rest: 99
+        rest: 301
         rest_approx: false
       - number: 3
         reps: 8
         weight: '120.0'
-        rest: 301
-        rest_approx: false
     - name: Adductors
       exercise: own
       equipment: machine
@@ -985,12 +983,14 @@ users:
         weight: '50.0'
         tags:
         - Warm Up
+        rest: 70
+        rest_approx: false
       - number: 2
         reps: 6
         weight: '85.0'
         tags:
         - 1 Partial
-        rest: 70
+        rest: 208
         rest_approx: false
       - number: 3
         reps: 6
@@ -998,8 +998,6 @@ users:
         notes: Last 2 was assisted
         tags:
         - Assisted
-        rest: 208
-        rest_approx: false
     - name: Leg Extension
       exercise: own
       equipment: machine
@@ -1013,11 +1011,11 @@ users:
       - number: 1
         reps: 8
         weight: '90.0'
+        rest: 174
+        rest_approx: false
       - number: 2
         reps: 8
         weight: '90.0'
-        rest: 174
-        rest_approx: false
     - name: Calf raise
       exercise: shared
       equipment: machine
@@ -1031,11 +1029,11 @@ users:
       - number: 1
         reps: 11
         weight: '150.0'
+        rest: 158
+        rest_approx: false
       - number: 2
         reps: 10
         weight: '150.0'
-        rest: 158
-        rest_approx: false
     - name: Leg Raise
       exercise: own
       sets:
@@ -1056,16 +1054,16 @@ users:
         weight: '50.0'
         tags:
         - Warm Up
+        rest: 76
+        rest_approx: false
       - number: 2
         reps: 6
         weight: '85.0'
-        rest: 76
+        rest: 143
         rest_approx: false
       - number: 3
         reps: 7
         weight: '80.0'
-        rest: 143
-        rest_approx: false
   - date: '2026-12-04'
     workout: Upper
     split: U/R/L/R/U/L
@@ -1086,23 +1084,23 @@ users:
         weight: '20.0'
         tags:
         - Warm-up
+        rest: 143
+        rest_approx: false
       - number: 2
         reps: 4
         weight: '26.0'
         tags:
         - Warm-up
-        rest: 143
+        rest: 76
         rest_approx: false
       - number: 3
         reps: 7
         weight: '36.0'
-        rest: 76
+        rest: 200
         rest_approx: false
       - number: 4
         reps: 6
         weight: '36.0'
-        rest: 200
-        rest_approx: false
     - name: Lat pulldown
       exercise: own
       equipment: machine
@@ -1115,16 +1113,16 @@ users:
         weight: '60.0'
         tags:
         - Warm-up
+        rest: 90
+        rest_approx: false
       - number: 2
         reps: 9
         weight: '110.0'
-        rest: 90
+        rest: 193
         rest_approx: false
       - number: 3
         reps: 8
         weight: '110.0'
-        rest: 193
-        rest_approx: false
     - name: Lateral raise
       exercise: shared
       equipment: machine
@@ -1137,18 +1135,18 @@ users:
         weight: '30.0'
         tags:
         - Warm-up
+        rest: 73
+        rest_approx: false
       - number: 2
         reps: 7
         weight: '60.0'
-        rest: 73
+        rest: 161
         rest_approx: false
       - number: 3
         reps: 6
         weight: '60.0'
         tags:
         - 1 Partial
-        rest: 161
-        rest_approx: false
     - name: Shoulder Press
       exercise: own
       equipment: machine
@@ -1159,16 +1157,16 @@ users:
       - number: 1
         reps: 6
         weight: '40.0'
+        rest: 210
+        rest_approx: false
       - number: 2
         reps: 6
         weight: '90.0'
-        rest: 210
+        rest: 180
         rest_approx: false
       - number: 3
         reps: 8
         weight: '80.0'
-        rest: 180
-        rest_approx: false
     - name: Low Row
       exercise: own
       equipment: machine
@@ -1179,16 +1177,16 @@ users:
       - number: 1
         reps: 5
         weight: '20.0'
+        rest: 120
+        rest_approx: false
       - number: 2
         reps: 8
         weight: '50.0'
-        rest: 120
+        rest: 123
         rest_approx: false
       - number: 3
         reps: 7
         weight: '52.5'
-        rest: 123
-        rest_approx: false
     - name: Chest Press
       exercise: own
       equipment: machine
@@ -1201,16 +1199,16 @@ users:
         weight: '52.5'
         tags:
         - Warm-up
+        rest: 164
+        rest_approx: false
       - number: 2
         reps: 11
         weight: '90.0'
-        rest: 164
+        rest: 167
         rest_approx: false
       - number: 3
         reps: 9
         weight: '97.5'
-        rest: 167
-        rest_approx: false
     - name: Shrugs
       exercise: own
       equipment: free_weights
@@ -1220,11 +1218,11 @@ users:
       - number: 1
         reps: 9
         weight: '32.0'
+        rest: 122
+        rest_approx: false
       - number: 2
         reps: 9
         weight: '32.0'
-        rest: 122
-        rest_approx: false
     - name: Pushdown
       exercise: own
       equipment: machine
@@ -1233,16 +1231,16 @@ users:
       - number: 1
         reps: 6
         weight: '35.0'
+        rest: 120
+        rest_approx: false
       - number: 2
         reps: 6
         weight: '75.0'
-        rest: 120
+        rest: 227
         rest_approx: false
       - number: 3
         reps: 7
         weight: '70.0'
-        rest: 227
-        rest_approx: false
     - name: Preacher Curl
       exercise: own
       equipment: machine
@@ -1253,16 +1251,16 @@ users:
       - number: 1
         reps: 6
         weight: '30.0'
+        rest: 68
+        rest_approx: false
       - number: 2
         reps: 10
         weight: '55.0'
-        rest: 68
+        rest: 133
         rest_approx: false
       - number: 3
         reps: 8
         weight: '60.0'
-        rest: 133
-        rest_approx: false
   - date: '2026-12-07'
     workout: Upper
     split: U/R/L/R/U/L
@@ -1286,23 +1284,23 @@ users:
         weight: '16.0'
         tags:
         - Warm Up
+        rest: 92
+        rest_approx: false
       - number: 2
         reps: 7
         weight: '24.0'
         tags:
         - Warm Up
-        rest: 92
+        rest: 210
         rest_approx: false
       - number: 3
         reps: 6
         weight: '36.0'
-        rest: 210
+        rest: 172
         rest_approx: false
       - number: 4
         reps: 5
         weight: '36.0'
-        rest: 172
-        rest_approx: false
     - name: Seated Lateral Raises
       exercise: own
       equipment: free_weights
@@ -1317,11 +1315,11 @@ users:
         weight: '7.0'
         tags:
         - Warm-up
+        rest: 127
+        rest_approx: false
       - number: 2
         reps: 9
         weight: '14.0'
-        rest: 127
-        rest_approx: false
       - number: 3
         reps: 9
         weight: '14.0'
@@ -1340,11 +1338,11 @@ users:
         weight: '42.5'
         tags:
         - Warm Up
+        rest: 149
+        rest_approx: false
       - number: 2
         reps: 8
         weight: '90.0'
-        rest: 149
-        rest_approx: false
       - number: 3
         reps: 7
         weight: '90.0'
@@ -1361,11 +1359,11 @@ users:
       - number: 1
         reps: 6
         weight: '40.0'
+        rest: 146
+        rest_approx: false
       - number: 2
         reps: 7
         weight: '75.0'
-        rest: 146
-        rest_approx: false
       - number: 3
         reps: 7
         weight: '75.0'
@@ -1384,11 +1382,11 @@ users:
         weight: '40.0'
         tags:
         - Warm Up
+        rest: 189
+        rest_approx: false
       - number: 2
         reps: 7
         weight: '82.0'
-        rest: 189
-        rest_approx: false
       - number: 3
         reps: 8
         weight: '75.0'
@@ -1406,11 +1404,11 @@ users:
         weight: '20.0'
         tags:
         - Warm Up
+        rest: 202
+        rest_approx: false
       - number: 2
         reps: 7
         weight: '28.0'
-        rest: 202
-        rest_approx: false
       - number: 3
         reps: 7
         weight: '28.0'
@@ -1424,11 +1422,11 @@ users:
       - number: 1
         reps: 5
         weight: '25.0'
+        rest: 180
+        rest_approx: false
       - number: 2
         reps: 8
         weight: '53.0'
-        rest: 180
-        rest_approx: false
       - number: 3
         reps: 8
         weight: '53.0'
@@ -1447,11 +1445,11 @@ users:
         weight: '17.5'
         tags:
         - Warm Up
+        rest: 216
+        rest_approx: false
       - number: 2
         reps: 12
         weight: '36.25'
-        rest: 216
-        rest_approx: false
       - number: 3
         reps: 9
         weight: '40.0'

@@ -22,13 +22,12 @@ en:
     form:
       reps: "Reps"
       reps_placeholder: "reps"
-      rest_min: "Rest ~min"
       adding: "Adding…"
       add_set: "Add set"
       tags: "Tags for the new set"
     rest_alert:
       save_title: "Your rest timer is running"
-      save_detail: "Save the rest until now, or no rest for this set?"
+      save_detail: "Save the rest until now on your last set, or leave it without rest?"
       save_primary: "Save rest and add"
       save_secondary: "Add without rest"
       forgot_rest: "Did you forget to stop your rest timer?"
@@ -40,7 +39,6 @@ en:
       rest: "Rest"
       stop_rest: "Stop rest"
       stop: "Stop"
-      goes_with: "goes with set %{number}"
       start_rest: "Start rest"
       start: "Start"
     table:

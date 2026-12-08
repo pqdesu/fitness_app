@@ -38,6 +38,8 @@
         <h2><%= logging_date_label(@date) %></h2>
         <%# "Today" says the date; any other day names its weekday, so the date goes beside it. %>
         <% unless @date == Date.current %><span class="text-muted small"><%= short_date @date %></span><% end %>
+        <%# The rest timer beside "Today" (owner, 2026-12-08); it shows only on today's workout. %>
+        <%= render "workout_sets/rest_timer", entry: @entry, back: back unless cardio || upcoming %>
       </div>
 
       <% if upcoming %>
@@ -65,10 +67,7 @@
               <% previous_sets = @previous.workout_sets.sort_by(&:set_number) %>
               <p class="last-time text-muted small"><%= t(".last_time_html", date: short_date(@previous.workout_log.date), sets: time_parts(previous_sets.first(6).map { |set| "#{weight_number(set.weight_used) || t(".bw")}×#{set.reps_completed}" } + (previous_sets.size > 6 ? ["…"] : []))) %></p>
             <% end %>
-            <div class="add-set">
-              <%= render "workout_sets/rest_timer", entry: @entry, back: back %>
-              <%= render "workout_sets/form", parent: lift, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
-            </div>
+            <%= render "workout_sets/form", parent: lift, last_set: @last_set, date: @date, first: @sets.empty?, rest_entry: @entry %>
           <% end %>
         </div>
       <% end %>

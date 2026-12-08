@@ -1,8 +1,12 @@
 require "test_helper"
 
-# The rest timer between sets: Start rest after a set, Stop before the next one, and the rest is
-# saved on that next set. Earlier days have no timer: their rest is typed in whole minutes ("~3 min").
+# The rest timer between sets: Start rest after a set, Stop before the next one, and the rest is saved
+# straight away on the set it followed (owner, 2026-12-08). It sits in the exercise card's header beside
+# "Today", and a tap redraws only the timer (a Turbo Stream), so Add set keeps what was typed. Earlier days
+# have no timer and no rest in Add set: a set's rest is corrected in its Edit.
 class RestTimerFlowTest < FlowTest
+  STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }.freeze
+
   setup do
     split = @user.splits.create!(name: "PPL")
     @day = split.workout_days.create!(day: "Push", weekday: Date.current.wday)
@@ -10,7 +14,7 @@ class RestTimerFlowTest < FlowTest
     sign_in @user
   end
 
-  test "Start rest, then Stop, and the next set saves the rest to the second" do
+  test "Start rest, then Stop, and the rest is saved on the set just done, with no next set needed" do
     post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
     entry = @user.workout_log_exercises.last
 
@@ -19,17 +23,54 @@ class RestTimerFlowTest < FlowTest
       assert_redirected_to workout_exercise_path(@planned, date: Date.current)
       travel 135.seconds
       patch workout_log_exercise_rest_path(entry, workout_exercise_id: @planned.id, date: Date.current)
-      travel 60.seconds # the set itself, not rest
-      post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 7 } }
     end
 
-    first, second = entry.workout_sets.order(:set_number)
-    assert_nil first.rest_seconds
-    assert_equal 135, second.rest_seconds
-    assert_not second.rest_approx
-    # the timer is done: the set after that has no rest unless the timer runs again
-    post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 6 } }
-    assert_nil entry.workout_sets.order(:set_number).last.rest_seconds
+    first = entry.workout_sets.sole
+    assert_equal [135, false], [first.rest_seconds, first.rest_approx]
+    assert_nil entry.reload.rest_started_at
+    # the timer is done: the next set has no rest unless the timer runs again
+    post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 7 } }
+    assert_equal [135, nil], entry.workout_sets.order(:set_number).pluck(:rest_seconds)
+  end
+
+  test "Add set while a rest runs ends it on the set before, never on the new one" do
+    post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
+    entry = @user.workout_log_exercises.last
+    travel_to Time.current.change(usec: 0) do
+      post workout_log_exercise_rest_path(entry)
+      travel 90.seconds
+      post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 7 } }
+    end
+    assert_equal [90, nil], entry.workout_sets.order(:set_number).pluck(:rest_seconds)
+    assert_not entry.reload.rest_running?
+  end
+
+  test "a tap on Start or Stop redraws only the timer, and Stop the set that took the rest" do
+    post workout_exercise_workout_sets_path(@planned, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
+    entry = @user.workout_log_exercises.last
+    set = entry.workout_sets.sole
+    rest_path = workout_log_exercise_rest_path(entry, workout_exercise_id: @planned.id, date: Date.current)
+
+    travel_to Time.current.change(usec: 0) do
+      post rest_path, headers: STREAM
+      assert_response :success
+      assert_equal "text/vnd.turbo-stream.html", response.media_type
+      assert_select "turbo-stream[action=replace][target=?]", "rest_timer_workout_log_exercise_#{entry.id}", 1
+      assert_select "turbo-stream template [data-rest-running][data-rest-started=?]", Time.current.iso8601
+      assert_select "turbo-stream template form[action=?] input[name=_method][value=patch]", rest_path
+      assert_select "turbo-stream[target=?]", "workout_set_#{set.id}", 0
+
+      travel 75.seconds
+      patch rest_path, headers: STREAM
+      assert_response :success
+      assert_select "turbo-stream[action=replace][target=?] template form[action=?]", "rest_timer_workout_log_exercise_#{entry.id}", rest_path, text: /Start rest/
+      assert_select "turbo-stream[action=replace][target=?] template tr.set-row td.set-rest", "workout_set_#{set.id}", "1:15"
+    end
+
+    post rest_path, headers: STREAM
+    delete rest_path, headers: STREAM
+    assert_select "turbo-stream[target=?] template form[action=?]", "rest_timer_workout_log_exercise_#{entry.id}", rest_path, text: /Start rest/
+    assert_equal 75, set.reload.rest_seconds
   end
 
   test "No rest throws the running timer away: the next set saves no rest" do
@@ -44,7 +85,7 @@ class RestTimerFlowTest < FlowTest
     assert_nil entry.workout_sets.order(:set_number).last.rest_seconds
   end
 
-  test "Start rest shows after a set on today's workout, the clock and Stop while it runs, the rest once stopped" do
+  test "Start rest shows after a set on today's workout, in the card's header, the clock and Stop while it runs" do
     today = Date.current
     get workout_exercise_path(@planned, date: today)
     assert_select ".rest-timer", 0 # no set yet: nothing to rest from
@@ -53,11 +94,12 @@ class RestTimerFlowTest < FlowTest
     entry = @user.workout_log_exercises.last
     rest_path = workout_log_exercise_rest_path(entry, workout_exercise_id: @planned.id, date: today)
     get workout_exercise_path(@planned, date: today)
-    assert_select ".rest-timer form[action=?]", rest_path, text: /Start rest/
-    assert_select ".set-form[data-rest-url]", 0
-    # beside Add set's fields, "Rest" over its button (owner, 2026-12-02)
-    assert_select ".add-set > .rest-timer + form.set-form", 1
-    assert_select ".rest-timer .rest-title", "Rest"
+    # beside "Today" in the card's header (owner, 2026-12-08); Add set is Weight × Reps alone
+    assert_select ".card-header h2 + #rest_timer_workout_log_exercise_#{entry.id} .rest-timer form[action=?]", rest_path, text: /Start rest/
+    assert_select ".card-header .rest-timer .rest-title", "Rest"
+    assert_select ".card-footer .rest-timer", 0
+    # Add set knows its timer, and asks only once the timer box says it runs (rest_alert_controller.js)
+    assert_select ".set-form[data-rest-url=?]", workout_log_exercise_rest_path(entry)
 
     travel_to Time.current.change(usec: 0) do
       post rest_path
@@ -65,8 +107,7 @@ class RestTimerFlowTest < FlowTest
       assert_select ".rest-timer [data-controller=timer][data-timer-start-value=?]", Time.current.iso8601
       assert_select ".rest-timer form[action=?] input[name=_method][value=patch]", rest_path
       assert_select ".rest-timer", text: /Start rest/, count: 0
-      # Add set asks first while it runs (rest_alert_controller.js), and so does leaving the page
-      assert_select ".set-form[data-rest-url=?][data-rest-started=?]", workout_log_exercise_rest_path(entry), Time.current.iso8601
+      assert_select ".rest-timer[data-rest-running=?][data-rest-started=?]", workout_log_exercise_rest_path(entry), Time.current.iso8601
       assert_select ".rest-clock[data-timer-format-value=short]", text: "0:00"
       assert_select "[data-controller=rest-alert]", 1
 
@@ -75,9 +116,10 @@ class RestTimerFlowTest < FlowTest
       assert_select ".rest-clock[data-timer-format-value=short]", text: "2:15"
       patch rest_path
       get workout_exercise_path(@planned, date: today)
-      assert_select ".rest-timer", text: /Rest 2 min 15 s/
+      # stopped, the rest is in the set's row and the timer is ready again
+      assert_select "tr.set-row td.set-rest", "2:15"
+      assert_select ".rest-timer form[action=?]", rest_path, text: /Start rest/
       assert_select ".rest-timer [data-controller=timer]", 0
-      assert_select ".set-form[data-rest-url]", 0
     end
 
     # No rest: back to Start rest
@@ -102,28 +144,23 @@ class RestTimerFlowTest < FlowTest
     assert_select ".rest-timer", 0
   end
 
-  test "an earlier day's set takes its rest in whole minutes, shown as about that; today's sets are measured" do
-    get workout_exercise_path(@planned, date: Date.current)
-    assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 0
-
+  test "an earlier day's Add set has no rest: a past set's rest is typed in its Edit, and shows as about" do
     yesterday = Date.current - 1
     @day.update!(weekday: yesterday.wday)
     get workout_exercise_path(@planned, date: yesterday)
-    assert_select ".set-form select[name=?] option[value='']", "workout_set[rest_minutes]", text: "–"
-    assert_select ".set-form select[name=?] option[selected]", "workout_set[rest_minutes]", 0
-    post workout_exercise_workout_sets_path(@planned, date: yesterday), params: { workout_set: { weight_used: 80, reps_completed: 8, rest_minutes: "" } }
-    post workout_exercise_workout_sets_path(@planned, date: yesterday), params: { workout_set: { weight_used: 80, reps_completed: 7, rest_minutes: "3" } }
-    first, second = @user.workout_log_exercises.last.workout_sets.order(:set_number)
+    assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 0
+    # the old picker's minutes, sent anyway, are not taken
+    post workout_exercise_workout_sets_path(@planned, date: yesterday), params: { workout_set: { weight_used: 80, reps_completed: 8, rest_minutes: "3" } }
+    first = @user.workout_log_exercises.last.workout_sets.sole
     assert_nil first.rest_seconds
-    assert_equal [180, true], [second.rest_seconds, second.rest_approx]
 
-    # the rest shows in its column of the set's row (owner, 2026-12-02), on the exercise page, planned or logged
+    # a rest typed in whole minutes shows in its column of the set's row, on the exercise page, planned or logged
+    first.update!(rest_seconds: 180, rest_approx: true)
     get workout_exercise_path(@planned, date: yesterday)
-    assert_equal ["", "~3:00"], css_select("tr.set-row td.set-rest").map { |node| node.text.strip }
-    get workout_log_exercise_path(second.workout_log_exercise)
     assert_select "tr.set-row td.set-rest", "~3:00"
-    # the logged workout of an earlier day takes the minutes too
-    assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 1
+    get workout_log_exercise_path(first.workout_log_exercise)
+    assert_select "tr.set-row td.set-rest", "~3:00"
+    assert_select ".set-form select[name=?]", "workout_set[rest_minutes]", 0
   end
 
   test "a measured rest shows to the second" do

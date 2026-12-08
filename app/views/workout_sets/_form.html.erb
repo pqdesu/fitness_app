@@ -6,17 +6,16 @@
   rest_entry, the logged exercise whose rest timer may be running.
 %>
 <% suffix = "#{parent.model_name.param_key}_#{parent.id}" %>
-<%# An earlier day has no rest timer: its rest is typed in whole minutes, and Add set takes a row of its own. %>
-<% typed_rest = (local_assigns[:date] || parent.workout_log.date) < Date.current %>
 <% url = local_assigns[:date] ? polymorphic_path([parent, WorkoutSet], date: date) : polymorphic_path([parent, WorkoutSet]) %>
 <%# While the workout's timer is paused, adding a set asks to resume it first (workout_logs/_timer_alert),
-    and while the rest timer runs, whether to save the rest until now (workout_sets/_rest_alert). %>
-<% rest_url = workout_log_exercise_rest_path(rest_entry) if local_assigns[:rest_entry]&.rest_running? %>
+    and while the rest timer runs, whether to save the rest until now (workout_sets/_rest_alert). Whether it
+    runs is read from the timer box when Add set is tapped, since Start and Stop do not redraw this form. %>
+<% rest_url = workout_log_exercise_rest_path(rest_entry) if local_assigns[:rest_entry] %>
 <%= form_with model: [parent, WorkoutSet.new], url:, class: "row g-2 align-items-end inline-form set-form",
-      data: { alert_when_paused: "add", rest_url:, rest_started: (local_assigns[:rest_entry].rest_started_at.iso8601 if rest_url) } do |f| %>
-  <%# One row, Weight × Reps … Rest (owner, 2026-12-02), as a set's Edit: the weight (workout_sets/_weight_field,
-      BW and its sign as the last set had them), "×", the reps as a wheel, and on an earlier day the rest on the right;
-      each box as wide as it holds. Add set takes the row below. %>
+      data: { alert_when_paused: "add", rest_url: } do |f| %>
+  <%# One row, Weight × Reps, left-aligned (owner, 2026-12-08): the weight (workout_sets/_weight_field, BW and its
+      sign as the last set had them), "×", the reps as a wheel; each box as wide as it holds. No rest here: the rest
+      timer is in the card's header, and a past set's rest is typed in its Edit. Add set takes the row below. %>
   <div class="col-12 set-fields">
     <%= render "workout_sets/weight_field", id: suffix, weight: last_set&.weight_used, bodyweight: last_set&.bodyweight?,
           placeholder: t("workout_sets.weight_field.weight_placeholder"), css: "set-field-weight" %>
@@ -26,12 +25,6 @@
       <%= f.select :reps_completed, reps_options(last_set&.reps_completed), { include_blank: (t(".reps_placeholder") unless last_set) },
             required: true, class: class_names("form-select wheel-select", "is-blank": !last_set), id: "reps_#{suffix}" %>
     </div>
-    <% if typed_rest %>
-      <div class="set-field-rest">
-        <%= f.label :rest_minutes, t(".rest_min"), class: "form-label", for: "rest_#{suffix}" %>
-        <%= f.select :rest_minutes, (1..30).map { |m| ["~#{m}", m] }, { include_blank: "–" }, class: "form-select wheel-select", id: "rest_#{suffix}" %>
-      </div>
-    <% end %>
   </div>
   <div class="col-12 d-grid">
     <%= f.button class: "btn btn-primary", data: { turbo_submits_with: t(".adding") } do %><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_set") %><% end %>

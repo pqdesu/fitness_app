@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
 // While a rest timer runs (workout_sets/_rest_alert), asks before (owner, 2026-11-22):
-// - adding a set to that exercise (its form carries data-rest-url and data-rest-started): save the rest
-//   until now (Stop), or no rest (throw it away)? Then the set is added. A rest of 10 minutes or less
+// - adding a set to that exercise (its form carries data-rest-url; the running timer box, data-rest-running
+//   and data-rest-started): save the rest until now on the set before (Stop), or no rest (throw it away)?
+//   Then the set is added. A rest of 10 minutes or less
 //   is just saved, without asking; only a longer one (probably forgotten) asks.
 // - leaving the page by a link of the app: stop the rest (then leave), or go back to the page?
 // Closing the box cancels. It sits beside the paused-timer alert (timer_alert_controller.js):
@@ -28,9 +29,12 @@ export default class extends Controller {
   submit(event) {
     const form = event.target
     if (!form.dataset.restUrl) return
+    // The timer box says whether it runs: Start and Stop redraw only that box, never this form.
+    const timer = document.querySelector(`[data-rest-running="${form.dataset.restUrl}"]`)
+    if (!timer) return
 
     const submitter = event.submitter
-    const started = Date.parse(form.dataset.restStarted)
+    const started = Date.parse(timer.dataset.restStarted)
     if (started && Date.now() - started <= 600_000) {
       event.preventDefault()
       event.stopImmediatePropagation()
