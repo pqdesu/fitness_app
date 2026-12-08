@@ -227,6 +227,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
+### Page changes without the slide not tried on a real phone
+
+- From `smooth-page-changes`: smooth scrolling is off and Turbo's loading bar shows after 100 ms. Both were measured in headless Chrome at phone width (with and without 300 ms of added latency), not on a phone over Wi-Fi. A load that takes just over 100 ms shows the bar for a moment, which may read as a blink. Every scroll the page makes now jumps instead of gliding: nothing in the app asked for a glide, but a later feature that wants one must pass `behavior: "smooth"` itself.
+
 ### The equipment renames not yet run on Heroku
 
 - From `workout-page-equipment`: migration `20261201120000` renames lifts on "Cable crossover" to "Crossover", moves lifts on "Smith machine" to type Smith, and removes those catalogue items. It ran on the development database only. A user who renamed one of these items by hand keeps it, and a lift with a typed name the migration does not match keeps that name.
@@ -425,6 +429,7 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### Bottom NAV bar
 - It feels slow and snappy. Since Bottom Nav bart should be just routing investigate why is it slow. Since it is routing it should be quick and no snap between pages being changed.
 - Fixed on `bottom-nav-speed`: the server answered tab pages in 30–80 ms, so the wait was on the phone. A tapped tab now lights at once instead of when the page arrives (`app/javascript/bottom_nav.js`), and a tab change draws the page once, with no old saved copy first (`turbo-cache-control: no-preview` in the layout). See [doc/bottom-nav-speed.md](../bottom-nav-speed.md).
+- Still jumpy and about 0.5 s per tap (owner, 2026-12-03). Fixed on `smooth-page-changes`: Bootstrap's smooth scrolling (on by default) made every page change slide for about 250 ms after it was drawn, as Turbo scrolled the new page to the top (and Back to its saved place); it is off (`$enable-smooth-scroll: false` in `config/_bootstrap_variables.scss`), so the page lands in one frame. Turbo's loading bar now shows after 100 ms instead of 500 (`app/javascript/application.js`), so a tap shows it was taken while the page is on its way. The server answers in 20–80 ms; the rest is the phone's round trip.
 
 ### Alerts
 
