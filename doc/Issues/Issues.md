@@ -6,187 +6,63 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Home page
 
-### The Month page's arrows not tried on a phone
-
-- From `previous-months`: the Month page's arrows are `btn-sm` icon buttons, 44px on a touch screen through the `(pointer: coarse)` rule in `_layout.scss`, compact with a mouse (like the pagination arrows). Checked in Chrome at 390px with a mouse only, not on a phone. An earlier month is judged by today's plan for missed days (see "Missed days follow today's plan, even in old weeks"), which the arrows now make easy to see.
-
-### Calendar numbers not checked on an iPhone
-
-- From `calendar-number-centring`: the centring was measured in Chrome at 390px wide. Not verified in Safari on an iPhone, which can round half pixels differently; if a number still looks low there, the circle's own height is the next thing to check.
-
-### A very heavy top weight is shown smaller and broken after its comma
-
-- From `design-audit-polish`: the "This week" and Month "Top weight" tiles are a quarter of the card wide. A top weight of 10,000 kg or more (more than seven characters, such as "99,999.125") is shown a size smaller and may break onto a second line after its thousands comma ("99," / "999.125") so the page does not scroll sideways. Real weights never get there; seen only with the audit's test value.
-
-### The Home page seen only on a rest day, in headless Chrome
-
-- From `today-dashboard-consolidation`: the merged Home page was checked at 390 px and 1280 px in headless Chrome, on a rest day only (the development data's Tuesday). Not seen: a day with a planned workout (Start workout or Continue beside the title, today's sets), a user with no split, and a real phone. On a phone the Exercises button sits on its own line under the long date heading. From desktop width, Recent workouts sits under the right column, so a calendar taller than the Today box and the split card together would leave a gap above it; not seen with real data.
-
-### Folded boxes close after a move
-
-- From `audit-major-fixes`: Move a workout and Back to the plan reload the Home page in place and keep the scroll, but the page is replaced, not morphed, so an opened "This week", Recent workout row or folded calendar closes again. Chosen so the Move pop-up keeps working; not seen as a problem yet.
-
 ### Missed days follow today's plan, even in old weeks
 
-- From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves. A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was. Not verified on real old data beyond the November sample.
+- From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves (`DayStates#planned_on?` asks the active split's `week_plan`). A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was.
 
-### A workout with nothing in it still shows in some places
+### An empty workout blocks "Move a workout"
 
-- From `calendar-month-and-missed-days`: the calendar, "This week" and the workout totals ignore a workout with no exercise and no timer, but Recent workouts, "Last time" and "Move a workout" (`Dashboard#movable_days`) still count it, so Friday's empty Upper still reads "0 sets" in Recent workouts and a workout moved off an empty log is refused as "already trained".
-
-### The calendar's day hover and missed-day links not tried on a real mouse and phone
-
-- From `calendar-month-and-missed-days`: headless Chrome reports no hover, so the halo was only checked by forcing its rule on (the rule's `(hover: hover)` wrapper itself was not exercised). Tapping a missed day on a real phone, and the dotted look at 390 px on a real screen, were not tried.
-
-### The new Home page not seen on a rest day or a real phone
-
-- From `home-page-minimalism`: the trimmed Home page was checked in headless Chrome at 390, 320 and 1280 px on a training day (Start workout, then Continue after a set) and for a user with no split. Not seen: a rest day, where Cardio is now a full-width button at the card's foot under "Show workouts", a moved workout ("Moved from …" under the title), and a real phone (thumb reach of the new button).
+- From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
 
 ### The desktop calendar keeps a fold button that does nothing
 
-- From `home-page-minimalism`: the calendar starts folded (for the phone) and from desktop width CSS shows it anyway and hides the chevron. The month name is still a collapse button with `aria-expanded="false"`, so a screen reader hears "collapsed" for a calendar that is shown, and a click toggles nothing visible. Not tried with a screen reader.
-
-### "Last time" no longer says where it came from
-
-- From `home-page-minimalism`: the line is now "Last time · Mon 16 Nov". It used to add "Legs in PPL" or "from a deleted split" when last time's session came from another split or workout name (Legs and Lower count as one). Now that only shows on the workout's own page, after the tap.
-
-### Recent workouts leaves out a workout with nothing logged
-
-- From `home-page-minimalism`: Home's Recent workouts lists the last 3 workouts with a set or a cardio row (`WorkoutLog.with_entries`). A workout with only its timer, or with exercises but no sets, is not there; it is in History ("Timer only", "Nothing logged"). Someone who started the timer and expects to find the workout on Home has to go to History.
+- From `home-page-minimalism`: the calendar starts folded (for the phone) and from desktop width CSS shows it anyway and hides the chevron (`_dashboard_calendar.scss`). The month name is still a collapse button with `aria-expanded="false"` (`pages/_calendar`), so a screen reader hears "collapsed" for a calendar that is shown, and a click toggles nothing visible.
 
 ## Exercise page
 
 ### Saving equipment while the timer is paused does not ask
 
-- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
+- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
 
-### Rests shift once, on the first deploy
+### The reps wheel and the edit buttons under the 44px touch size
 
-- From `rest-timer-fixes`: the migration `MoveRestsToTheSetBefore` moves every saved rest one set earlier and drops each first set's rest. It must run once only: the development database already ran it, so `master` there shows each rest one set early until this branch is merged. Its `down` moves the rests back but cannot bring the dropped ones back. A `seed:dump` of the live database taken before the deploy would merge the old, unshifted rests back into `db/seeds/data.yml`. The live run (Heroku's release phase) is not verified.
-
-### The rest timer in the header not seen on a real phone
-
-- From `rest-timer-fixes`: the rest timer sits in the exercise card's header beside "Today", and Start and Stop redraw only the timer (a Turbo Stream). Checked in headless Chrome at 390 px in English only. Not seen: a real phone, Portuguese ("Descanso", "Iniciar") at 320 px, an earlier day's page, and the cardio timer in a browser (its tests pass).
-
-### A rest of an hour or more is wider than its spot
-
-- From `exercise-input-spacing-tags`: running, the rest timer's button is its clock. "12:34" leaves 5px beside the reps box at 390px; a rest left running past an hour reads "1:00:00" and would push into the reps box. Not tried.
-
-### Set tags start open with the automatic Warm-up
-
-- From `exercise-input-spacing-tags`: the tags fold under "Show tags", but when the account's automatic Warm-up ticks Warm-up on an exercise's first set the fold starts open, so a ticked tag is never hidden. With that setting on, every exercise's first set shows the tags open.
-
-### Migrate after merging, not before
-
-- From `optional-equipment-set-editing`: the branch's migration makes `equipment` nullable and turns bare "Free weights" and Bodyweight lifts into Not set. `master`'s code cannot read a lift with no equipment, and the worktrees share the development database, so run `bin/rails db:migrate` only once the branch is merged. The migration was only tried on a copy of the database.
-
-### A failed attempt (0 reps) cannot be picked any more
-
-- From `optional-equipment-set-editing`: the reps are a wheel from 1 to 99 (owner's request). A set that already has 0 keeps it as a choice, but a new set cannot be recorded with 0 reps.
-
-### "10 kg − BW" reads as 10 minus bodyweight
-
-- From `optional-equipment-set-editing`: an assisted set (weight taken off the body) shows as "10 kg − BW", the wording the owner chose after "10 kg + BW". Read as arithmetic it is the reverse of what it means.
-
-### A long weight is cut in a set's Edit with BW on
-
-- From `optional-equipment-set-editing`: at 390px wide, with "BW +" leading the field, a five-character weight such as "102.5" is slightly clipped in the Edit row; weights up to "100" fit. Under 7rem the sign drops its "BW" word (a container query). Seen in headless Chrome only.
-
-### Wheels and edit buttons under the 44px touch size
-
-- From `optional-equipment-set-editing`: the reps and rest wheels are 38px wide and the Edit's Cancel and Save 38px tall, below the app's 44px rule, so the row fits. Not tried with a thumb on a real phone, nor the iOS wheels themselves.
-
-### The set table on a 320px phone and on a wide screen
-
-- From `optional-equipment-set-editing`: under 360px the figures are a step smaller, "×" sits 10px from each figure, and Add set on an earlier day puts its rest on a second line. On a wide screen the weight column takes the spare width, so the weight sits far from the set number. Neither checked in Portuguese.
-
-### "Add a machine" leaves the equipment form
-
-- From `workout-page-equipment`: the link opens the Equipment page, so a type, machine or brand picked but not saved yet is lost on the way. Back returns to the form with what was saved. Chosen by the owner over typing a new machine in the form.
-
-### A tapped menu item may stay grey on a phone
-
-- From `workout-page-equipment`: the menu's pressed item is now rounded, but Bootstrap's grey hover and focus on a menu item are not reset for touch screens as buttons are. The menu closes on a tap, so it should not show; not verified on a real phone.
-
-### The free weight machine not seen on a real phone
-
-- From `workout-page-equipment`: the second free weight pick and the rounded menu were checked in headless Chrome at 390 px only.
+- From `optional-equipment-set-editing`: the reps wheel in a set's Edit is 38px wide (`.wheel-select`, 2.375rem) and the Edit's Cancel and Save about 38px tall (`.set-edit-actions .btn`), below the app's 44px rule, so the row fits.
 
 ### "Last time" needs the exercise to still exist
 
-- From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist. Not seen with real data.
-
-### Saving a set or a note can still jump to the top
-
-- From `set-notes-removed-exercises`: the exercise page and the logged workout page keep their scroll when a set or note is saved, because Turbo morphs the page in place (`turbo_refreshes_with method: :morph, scroll: :preserve`). That only happens when the save comes back to the exact same address. An exercise page opened without `?date=` comes back with the date added, so that first save reloads the page and jumps to the top. The links in the app always add the date, so this needs a typed or old link. Likely too, not verified: a logged workout page opened with an anchor (`#entry-…`, as "Added to this workout" on a workout day's page links) may jump once on its first save, since the address differs by the anchor.
-
-### Bodyweight sets switched back to free weights show a minus
-
-- From `exercise-page-features`: a bodyweight lift with sets below zero (an assisted pull-up, "Bodyweight − 15.5 kg") that is switched back to free weights shows those sets as "-15.5 kg".
+- From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
 
 ### A second set tag takes another tap
 
-- From `exercise-page-features`: ticking a tag on a recorded set saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again.
-
-### Drag and drop not tried on a real phone
-
-- From `exercise-page-features`: dragging (the split page's plan, a logged workout's cards, the workout day's two cards) was only tried with emulated touch and mouse in headless Chrome. Long drags that need the screen to scroll at its edge were not fully checked.
+- From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
 
 ### Moving exercises without dragging
 
-- From `exercise-page-features`: the plan on the split page and the workout day's two cards can only be reordered or moved between cards by dragging (the ↑ ↓ arrows were removed by the owner's choice). A keyboard or screen reader cannot do it there. A logged workout keeps Move up / Move down in each card's ⋯ menu. On a workout day's page, a planned exercise leaves the workout only by dragging it back.
+- From `exercise-page-features`: the plan on the split page and the workout day's two cards can only be reordered or moved between cards by dragging (the ↑ ↓ arrows were removed by the owner's choice). A keyboard or screen reader cannot do it there. A logged workout keeps Move up / Move down in each row's ⋯ menu. On a workout day's page, a planned exercise leaves the workout only by dragging it back.
 
 ### The moved-row highlight does not flash twice
 
-- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time (`.just-moved`).
+- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
 
-### Exercise order relies on PostgreSQL
+### Leaving with a rest running only asks on the app's links
 
-- From `exercise-page-features`: `position` is nullable and a row is numbered only once its list is reordered; new rows go last because PostgreSQL sorts NULL last. Another database would put them first.
-
-### Rest timer edges
-
-- From `exercise-page-features`:
-  - The rest clock shows an hour digit ("0:00:42"), because it reuses the workout timer's clock.
-  - The "Did you forget to stop your rest timer?" box only catches the app's own links. Swiping back, the browser's back button or closing the tab leave with the rest running; the next Add set on that exercise still asks.
-  - "Save rest" (Add set while the rest runs) counts the time of the set itself as rest.
-  - The minute and second lists in a set's Edit were never tried on an iPhone (where they open as the wheel). Not verified.
-
-### A set's note and tags are one menu away
-
-- From `audit-major-fixes`: a set is one row, and its Tag and Add note live in its ⋯ menu (owner's choice). A note or tags show under the set only once they exist, so writing the first note takes two taps more than the old always-open field. Not tried by the owner at the gym yet.
-
-### The rest is saved without asking up to 10 minutes
-
-- From `audit-major-fixes`: Add set while a rest runs saves the rest until that moment without the "Save rest / No rest" box when the rest started 10 minutes ago or less. The time spent setting up the next set counts as rest, and a rest someone meant to throw away is kept (it can be corrected in the set's Edit). The decision is made in the browser (`rest_alert_controller.js`, `data-rest-started`): no test runs that JavaScript; it was tried in headless Chrome only.
+- From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
 
 ### Moving or saving comes back by the browser's referer
 
-- From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap, as before. Adding a set still returns to the exercise page with `?date=` (three tests pin it), so the "jump on a page opened without the date" above still holds for Add set.
-
-### A Cardio exercise edited from master is refused
-
-- From `exercise-page-features` (feature 7): "Cardio" is a muscle group on this branch only. On `master`, which shares the development database, editing a Cardio exercise fails its muscle-group check until this branch is merged.
+- From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap.
 
 ### An empty Cardio workout reads "0 sets"
 
-- From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "0 sets" in Recent workouts and History, while the Today box says "no time yet".
-
-### A cardio machine just added starts folded
-
-- From `exercise-page-features` (features 7 and 8): after "Add selected", the new machine's card on the logged workout is folded like every card, so typing its first time takes one more tap (the arrow).
+- From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
 
 ### The cardio timer shares the rest timer's columns
 
-- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Not tried; it needs an admin editing the group at that moment.
-
-### The cardio timer not tried on a real phone
-
-- From `cardio-timer`: the timer, "Add manually" and "Stop and add" were tried in a desktop-width browser on a copy of the development database, not at 390 px and not on a phone. The "Did you forget to stop your cardio timer?" box on leaving the page, and the folded and opened cards of a Cardio workout, are covered by tests of the markup only, not seen working.
+- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
 
 ### A failed manual add folds the cardio form again
 
-- From `cardio-timer`: on today's workout the form is folded behind "Add manually". If an add is refused (for example no time typed), the page reloads with the form folded again, and the message sits above a form to open once more.
+- From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
 
 ### A cardio timer left running keeps counting
 
@@ -194,41 +70,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ### Keyboard focus leaves "Add exercises" after a cancelled delete
 
-- From `exercise-picker-delete`: an admin's × in "Add exercises" opens the confirm box as a second Bootstrap modal, which takes over the focus trap. After Cancel the pop-up stays open, but Tab can move focus to the page behind it until the pop-up is closed and opened again. Mouse and touch are not affected. Not tried with a screen reader.
-
-### Deleting a shared exercise from the pop-up affects every user
-
-- From `exercise-picker-delete`: the × is one tap and a confirm away while picking exercises. Deleting a shared exercise removes it from everyone's catalogue and unlinks it from their past workouts (the names stay, but those entries no longer follow later edits of the exercise). The confirm says "for everyone", but does not say who used it. One in anyone's plan is refused.
-
-### The pop-up's delete not tried on a real phone
-
-- From `exercise-picker-delete`: the × and the confirm box over "Add exercises" were checked in Chrome at 390 px inside a frame, not with device emulation or on a phone. Not verified: how easy the × is to hit with a thumb next to the row's checkbox, and the pop-up on the split page, a logged workout and a new workout (same partial, only the workout day's was opened).
-
-### Editing an exercise's equipment replaces each plan's own machine
-
-- From `exercise-equipment-chips`: saving a new equipment on Edit exercise copies it onto every one of the user's planned rows of that exercise, including a row whose machine was set on its own exercise page (the same exercise on two days with two machines ends up with one). Today's logged entry does not follow that change, while the exercise page's own Equipment row does update it.
-
-### The equipment chips not seen signed in after the layout fix
-
-- From `exercise-equipment-chips`: the chip line under each exercise name was checked at 390 px and 1280 px on a mock-up with the app's stylesheet, not on the signed-in split page, workout day, logged workout or exercise page, nor on a phone or in Portuguese.
+- From `exercise-picker-delete`: an admin's × in "Add exercises" opens the confirm box as a second Bootstrap modal, which takes over the focus trap (`confirm_dialog.js` gives it back to nothing). After Cancel the pop-up stays open, but Tab can move focus to the page behind it until the pop-up is closed and opened again. Mouse and touch are not affected.
 
 ## Workout page
 
-### The one-exercise-page flow not tried on a real phone
+### An added cardio exercise's page pre-fills less than a planned one's
 
-- From `exercise-page-everywhere`: the new list rows (tap, the ⋯ menu, drag and drop) and the exercise page of an added exercise were checked in headless Chrome at 390 px (no horizontal overflow, a tap on an added row landed on its page), not on a real phone. Dragging rows by touch is not verified.
-
-### Old Edit links of a logged exercise now give a 404
-
-- From `exercise-page-everywhere`: `/workout_log_exercises/:id/edit` no longer exists (the exercise page replaces it), so a bookmark or an open tab on it shows "not found".
-
-### An added exercise's page pre-fills less than a planned one's
-
-- From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only, where a planned one looks back through earlier days. An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
-
-### Logged workout rows no longer show the top set
-
-- From `exercise-page-everywhere`: a row of a logged workout shows the exercise, its equipment and whether it has sets, not its heaviest set; the numbers are one tap away on the exercise page.
+- From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only (`WorkoutLogExercisesController#show`), where a planned one looks back through earlier days (`WorkoutExercisesController`). An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
 
 ## Language
 
@@ -238,123 +86,29 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ### Long Portuguese names are cut short in the week strip
 
-- From `portuguese-translation`: under the week strip's circles a workout name is cut with "…": "Superiores" and "Inferiores" show as "Sup…" and "Infer…" at 390 px, where "Upper" and "Lower" fit. Seen in headless Chrome only; other long Portuguese texts (buttons, tiles) were checked on Home, a workout, a logged workout, History, Month, Account and the tags page, not on every page.
-
-### A text added later in one language only
-
-- From `portuguese-translation`: a new English text without its Portuguese fails `test/lib/locale_keys_test.rb` only when it is in a locale file; one typed straight into a view stays English in Portuguese. Every new text goes through `t(...)`, into both files.
+- From `portuguese-translation`: under the week strip's circles a workout name is cut with "…": "Superiores" and "Inferiores" show as "Sup…" and "Infer…" at 390 px, where "Upper" and "Lower" fit.
 
 ### Lists sorted by their English names
 
-- From `portuguese-translation`: the "Add exercises" groups and exercises and the tag pills are sorted by the shown name, but the Exercises page and the admin lists still follow the English names, so in Portuguese they are not quite alphabetical.
+- From `portuguese-translation`: the "Add exercises" groups and exercises and the tag pills are sorted by the shown name, but the Exercises page and the Equipment and Tags pages still follow the English names (`order(:name)`), so in Portuguese they are not quite alphabetical.
 
 ## General
 
-### Page changes without the slide not tried on a real phone
+### A renamed piece of equipment leaves older lifts with the old name
 
-- From `smooth-page-changes`: smooth scrolling is off and Turbo's loading bar shows after 100 ms. Both were measured in headless Chrome at phone width (with and without 300 ms of added latency), not on a phone over Wi-Fi. A load that takes just over 100 ms shows the bar for a moment, which may read as a blink. Every scroll the page makes now jumps instead of gliding: nothing in the app asked for a glide, but a later feature that wants one must pass `behavior: "smooth"` itself.
-
-### The equipment renames not yet run on Heroku
-
-- From `workout-page-equipment`: migration `20261201120000` renames lifts on "Cable crossover" to "Crossover", moves lifts on "Smith machine" to type Smith, and removes those catalogue items. It ran on the development database only. A user who renamed one of these items by hand keeps it, and a lift with a typed name the migration does not match keeps that name.
-
-### The deploy-time catalogue seed not yet seen on Heroku
-
-- From `workout-page-fixes`: the Procfile's release now runs `bin/rails db:migrate && bin/rails seed:standard`. If `seed:standard` raised on staging (for example a name clash the local test did not cover), the release would fail and the deploy would not go live. It ran cleanly twice on a fresh local database; not yet run on Heroku.
-
-### EZ bar and W Bar are two names for one bar
-
-- From `workout-page-fixes`: the owner chose to keep the old starter list with the new one, so free weights offer both "EZ bar" and "W Bar". Lifts may be split between the two names.
-
-### Any user changes the shared lists for everyone
-
-- From `everyone-manages-lists`: renaming a catalogue exercise, a piece of equipment or a set tag changes it for every user, and deleting a tag takes it off every user's sets. Nothing records who changed what. Equipment names are copied onto each lift, so a renamed or deleted item leaves older lifts with the old name.
-
-### Rounder corners checked on two pages only
-
-- From `home-page-minimalism`: the radii changed for the whole app (cards, modals, the confirm box and flash cards 16 → 24px; buttons, fields and menus 10 → 14px). Only the Home page and the "Add exercises" pop-up were looked at. Other pages (History's table, set rows and their ⋯ menus, the timer box, the Account page, admin pages) were not checked for content clipped at a corner or a corner that no longer matches what sits inside it.
-
-### The back button counts addresses that differ only by from= or date= as one page
-
-- From `design-audit-polish`: so that a save which comes back to its own page never adds a Back step, `back_trail.js` treats two addresses that differ only by `from=` or `date=` as the same page. History's day list (`/workout_logs?date=…`) and the full History list are therefore one page for Back, and so are one workout day opened for two dates in a row: Back goes past both to the page before. Only reached from Home's calendar today, so Back still goes Home; not tried with other paths.
+- From `everyone-manages-lists`: equipment names are copied onto each lift, and renaming or deleting an item on the Equipment page (`Admin::EquipmentItemsController#update`) does not touch them, so older lifts keep the old name. Nothing records who changed a shared list.
 
 ### "Back to Home" after an edit relies on the browser's referer
 
-- From `design-audit-polish`: a change made on a logged workout opened from Home (Save details, Add set, a cardio row, the rest timer) returns with `?from=dashboard` kept by reading the request's referer (`ApplicationController#workout_log_page`). A browser or extension that sends no referer falls back to the address without it, so that workout's Delete then returns to History, not Home (the back button still works, see above).
-
-### Calves moved to Legs for good; master still offers Calves until merged
-
-- From `design-audit-polish`: the migration `MoveCalvesToLegs` changed every Calves exercise in the shared development database to Legs (only "Calf raise"), and cannot be undone (which Legs exercises were Calves is not kept). Until this branch is merged, the `master` folder still lists Calves: an exercise created there as Calves fails its muscle-group check on this branch until it is edited.
-
-### The installable app not tried on a phone
-
-- From `design-audit-polish`: the manifest (`/manifest`), the icons (`public/icon*.png`, maskable 512) and the `apple-mobile-web-app-*` tags were checked only by loading them in headless Chrome. Adding the app to an iPhone or Android home screen, the icon's look there and the full-screen launch were not tried. There is no service worker, so the app does not open offline.
-
-### An icon missing from the Font Awesome list shows blank
-
-- From `design-audit-polish`: Font Awesome is built only with the icons in `$fa-used-icons` (`application.scss`). An icon added in a view or helper but not to that list renders as an empty square. `test/lib/icons_test.rb` catches the names it can read (`fa-…` literals, `icon_tag`, `icon:` and the nav icons); an icon name built another way would slip past it.
-
-### Larger text everywhere checked only on the main pages
-
-- From `design-audit-polish`: the base text went from 15px to 16px with one type scale. Home, the workout day, the exercise page, logged workouts, History, Month, Splits and Account were checked at 390px, 320px and 200% text with no sideways scroll; the admin pages, the forms (new/edit split, workout day, exercise), Edit timer and the sign-up pages were only seen at 390px or not at all.
-
-### Touch and phone fixes not tried on a phone
-
-- From `audit-major-fixes`: no tap flash, hover only with a mouse (`@media (hover: hover) and (pointer: fine)`, Bootstrap's `.btn:hover` reset under `hover: none`), the press scale, the full-screen picker's safe areas and the exercise picker's search were checked in headless Chrome with emulated touch at 390 px and 320 px, and in no real browser of the owner's (the check in WSL Chrome failed: the tab could not take screenshots). Not verified on an iPhone or Android phone: sticky hover, the home indicator over "Add selected", and the keyboard over the sticky search box.
-
-### Muscle group and equipment pills not tried on a real phone
-
-- From `dropdowns-off-screen`: the muscle group and equipment fields are now pills to tap instead of dropdowns. They were checked only in headless Chrome at 390 px, not on a phone. Not verified: how a tap feels, whether a pill keeps a focus ring after it is tapped on iOS, and that the 44 px pills are easy to hit with a thumb. If more muscle groups are added later, the "Add exercises" pop-up grows one row of pills for every three.
-
-### Workout timer not tried on a real phone
-
-- From `workout-timer`: the timer box, its live clock and paused counter, the paused-timer alert and Edit timer were checked only in headless Chrome at 390 px and 1280 px, not on a phone. Not verified: the clock after the phone sleeps for a long time, the press and pop-up motion on a device, and the alert reopening "Add exercises" after Resume in a private window (it uses sessionStorage; if blocked, the list does not reopen, but the timer still resumes).
-
-### Opening today's workout logs it when the automatic timer is on
-
-- From `workout-timer`: with "Start the workout timer automatically" on, opening today's workout (even just to look at it) logs it with no exercises and starts its timer. It stays in History, as an empty workout, until it is deleted.
-
-### A forgotten timer keeps counting
-
-- From `workout-timer`: a timer left running or paused keeps counting until it is stopped, even days later; History then shows a very long workout until it is corrected with Edit timer. Edit timer changes only the finish (not the start or the pauses) and refuses a finish that leaves less time than the paused total.
-
-### Times to the minute beside a length to the second
-
-- From `workout-timer`: the start and end on a time line show hours and minutes, while the length is to the second, so "11:09 PM ~ 11:50 PM" can sit next to "30 min 10 s" and not add up at a glance.
+- From `design-audit-polish`: a change made on a logged workout opened from Home (Save details, Add set, a cardio row, the rest timer) returns with `?from=dashboard` kept by reading the request's referer (`ApplicationController#workout_log_page`). A browser or extension that sends no referer falls back to the address without it, so that workout's Delete then returns to History, not Home (the back button still works).
 
 ### The paused-timer alert only covers the app's own links
 
-- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do.
-
-### Bottom bar not tried on a real phone
-
-- From `bottom-navbar-mobile`: the bottom tab bar, the back arrow in the top bar's corner and the iPhone safe-area padding (`viewport-fit=cover`) were checked only in desktop Chrome inside a 390 px frame. Not verified: that the tabs clear the iPhone home indicator, that a phone turned sideways keeps the page clear of the notch, the tap feel, and the fixed back arrow while Safari's toolbar slides. A flash card can also cover the back arrow for up to 5 seconds.
+- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do (`timer_alert_controller.js` listens to clicks and submits only).
 
 ### Exercises page pages a big muscle group
 
-- From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises, so a big group can continue on page 2.
-
-### Exercise page features not tried on a real phone
-
-- From `exercise-page-features`: everything on this branch (equipment pills, tags, notes, folds, ⋯ menus, drag and drop, the rest timer, cardio rows and the Cardio button) was checked in headless Chrome at 390 px only, never on a real phone.
-
-### Tab bar speed fixes not tried on a phone
-
-- From `bottom-nav-speed`: the tab lighting on tap, the single page swap and Back were checked in headless Chrome at 390 px with an 800 ms delay added, never on an iPhone or Android phone. Most of what is left of the wait is the trip from the phone to the server (Heroku waking up, or the WSL forwarding to the dev server), which this branch does not change.
-
-### A link waits on the old page instead of showing a saved copy
-
-- From `bottom-nav-speed`: Turbo no longer shows its saved copy of a page you visited before while the fresh one loads (`no-preview`, for every link, not just the tabs). On a slow connection the old page stays on screen until the new one arrives, with only the lit tab (for a tab) and Turbo's loading bar after 500 ms. The browser's Back still shows its saved copy at once.
-
-### The saved copy for Back relies on the tab being put back
-
-- From `bottom-nav-speed`: the tapped tab is lit before Turbo saves the old page for Back, so `bottom_nav.js` puts the server's tab back on `turbo:before-cache`. If a later Turbo version saved the page at another moment, Back could show the wrong tab lit until the page is reloaded. Checked with turbo-rails 2.0.23 only.
-
-## Split page
-
-### A tapped day not tried on a real phone
-
-- From `weekday-dropdown-fix`: "New workout day" opened from a day circle has no weekday dropdown and names the day under its title. Checked in Chrome inside a 390 px frame (the window would not resize), in English and Portuguese, not on a phone. The day is sent as a hidden field: if two tabs add a workout on the same day, the second gets the dropdown back with an error, which was tested but not seen in a browser.
+- From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
 
 # Issues resolved (DONE)
 
