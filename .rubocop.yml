@@ -46,6 +46,8 @@ Layout/EndAlignment:
 # The app writes symbol lists as [:show, :edit].
 Style/SymbolArray:
   Enabled: false
+Metrics/ClassLength:
+  Enabled: false
 Metrics/MethodLength:
   Enabled: false
 Metrics/BlockLength:

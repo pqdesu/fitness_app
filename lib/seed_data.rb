@@ -10,13 +10,16 @@
 # weekday, a move by its week, a workout by workout and date, a set by its number.
 #
 # Mock workouts (notes "Mock data…", from bin/rails mock:last_week) are never written to the file.
-# Passwords are never written: a user the file creates gets SEED_USER_PASSWORD (in development
-# "admin123456", like the admin of db/seeds.rb).
+# Real passwords are never written: a user the file creates gets SEED_USER_PASSWORD (in development
+# "admin123456", like the admin of db/seeds.rb), or the placeholder "password" the dump gave it.
+#
+#   SEED_USER=real@mail.com SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump
+# dumps one user only, under a placeholder email and password (DATABASE_URL picks the database).
 module SeedData
   PATH = Rails.root.join("db/seeds/data.yml")
   MOCK_NOTES = "Mock data%".freeze
 
-  def self.dump(path = PATH) = Dumper.new(path).dump
+  def self.dump(path = PATH, **) = Dumper.new(path, **).dump
   def self.load(path = PATH) = Loader.new(path).load
 
   def self.mock_workouts_in_database

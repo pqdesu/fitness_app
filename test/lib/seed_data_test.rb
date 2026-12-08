@@ -125,6 +125,25 @@ class SeedDataTest < ActiveSupport::TestCase
                  entry.cardio_entries.pluck(:entry_number, :incline, :speed, :duration_seconds)
   end
 
+  test "one user is dumped under a placeholder email and password, and loads back with them" do
+    User.create!(email: "other@example.com", password: "secret123")
+    log_upper(Date.new(2026, 11, 16))
+    SeedData.dump(@path, only: "lifter@example.com", as: "test@user.com", password: "testuser")
+    text = @path.read
+    assert_not_includes text, "lifter@example.com"
+    assert_not_includes text, "other@example.com"
+
+    [WorkoutLog, WorkoutDayMove, Split, Exercise, User, EquipmentItem, SetTag].each { |model| model.find_each(&:destroy!) }
+    SeedData.load(@path)
+    user = User.sole
+    assert_equal "test@user.com", user.email
+    assert user.valid_password?("testuser")
+    assert_equal 4, user.workout_sets.count
+
+    assert_raises(ArgumentError) { SeedData.dump(@path, only: "nobody@example.com") }
+    assert_raises(ArgumentError) { SeedData.dump(@path, as: "test@user.com") }
+  end
+
   test "a dump keeps what the file had and adds what is new; mock workouts are left out" do
     old = log_upper(Date.new(2026, 11, 9))
     SeedData.dump(@path)
