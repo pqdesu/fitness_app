@@ -18,10 +18,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
 
-### The reps wheel and the edit buttons under the 44px touch size
-
-- From `optional-equipment-set-editing`: the reps wheel in a set's Edit is 38px wide (`.wheel-select`, 2.375rem) and the Edit's Cancel and Save about 38px tall (`.set-edit-actions .btn`), below the app's 44px rule, so the row fits.
-
 ### "Last time" needs the exercise to still exist
 
 - From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
@@ -66,6 +62,12 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only (`WorkoutLogExercisesController#show`), where a planned one looks back through earlier days (`WorkoutExercisesController`). An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
 
+## Exercise page
+
+### The weight in a set's Edit is too narrow below 360px with BW on
+
+- From `set-edit-touch-size`: on a phone under 360px wide, a set's Edit with the BW switch on leaves the weight number about 7px of room (the "+" or "−" sign takes the rest of the box), so "16" does not show while editing. It was already too narrow before (about 11px on `master`); the wider reps column took 4px more. Phones 360px and wider are not affected. Seen in Chrome at 320px, not on a real phone.
+
 ## Language
 
 ### Names typed in "Add exercises" have no Portuguese name
@@ -101,6 +103,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### The reps wheel and the edit buttons under the 44px touch size
+
+- From `optional-equipment-set-editing`: the reps wheel in a set's Edit is 38px wide (`.wheel-select`, 2.375rem) and the Edit's Cancel and Save about 38px tall (`.set-edit-actions .btn`), below the app's 44px rule, so the row fits.
+- Fixed on `set-edit-touch-size`: on a touch screen (`pointer: coarse`) the wheel is 44px wide (2.75rem, in Edit and Add set) and Cancel and Save are 46px tall, like every other button there; a desktop keeps them thinner, as the owner chose on 2026-12-02. Below 360px the reps column grows from 2.75rem to 3rem so the wheel fits, and the gap beside the weight's title closes up (.25rem) so "Weight" stays inside the card. See [doc/set-edit-touch-size.md](../set-edit-touch-size.md).
 
 ### Keyboard focus leaves "Add exercises" after a cancelled delete
 
