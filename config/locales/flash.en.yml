@@ -85,6 +85,7 @@ en:
         note_saved: "Note saved."
         note_not_saved: "Note not saved: %{error}."
         updated: "%{name} updated."
+        not_updated: "%{name} not updated: %{error}."
       destroy:
         removed: "%{name} removed from this workout."
     workout_sets:

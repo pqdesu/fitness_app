@@ -2,7 +2,7 @@ class WorkoutLogExercisesController < ApplicationController
   include ExercisePicker
   include LoggingDate
 
-  before_action :set_entry, only: [:edit, :update, :move, :destroy]
+  before_action :set_entry, only: [:show, :update, :move, :destroy]
 
   # Adds to a workout: an exercise planned for the day (workout_exercise_id), or the exercises
   # chosen (or the one created) in the "Add exercises" modal. From a workout day's page
@@ -44,27 +44,37 @@ class WorkoutLogExercisesController < ApplicationController
     redirect_to back, alert: t("flash.workout_log_exercises.create.nothing_added", error: errors_of(e.record))
   end
 
-  def edit
+  # The exercise's own page, for an exercise of a logged workout however it got there. It is the page of
+  # a planned exercise (workout_exercises/show), so an exercise added while training has the same one.
+  def show
+    @log = @entry.workout_log
+    @workout_day = @log.workout_day
+    @date = @log.date
+    @sets = @entry.workout_sets.includes(:set_tags).order(:set_number).to_a
+    if @entry.cardio?
+      @cardio_entries = @entry.cardio_entries.to_a
+      @last_cardio = @cardio_entries.last
+    else
+      @previous = WorkoutLogExercise.previous_for(current_user, @entry.exercise_id, before: @date)
+      @last_set = @sets.last || @previous&.workout_sets&.max_by(&:set_number)
+    end
+    render "workout_exercises/show"
   end
 
-  # Changes the equipment used for this exercise in this workout, and its note. The note is also
-  # written on the exercise's page, which sends its workout_exercise_id and date to return there.
+  # Changes the equipment used for this exercise in this workout, and its note, from its page. From a
+  # planned exercise's page (it sends its workout_exercise_id and date) it returns there.
   def update
     planned = current_user.workout_exercises.find_by(id: params[:workout_exercise_id]) if params[:workout_exercise_id].present?
-    if planned
-      saved = @entry.update(entry_params)
-      message = if saved
-        { notice: t("flash.workout_log_exercises.update.note_saved") }
-      else
-        { alert: t("flash.workout_log_exercises.update.note_not_saved", error: errors_of(@entry)) }
-      end
-      redirect_to workout_exercise_path(planned, date: text_param(:date).presence), **message
-    elsif @entry.update(entry_params)
-      redirect_to workout_log_page(@entry.workout_log_id, anchor: "entry-#{@entry.id}"),
-                  notice: t("flash.workout_log_exercises.update.updated", name: helpers.name_text(@entry.name))
+    # The note form sends only the note; the equipment form the equipment.
+    note = params[:workout_log_exercise].key?(:notes)
+    name = helpers.name_text(@entry.name)
+    key = "flash.workout_log_exercises.update"
+    message = if @entry.update(entry_params)
+      { notice: t("#{key}.#{note ? 'note_saved' : 'updated'}", name:) }
     else
-      render :edit, status: :unprocessable_content
+      { alert: t("#{key}.#{note ? 'note_not_saved' : 'not_updated'}", name:, error: errors_of(@entry)) }
     end
+    redirect_to (planned ? workout_exercise_path(planned, date: text_param(:date).presence) : entry_page(@entry)), **message
   end
 
   # Moves an exercise in this workout: dropped there (on its page or its workout day's), or one place up

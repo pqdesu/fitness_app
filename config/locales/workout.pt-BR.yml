@@ -138,16 +138,13 @@ pt-BR:
       workout: "Treino de %{workout}"
       rest_day: "Dia de descanso, treinou mesmo assim"
       no_exercises: "Este treino ainda não tem exercícios. Adicione o primeiro abaixo."
+      exercises: "Exercícios"
       drag: "Arraste para reordenar"
-      unilateral: "Unilateral"
       edit_exercise: "Editar exercício"
-      top: "Máx."
-      edit: "Editar"
       move_up: "Mover para cima"
       move_down: "Mover para baixo"
       remove: "Remover do treino"
       confirm_remove: "Remover %{name} e suas séries deste treino?"
-      sets_of: "Séries de %{name}"
       still_to_do: "Ainda falta"
       add: "Adicionar"
       details: "Detalhes"
@@ -179,13 +176,11 @@ pt-BR:
       add_detail: "Quer manter pausado ou retomar?"
       leave_detail: "Quer manter pausado ou parar?"
   workout_log_exercises:
-    edit:
-      sets: "Séries"
-      note: "Nota"
-      note_placeholder: "Algo para lembrar sobre este exercício hoje (opcional)"
-      save: "Salvar"
-      saving: "Salvando…"
-      cancel: "Cancelar"
+    row:
+      added: "Adicionado a este treino"
+      unilateral: "Unilateral"
+      no_sets: "Sem séries"
+      no_time: "Sem tempo ainda"
   workout_timers:
     edit:
       title: "Editar cronômetro"

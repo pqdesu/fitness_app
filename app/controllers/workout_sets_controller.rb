@@ -3,7 +3,7 @@ class WorkoutSetsController < ApplicationController
 
   # Adds a set. From an exercise of a workout day it goes into that workout's session of the
   # page's date (see LoggingDate), which is created on the first set; never on a date to come.
-  # From a logged workout it goes into that entry.
+  # From a logged exercise's page it goes into that entry.
   def create
     workout_set = nil
     back = nil
@@ -18,7 +18,7 @@ class WorkoutSetsController < ApplicationController
         entry = planned.entry_on!(date)
       else
         entry = current_user.workout_log_exercises.find(params[:workout_log_exercise_id])
-        back = workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
+        back = entry_page(entry)
       end
 
       workout_set = entry.workout_sets.new(workout_set_params)
@@ -59,16 +59,14 @@ class WorkoutSetsController < ApplicationController
 
   private
 
-  # Saving or deleting a set returns to the very page it was done on (the exercise page, the logged
-  # workout, or its exercise's Edit page), so Turbo morphs it in place. Without a referer: the
-  # exercise page says so itself by sending its workout_exercise_id (see workout_sets/_set);
-  # otherwise it was the logged workout page.
+  # Saving or deleting a set returns to the very page it was done on (the exercise page), so Turbo
+  # morphs it in place. Without a referer: a planned exercise's page says so itself by sending its
+  # workout_exercise_id (see workout_sets/_set); otherwise it was an added exercise's own page.
   def page_of(workout_set)
     planned = current_user.workout_exercises.find_by(id: params[:workout_exercise_id]) if params[:workout_exercise_id].present?
     return workout_exercise_path(planned, date: text_param(:date).presence) if planned
 
-    entry = workout_set.workout_log_exercise
-    workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
+    entry_page(workout_set.workout_log_exercise)
   end
 
   def workout_set_params(workout_set = nil)

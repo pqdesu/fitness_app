@@ -163,14 +163,14 @@ class LoggingFlowTest < FlowTest
     patch on_exercise_page, params: { workout_set: { reps_completed: "", weight_used: 85 } }
     assert_match "Set not updated: Reps can't be blank", flash[:alert]
     assert_equal 5, second.reload.reps_completed
-    # without it (the logged workout page), the set's workout is where the user goes back to
+    # without it, the set's own exercise page is where the user goes back to
     patch workout_set_path(second), params: { workout_set: { reps_completed: 5, weight_used: 85, notes: "" } }
-    assert_redirected_to workout_log_path(log, anchor: "entry-#{entry.id}")
+    assert_redirected_to workout_log_exercise_path(entry)
     assert_nil second.reload.notes
     # someone else's exercise page is not a way back
     theirs = @admin.splits.create!(name: "Theirs").workout_days.create!(day: "Push", weekday: 1).workout_exercises.create!(exercise: @bench)
     patch workout_set_path(second, workout_exercise_id: theirs.id), params: { workout_set: { reps_completed: 5 } }
-    assert_redirected_to workout_log_path(log, anchor: "entry-#{entry.id}")
+    assert_redirected_to workout_log_exercise_path(entry)
 
     delete on_exercise_page
     assert_redirected_to exercise_page.(planned)
@@ -284,16 +284,16 @@ class LoggingFlowTest < FlowTest
     post workout_day_workout_log_exercises_path(day, date: today), params: { exercise_ids: [@squat.id] }
     assert_match "Squat is already in this workout", flash[:alert]
 
-    # the workout page lists the workout first (what was added, which opens in the logged workout),
+    # the workout page lists the workout first (what was added opens its own exercise page like the plan's),
     # then the plan still to do
     get page
     assert_equal ["Squat", "Dips", "Bench press"], css_select(".list-rows .row-title").map(&:text)
     squat_entry = log.workout_log_exercises.find_by!(name: "Squat")
-    assert_select ".list-rows a.row-link[href=?]", workout_log_path(log, anchor: "entry-#{squat_entry.id}")
+    assert_select ".list-rows a.row-link[href=?]", workout_log_exercise_path(squat_entry)
     assert_select "#exercise-picker label.is-taken", 3
     # the logged workout offers only what is planned and not in it yet
     get workout_log_path(log)
-    assert_equal ["Bench press"], css_select(".list-rows .row-title").map(&:text)
+    assert_equal ["Bench press"], css_select("ul.list-rows:not([data-controller]) .row-title").map(&:text)
 
     # removing an added exercise from the workout page takes it out of the workout, and it is gone
     delete workout_log_exercise_path(squat_entry, workout_day_id: day.id, date: today)
@@ -330,19 +330,20 @@ class LoggingFlowTest < FlowTest
     end
 
     get workout_log_path(log)
-    assert_select "h2", "Bench press"
     assert_select "h2", "Still to do"
-    # each exercise is folded: its name, sets and heaviest set, and an arrow that opens the rest
-    card = "#entry-#{entry.id}[data-controller=fold]"
-    assert_select "#{card} .card-header .top-set", "80 kg × 8 reps"
-    assert_select "#{card} .card-header .chip", "1 set"
-    assert_select "#{card} button.entry-toggle[aria-expanded=false][data-bs-target='#entry-#{entry.id}-sets']", 1
-    assert_select "#entry-#{entry.id}-sets.collapse:not(.show) table.set-table", 1
-    assert_select "#entry-#{entry.id}-sets.collapse:not(.show) form[action=?]", workout_log_exercise_workout_sets_path(entry)
-    # edit and remove are in its ⋯ menu; removing is an ×
-    assert_select "#{card} .card-header .actions-menu .dropdown-menu a[href=?]", edit_workout_log_exercise_path(entry), text: /Edit/
-    assert_select "#{card} .card-header .actions-menu form.button_to[action=?][data-turbo-confirm] .fa-xmark", workout_log_exercise_path(entry)
-    # a set's edit and delete are in its own ⋯ menu, and delete is an × there too
+    # each exercise is one row: its name and what was done, a link to its own page (owner, 2026-12-08)
+    row = "#entry-#{entry.id}"
+    assert_select "#{row} a.row-link[href=?]", workout_log_exercise_path(entry)
+    assert_select "#{row} .row-title", "Bench press"
+    assert_select "#{row} .chip-done", "1 set"
+    assert_select "#{row} table, #{row} form.set-form", 0
+    # removing is in its ⋯ menu, as an ×
+    assert_select "#{row} .actions-menu form.button_to[action=?][data-turbo-confirm] .fa-xmark", workout_log_exercise_path(entry)
+
+    # its sets are on its page: a set's edit and delete are in its own ⋯ menu, and delete is an × there too
+    get workout_log_exercise_path(entry)
+    assert_select "form[action^=?]", workout_log_exercise_workout_sets_path(entry), 1
+    assert_select "table.set-table", 1
     assert_select ".set-table .actions-menu button[data-action='row-edit#edit']", 1
     assert_select ".set-table .actions-menu form.button_to .fa-xmark", 1
     assert_select ".fa-trash", 0
@@ -373,19 +374,20 @@ class LoggingFlowTest < FlowTest
     assert_select "h2", text: "Still to do", count: 0
 
     # the equipment of a logged exercise can be changed without touching the day, and a note added
-    get edit_workout_log_exercise_path(entry)
+    get workout_log_exercise_path(entry)
     assert_response :success
     assert_select "textarea[name='workout_log_exercise[notes]']"
     patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "x" * 61 } }
-    assert_response :unprocessable_content
+    assert_redirected_to workout_log_exercise_path(entry)
+    assert_match "not updated", flash[:alert]
     patch workout_log_exercise_path(entry), params: { workout_log_exercise: { equipment: "machine", machine_brand: "Beta", notes: "Left shoulder tight" } }
     assert_equal ["Machine · Beta", "Left shoulder tight"], entry.reload.then { |e| [e.equipment_label, e.notes] }
     assert_nil planned.reload.equipment
 
     get workout_log_path(log)
     assert_response :success
-    assert_select "p", /Machine · Beta/
-    assert_select "p.entry-note", /Left shoulder tight/
+    assert_select "#entry-#{entry.id} .chip", /Machine · Beta/
+    assert_select "#entry-#{entry.id} .entry-note", /Left shoulder tight/
 
     # removing a planned exercise from the workout keeps it on the day, where it is offered again;
     # one that was not planned is simply gone
@@ -478,13 +480,13 @@ class LoggingFlowTest < FlowTest
     assert orphan.persisted?
   end
 
-  test "the add-set form is the same on the exercise page and on the logged workout page" do
+  test "the add-set form is the same on a planned exercise's page and on a logged exercise's page" do
     sign_in @user
     day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: Date.current.wday)
     planned = day.workout_exercises.create!(exercise: @bench)
     entry = planned.entry_on!(Date.current)
 
-    [workout_exercise_path(planned), workout_log_path(entry.workout_log)].each do |path|
+    [workout_exercise_path(planned), workout_log_exercise_path(entry)].each do |path|
       get path
       # no min: a bodyweight set's weight may be taken off the body (the server checks the others)
       assert_select "input[name='workout_set[weight_used]'][inputmode='decimal'][step='any']:not([min])", { minimum: 1 }, path
@@ -621,14 +623,8 @@ class LoggingFlowTest < FlowTest
     assert_equal [-2.5, true], bench.entry_on(Date.current).workout_sets.order(:set_number).last.then { |s| [s.weight_used, s.bodyweight] }
   end
 
-  test "the fold toggle of a logged exercise is a plain button, and the picker has a search box" do
+  test "the picker has a search box" do
     sign_in @user
-    log = @user.workout_logs.create!(workout: "Push", date: Date.current)
-    entry = log.workout_log_exercises.create!(name: "Bench press")
-    get workout_log_path(log)
-    assert_select "button.entry-toggle.btn-link[data-bs-target='#entry-#{entry.id}-sets']"
-    assert_select "button.entry-toggle.btn-light", 0
-
     split = @user.splits.create!(name: "PPL")
     day = split.workout_days.create!(day: "Push", weekday: 1)
     get split_path(split)
@@ -644,9 +640,9 @@ class LoggingFlowTest < FlowTest
     set = @user.workout_sets.sole
 
     SetTag.create!(name: "Drop set")
-    # on the exercise page and on the logged workout, the weight and the reps are buttons of the set's row edit,
+    # on the exercise page, planned or logged, the weight and the reps are buttons of the set's row edit,
     # each giving the cursor to its own field (row_edit_controller.js); the ⋯ menu keeps its Edit too
-    [workout_exercise_path(planned, date: Date.current), workout_log_path(set.workout_log_exercise.workout_log)].each do |page|
+    [workout_exercise_path(planned, date: Date.current), workout_log_exercise_path(set.workout_log_exercise)].each do |page|
       get page
       # the set's row is the edit's view, its reps after a "×"; editing swaps it for the edit row, each field
       # under its own column with its small title (owner, 2026-12-02)
@@ -681,38 +677,37 @@ class LoggingFlowTest < FlowTest
     assert_equal 82.5, set.reload.weight_used
   end
 
-  test "an exercise's Edit page lists its sets, and their weight and reps are corrected there" do
+  test "a logged exercise's page lists its sets, and their weight and reps are corrected there" do
     sign_in @user
     day = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: Date.current.wday)
     planned = day.workout_exercises.create!(exercise: @bench)
     post workout_exercise_workout_sets_path(planned), params: { workout_set: { reps_completed: 8, weight_used: 80 } }
     post workout_exercise_workout_sets_path(planned), params: { workout_set: { reps_completed: 6, weight_used: 90 } }
     first, second = @user.workout_sets.order(:set_number).to_a
-    edit_page = edit_workout_log_exercise_path(first.workout_log_exercise)
+    page = workout_log_exercise_path(first.workout_log_exercise)
 
-    # the ⋯ menu's Edit opens it: equipment and note as before, and now the sets, editable in place
-    get edit_page
+    # its sets, editable in place, with its equipment and note
+    get page
     assert_select "meta[name='turbo-refresh-method'][content='morph']"
-    assert_select "#entry-sets h2", "Sets"
-    assert_select "#entry-sets tbody[data-controller=row-edit]", 2
-    assert_select "#entry-sets span.set-value[data-row-edit-focus-param='weight_set_#{second.id}']", "90 kg"
-    assert_select "#entry-sets input#weight_set_#{second.id}[form='edit_set_#{second.id}']", 1
+    assert_select "tbody[data-controller=row-edit]", 2
+    assert_select "span.set-value[data-row-edit-focus-param='weight_set_#{second.id}']", "90 kg"
+    assert_select "input#weight_set_#{second.id}[form='edit_set_#{second.id}']", 1
     assert_select "form[action=?] textarea[name='workout_log_exercise[notes]']", workout_log_exercise_path(first.workout_log_exercise)
 
     # saving or deleting a set from there comes back to it
-    referer = { "Referer" => "http://www.example.com#{edit_page}" }
+    referer = { "Referer" => "http://www.example.com#{page}" }
     patch workout_set_path(second), params: { workout_set: { weight_used: "92.5", reps_completed: 6 } }, headers: referer
-    assert_redirected_to edit_page
+    assert_redirected_to page
     assert_equal 92.5, second.reload.weight_used
     delete workout_set_path(first), headers: referer
-    assert_redirected_to edit_page
-    get edit_page
-    assert_select "#entry-sets tbody[data-controller=row-edit]", 1
+    assert_redirected_to page
+    get page
+    assert_select "tbody[data-controller=row-edit]", 1
 
     # a cardio exercise has no sets to list
     treadmill = Exercise.create!(name: "Treadmill", muscle_group: "Cardio")
     cardio = second.workout_log_exercise.workout_log.workout_log_exercises.create!(exercise: treadmill)
-    get edit_workout_log_exercise_path(cardio)
-    assert_select "#entry-sets", 0
+    get workout_log_exercise_path(cardio)
+    assert_select "table.set-table:not(.cardio-table)", 0
   end
 end

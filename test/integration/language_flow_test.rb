@@ -69,7 +69,7 @@ class LanguageFlowTest < FlowTest
     assert_equal "Push", log.workout
     assert_equal "Bench press", log.workout_log_exercises.sole.name
     # weights read the Brazilian way
-    get workout_log_path(log)
+    get workout_log_exercise_path(log.workout_log_exercises.sole)
     assert_match "1.125,5", response.body
   end
 
@@ -82,7 +82,7 @@ class LanguageFlowTest < FlowTest
     [root_path, dashboard_month_path, splits_path, split_path(@split), new_split_path,
      new_split_workout_day_path(@split, weekday: 3), edit_workout_day_path(@push),
      workout_day_path(@push, date: Date.current), workout_exercise_path(@planned, date: Date.current),
-     workout_logs_path, workout_log_path(log), edit_workout_log_exercise_path(entry),
+     workout_logs_path, workout_log_path(log), workout_log_exercise_path(entry),
      new_workout_log_path(workout: WorkoutLog::CARDIO), exercises_path, new_exercise_path,
      edit_user_registration_path, admin_set_tags_path, admin_equipment_items_path].each do |path|
       get path

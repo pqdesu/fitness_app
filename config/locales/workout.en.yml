@@ -138,16 +138,13 @@ en:
       workout: "%{workout} workout"
       rest_day: "Rest day, trained anyway"
       no_exercises: "This workout has no exercises yet. Add the first one below."
+      exercises: "Exercises"
       drag: "Drag to reorder"
-      unilateral: "Unilateral"
       edit_exercise: "Edit exercise"
-      top: "Top"
-      edit: "Edit"
       move_up: "Move up"
       move_down: "Move down"
       remove: "Remove from workout"
       confirm_remove: "Remove %{name} and its sets from this workout?"
-      sets_of: "Sets of %{name}"
       still_to_do: "Still to do"
       add: "Add"
       details: "Details"
@@ -179,13 +176,11 @@ en:
       add_detail: "Do you want to keep it paused, or resume it?"
       leave_detail: "Do you want to keep it paused, or stop it?"
   workout_log_exercises:
-    edit:
-      sets: "Sets"
-      note: "Note"
-      note_placeholder: "Anything to remember about this exercise today (optional)"
-      save: "Save"
-      saving: "Saving…"
-      cancel: "Cancel"
+    row:
+      added: "Added to this workout"
+      unilateral: "Unilateral"
+      no_sets: "No sets"
+      no_time: "No time yet"
   workout_timers:
     edit:
       title: "Edit timer"

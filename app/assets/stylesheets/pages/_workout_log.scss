@@ -1,7 +1,4 @@
 // Workout log
-.entry-card { scroll-margin-top: 5rem; }
-// The cards sit in their own list (for dragging), so the card after it is spaced as the cards are
-.entry-list + .card { margin-top: 1rem; }
 .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 // A set table (workout_sets/_table, owner 2026-12-02): Set · Weight × Reps · Rest · ⋯, each column a fixed
 // width, so a set's Edit lines its fields up under the titles; the weight takes what the others leave. The

@@ -21,12 +21,10 @@
   <%= render "workout_logs/timer", log: @workout_log, start_path: (workout_log_timer_path(@workout_log) if @workout_log.timer_today?),
         autostart: current_user.timer_auto_start? %>
 <% end %>
-<%# Before the paused-timer alert, so it asks first and each asks once (rest_alert_controller.js). %>
-<%= render "workout_sets/rest_alert" %>
 <%= render "workout_logs/timer_alert", log: @workout_log, leave: true unless cardio_workout %>
 
 <div class="row g-3">
-  <%# Its exercises and sets are this workout: their links are not leaving it (workout_logs/_timer_alert). %>
+  <%# Its exercises are this workout: their links are not leaving it (workout_logs/_timer_alert). %>
   <div class="col-lg-8" data-stays-in-workout>
     <% if @log_exercises.empty? %>
       <div class="card">
@@ -35,66 +33,28 @@
           <p><%= t(".no_exercises") %></p>
         </div>
       </div>
-    <% end %>
-
-    <%# Reordered by dragging a card by its handle (sortable_controller.js), or Move up / Move down in its ⋯ menu. %>
-    <div class="entry-list" data-controller="sortable">
-    <% @log_exercises.each_with_index do |entry, i| %>
-      <% sets = entry.workout_sets.sort_by(&:set_number) %>
-      <% top = entry.top_set %>
-      <%# Cardio is logged as incline, speed and time: no sets, equipment or rest timer (it has its own timer). %>
-      <% cardio = entry.cardio? %>
-      <% panel_id = "entry-#{entry.id}-sets" %>
-      <%# A Cardio workout opens its first exercise, and a cardio exercise whose timer has started is open: that is where its timer is. %>
-      <% open = cardio && ((cardio_workout && i.zero?) || entry.rest_started_at.present?) %>
-      <%# Each exercise starts folded: its name, sets and heaviest set; the arrow opens its sets and
-          the add-set form (fold_controller.js keeps it open when a save refreshes the page). %>
-      <div class="<%= class_names("card entry-card", "just-moved": flash[:moved] == entry.id) %>" id="entry-<%= entry.id %>" data-sortable-url="<%= move_workout_log_exercise_path(entry) %>" data-controller="fold" data-action="turbo:before-morph-attribute->fold#keep">
-        <div class="card-header">
-          <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
-          <div>
-            <h2><%= name_text(entry.name) %></h2>
-            <p class="row-meta text-muted small mb-0"><%= equipment_chip(entry) %><% if entry.exercise&.unilateral? %><span class="chip"><%= t(".unilateral") %></span><% end %><span class="chip"><%= entry_done(entry) %></span><% if top %><%= time_parts([safe_join([t(".top"), " ", tag.span(weight_and_reps(top), class: "top-set")])]) %><% end %></p>
-            <% if entry.notes.present? %><p class="entry-note small mb-0"><i class="fa-regular fa-note-sticky" aria-hidden="true"></i> <%= entry.notes %></p><% end %>
-          </div>
-          <div class="entry-meta">
-            <%= actions_menu name_text(entry.name) do %>
-              <%= menu_link t(".edit"), edit_workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard?)) %>
-              <% if entry.exercise %><%= menu_link t(".edit_exercise"), edit_exercise_path(entry.exercise, return_to: request.fullpath) %><% end %>
-              <% if i.positive? %><%= menu_button t(".move_up"), move_workout_log_exercise_path(entry, to: "up"), icon: "arrow-up" %><% end %>
-              <% if i < @log_exercises.size - 1 %><%= menu_button t(".move_down"), move_workout_log_exercise_path(entry, to: "down"), icon: "arrow-down" %><% end %>
-              <%= menu_delete t(".remove"), workout_log_exercise_path(entry), confirm: t(".confirm_remove", name: name_text(entry.name)) %>
+    <% else %>
+      <%# A list: each exercise is one link to its own page, where its sets are added and corrected (owner, 2026-12-08).
+          Reordered by dragging a row by its handle (sortable_controller.js), or Move up / Move down in its ⋯ menu. %>
+      <div class="card">
+        <div class="card-header"><h2><%= t(".exercises") %> <span class="text-muted fw-normal">· <%= @log_exercises.size %></span></h2></div>
+        <ul class="list-rows" data-controller="sortable">
+          <% @log_exercises.each_with_index do |entry, i| %>
+            <%= tag.li id: "entry-#{entry.id}", class: class_names("just-moved": flash[:moved] == entry.id),
+                  data: { sortable_url: move_workout_log_exercise_path(entry) } do %>
+              <span class="drag-handle" title="<%= t(".drag") %>" aria-hidden="true"><%= icon_tag "grip-vertical" %></span>
+              <%= render "workout_log_exercises/row", entry:, path: workout_log_exercise_path(entry, from: ("dashboard" if from_dashboard?)) %>
+              <%= actions_menu name_text(entry.name) do %>
+                <% if entry.exercise %><%= menu_link t(".edit_exercise"), edit_exercise_path(entry.exercise, return_to: request.fullpath) %><% end %>
+                <% if i.positive? %><%= menu_button t(".move_up"), move_workout_log_exercise_path(entry, to: "up"), icon: "arrow-up" %><% end %>
+                <% if i < @log_exercises.size - 1 %><%= menu_button t(".move_down"), move_workout_log_exercise_path(entry, to: "down"), icon: "arrow-down" %><% end %>
+                <%= menu_delete t(".remove"), workout_log_exercise_path(entry), confirm: t(".confirm_remove", name: name_text(entry.name)) %>
+              <% end %>
             <% end %>
-            <button type="button" class="btn btn-link btn-sm entry-toggle fold-toggle" data-bs-toggle="collapse" data-bs-target="#<%= panel_id %>"
-                    aria-expanded="<%= open %>" aria-controls="<%= panel_id %>" aria-label="<%= t(".sets_of", name: name_text(entry.name)) %>" data-fold-target="toggle">
-              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="<%= class_names("collapse", show: open) %>" id="<%= panel_id %>" data-fold-target="panel">
-          <% if cardio %>
-            <% if entry.cardio_entries.any? %><%= render "cardio_entries/table", cardio_entries: entry.cardio_entries %><% end %>
-            <div class="card-footer">
-              <%= render "cardio_entries/timer", entry:, date: @workout_log.date, back: {} %>
-              <%= render "cardio_entries/form", parent: entry, last: entry.cardio_entries.last, entry: %>
-            </div>
-          <% else %>
-            <% if sets.any? %>
-              <%= render "workout_sets/table", sets: sets %>
-            <% end %>
-
-            <div class="card-footer">
-              <div class="add-set">
-                <%= render "workout_sets/rest_timer", entry: %>
-                <%= render "workout_sets/form", parent: entry, last_set: sets.last, first: sets.empty?, rest_entry: entry %>
-              </div>
-            </div>
           <% end %>
-        </div>
+        </ul>
       </div>
     <% end %>
-    </div>
 
     <% if @unlogged_exercises.any? %>
       <div class="card">

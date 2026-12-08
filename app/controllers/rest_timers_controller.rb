@@ -39,13 +39,13 @@ class RestTimersController < ApplicationController
     end
   end
 
-  # Back to the exercise page it was on (it sends workout_exercise_id and date), else the logged workout.
+  # Back to the exercise page it was on (it sends workout_exercise_id and date), else the logged exercise's own page.
   def back
     planned = current_user.workout_exercises.find_by(id: params[:workout_exercise_id]) if params[:workout_exercise_id].present?
     path = if planned
       workout_exercise_path(planned, date: text_param(:date).presence)
     else
-      workout_log_page(entry.workout_log_id, anchor: "entry-#{entry.id}")
+      entry_page(entry)
     end
     redirect_to path, status: :see_other
   end
