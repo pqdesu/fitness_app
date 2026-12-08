@@ -10,8 +10,15 @@ module SeedData
       # development database has. Edit by hand only to remove something for good.
     TEXT
 
-    def initialize(path)
+    # only: dumps just the user with that email; as: and password: write that user under a
+    # placeholder email and password, so a real person's address stays out of the public repo.
+    def initialize(path, only: nil, as: nil, password: nil)
+      raise ArgumentError, "as: and password: need only:" if (as || password) && only.blank?
+
       @path = Pathname(path)
+      @only = only.presence
+      @as = as.presence
+      @password = password.presence
     end
 
     def dump
@@ -31,8 +38,14 @@ module SeedData
         "equipment" => EquipmentItem.order(:id).map { |item| item.slice(:name, :kind, :name_pt).stringify_keys },
         "set_tags" => SetTag.order(:id).map { |tag| { "name" => tag.name, "name_pt" => tag.name_pt } },
         "exercises" => Exercise.where(user_id: nil).order(:id).map { |exercise| exercise_data(exercise) },
-        "users" => User.order(:id).map { |user| user_data(user) }
+        "users" => users.map { |user| user_data(user) }
       }
+    end
+
+    def users
+      return User.order(:id) unless @only
+
+      User.where(email: @only).presence || raise(ArgumentError, "No user with the email #{@only}")
     end
 
     # Only what differs from a new exercise: free weights, not unilateral.
@@ -46,7 +59,8 @@ module SeedData
 
     def user_data(user)
       {
-        "email" => user.email,
+        "email" => @as || user.email,
+        "password" => @password,
         "admin" => user.admin?,
         "time_zone" => user.time_zone,
         "timer_auto_start" => user.timer_auto_start?,

@@ -51,6 +51,7 @@ Ruby 3.3.13, Rails 8.1, PostgreSQL, Devise 5, Bootstrap 5 with SCSS (Dart Sass t
 bin/setup                 # gems and database
 bin/rails db:seed         # admin user, starter catalogue, then db/seeds/data.yml (idempotent, only adds)
 bin/rails seed:dump       # merges the dev database's real data into db/seeds/data.yml (keeps the old)
+DATABASE_URL=$(heroku config:get DATABASE_URL -a fitnessapp) SEED_USER=<email> SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump  # one live user, under placeholders
 bin/rails server
 bin/rails test
 bundle exec rubocop       # linter; must report no offenses

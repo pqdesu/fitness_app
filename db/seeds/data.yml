@@ -532,6 +532,929 @@ users:
   time_zone: Asia/Tokyo
   timer_auto_start: false
   auto_warm_up: false
+- email: test@user.com
+  password: testuser
+  admin: false
+  time_zone: Asia/Tokyo
+  timer_auto_start: false
+  auto_warm_up: false
+  exercises:
+  - name: Seated Lateral Raises
+    muscle_group: Shoulders
+    equipment: free_weights
+    equipment_name: Dumbbells
+    free_weight_machine: Bench
+  - name: Incline Press
+    muscle_group: Chest
+    equipment: free_weights
+    equipment_name: Dumbbells
+    free_weight_machine: Bench
+  - name: Lat pulldown
+    muscle_group: Back
+    equipment: machine
+    equipment_name: Wide Pulldown
+    machine_type: Plate loaded
+    machine_brand: MTorture
+  - name: Upper Back Row
+    muscle_group: Back
+    equipment: machine
+    machine_brand: Bull
+  - name: Fly
+    muscle_group: Chest
+    equipment: machine
+    machine_brand: MTorture
+  - name: Shoulder Press
+    muscle_group: Shoulders
+    equipment: machine
+    machine_brand: MTorture
+  - name: Front High Pulldown
+    muscle_group: Back
+    equipment: machine
+    machine_brand: MTorture
+    unilateral: true
+  - name: Pushdown
+    muscle_group: Triceps
+    equipment: machine
+    equipment_name: Crossover
+    machine_type: Cable
+    machine_brand: Bull
+  - name: Curl
+    muscle_group: Biceps
+    equipment: machine
+    machine_brand: Bull
+  - name: Hip Thrust
+    muscle_group: Legs
+    equipment: machine
+    machine_type: Smith
+    machine_brand: Bull
+  - name: Leg Extension
+    muscle_group: Legs
+    equipment: machine
+    equipment_name: Leg extension
+    machine_type: Pin loaded
+    machine_brand: Bull
+    unilateral: true
+  - name: Adductors
+    muscle_group: Legs
+    equipment: machine
+    machine_type: Pin loaded
+    machine_brand: Bull
+  - name: Crunch
+    muscle_group: Core
+    equipment: machine
+    machine_type: Pin loaded
+    machine_brand: Bull
+  - name: Leg Raise
+    muscle_group: Core
+  - name: Low Row
+    muscle_group: Back
+    equipment: machine
+    equipment_name: Low Row
+    machine_type: Plate loaded
+    machine_brand: MTorture
+    unilateral: true
+  - name: Chest Press
+    muscle_group: Chest
+    equipment: machine
+    equipment_name: Chest press
+    machine_type: Pin loaded
+    machine_brand: MTorture
+  - name: Shrugs
+    muscle_group: Back
+    equipment: free_weights
+    equipment_name: Dumbbells
+  - name: Preacher Curl
+    muscle_group: Biceps
+    equipment: machine
+    equipment_name: Preacher curl
+    machine_type: Pin loaded
+    machine_brand: Hammer Strength
+  splits:
+  - name: U/R/L/R/U/L
+    days:
+    - day: Upper
+      weekday: 1
+      exercises:
+      - name: Seated Lateral Raises
+        exercise: own
+        equipment: free_weights
+        equipment_name: Dumbbells
+        free_weight_machine: Bench
+      - name: Incline Press
+        exercise: own
+        equipment: free_weights
+        equipment_name: Dumbbells
+        free_weight_machine: Bench
+      - name: Lat pulldown
+        exercise: own
+        equipment: machine
+        equipment_name: Lat pulldown
+        machine_type: Pin loaded
+        machine_brand: Life Fitness
+      - name: Upper Back Row
+        exercise: own
+        equipment: machine
+        equipment_name: Seated row
+        machine_type: Pin loaded
+        machine_brand: Hammer Strength
+      - name: Fly
+        exercise: own
+        equipment: machine
+        equipment_name: Pec deck
+        machine_type: Pin loaded
+        machine_brand: Hammer Strength
+      - name: Shoulder Press
+        exercise: own
+        equipment: free_weights
+        equipment_name: Dumbbell
+        free_weight_machine: Bench
+      - name: Front High Pulldown
+        exercise: own
+        equipment: machine
+        machine_brand: MTorture
+      - name: Pushdown
+        exercise: own
+        equipment: machine
+        equipment_name: Crossover
+        machine_type: Cable
+        machine_brand: Bull
+      - name: Curl
+        exercise: own
+        equipment: machine
+        machine_brand: Bull
+    - day: Lower
+      weekday: 3
+      exercises:
+      - name: Squat
+        exercise: shared
+        equipment: machine
+        equipment_name: Hack squat
+        machine_type: Plate loaded
+        machine_brand: Bull
+      - name: Romanian deadlift
+        exercise: shared
+        equipment: free_weights
+        equipment_name: Barbell
+        free_weight_machine: Squat rack
+      - name: Hip Thrust
+        exercise: own
+        equipment: machine
+        machine_type: Smith
+        machine_brand: Bull
+      - name: Leg Extension
+        exercise: own
+        equipment: machine
+        equipment_name: Leg extension
+        machine_type: Pin loaded
+        machine_brand: Bull
+      - name: Calf raise
+        exercise: shared
+        equipment: machine
+        equipment_name: Leg press
+        machine_type: Pin loaded
+        machine_brand: Bull
+      - name: Adductors
+        exercise: own
+        equipment: machine
+        equipment_name: Adductor
+        machine_type: Pin loaded
+        machine_brand: Bull
+      - name: Crunch
+        exercise: own
+        equipment: machine
+        machine_type: Pin loaded
+        machine_brand: Bull
+    - day: Upper
+      weekday: 5
+    - day: Lower
+      weekday: 6
+  workouts:
+  - date: '2026-11-30'
+    workout: Upper
+    split: U/R/L/R/U/L
+    weekday: 1
+    rest_day: false
+    started_at: '2026-11-30T14:47:26Z'
+    ended_at: '2026-11-30T15:05:41Z'
+    paused_seconds: 0
+    exercises:
+    - name: Seated Lateral Raises
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      sets:
+      - number: 1
+        reps: 9
+        weight: '14.0'
+      - number: 2
+        reps: 9
+        weight: '14.0'
+        rest: 15
+        rest_approx: false
+    - name: Incline Press
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 8
+        weight: '22.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 8
+        weight: '34.0'
+      - number: 3
+        reps: 7
+        weight: '34.0'
+    - name: Lat pulldown
+      exercise: own
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 5
+        weight: '40.0'
+      - number: 2
+        reps: 8
+        weight: '85.0'
+      - number: 3
+        reps: 8
+        weight: '80.0'
+    - name: Upper Back Row
+      exercise: own
+      equipment: machine
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 5
+        weight: '40.0'
+        rest: 120
+        rest_approx: true
+      - number: 2
+        reps: 8
+        weight: '70.0'
+      - number: 3
+        reps: 8
+        weight: '70.0'
+    - name: Fly
+      exercise: own
+      equipment: machine
+      machine_brand: MTorture
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '60.0'
+      - number: 2
+        reps: 8
+        weight: '100.0'
+      - number: 3
+        reps: 7
+        weight: '100.0'
+    - name: Shoulder Press
+      exercise: own
+      equipment: machine
+      machine_brand: MTorture
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '40.0'
+      - number: 2
+        reps: 7
+        weight: '90.0'
+      - number: 3
+        reps: 8
+        weight: '80.0'
+    - name: Front High Pulldown
+      exercise: own
+      equipment: machine
+      machine_brand: MTorture
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 5
+        weight: '20.0'
+      - number: 2
+        reps: 8
+        weight: '55.0'
+    - name: Pushdown
+      exercise: own
+      equipment: machine
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 5
+        weight: '40.0'
+      - number: 2
+        reps: 8
+        weight: '75.0'
+      - number: 3
+        reps: 7
+        weight: '75.0'
+    - name: Curl
+      exercise: own
+      equipment: machine
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '30.0'
+      - number: 2
+        reps: 10
+        weight: '50.0'
+      - number: 3
+        reps: 7
+        weight: '55.0'
+  - date: '2026-12-02'
+    workout: Lower
+    split: U/R/L/R/U/L
+    weekday: 3
+    rest_day: false
+    started_at: '2026-12-02T11:06:09Z'
+    ended_at: '2026-12-02T12:23:39Z'
+    paused_seconds: 0
+    exercises:
+    - name: Hip Thrust
+      exercise: own
+      equipment: machine
+      machine_type: Smith
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 4
+        weight: '120.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 5
+        weight: '180.0'
+        tags:
+        - Warm Up
+        rest: 163
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '235.0'
+        rest: 94
+        rest_approx: false
+    - name: Squat
+      exercise: shared
+      equipment: machine
+      equipment_name: Hack squat
+      machine_type: Plate loaded
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 5
+        weight: '60.0'
+      - number: 2
+        reps: 6
+        weight: '150.0'
+        rest: 123
+        rest_approx: false
+      - number: 3
+        reps: 6
+        weight: '80.0'
+        tags:
+        - Drop set
+    - name: Romanian deadlift
+      exercise: shared
+      equipment: free_weights
+      equipment_name: Barbell
+      free_weight_machine: Squat rack
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 4
+        weight: '60.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 9
+        weight: '120.0'
+        rest: 99
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '120.0'
+        rest: 301
+        rest_approx: false
+    - name: Adductors
+      exercise: own
+      equipment: machine
+      equipment_name: Adductor
+      machine_type: Pin loaded
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 5
+        weight: '50.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 6
+        weight: '85.0'
+        tags:
+        - 1 Partial
+        rest: 70
+        rest_approx: false
+      - number: 3
+        reps: 6
+        weight: '85.0'
+        notes: Last 2 was assisted
+        tags:
+        - Assisted
+        rest: 208
+        rest_approx: false
+    - name: Leg Extension
+      exercise: own
+      equipment: machine
+      equipment_name: Leg extension
+      machine_type: Pin loaded
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 8
+        weight: '90.0'
+      - number: 2
+        reps: 8
+        weight: '90.0'
+        rest: 174
+        rest_approx: false
+    - name: Calf raise
+      exercise: shared
+      equipment: machine
+      equipment_name: Leg press
+      machine_type: Pin loaded
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 11
+        weight: '150.0'
+      - number: 2
+        reps: 10
+        weight: '150.0'
+        rest: 158
+        rest_approx: false
+    - name: Leg Raise
+      exercise: own
+      sets:
+      - number: 1
+        reps: 10
+        bodyweight: true
+    - name: Crunch
+      exercise: own
+      equipment: machine
+      machine_type: Pin loaded
+      machine_brand: Bull
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 3
+      sets:
+      - number: 1
+        reps: 5
+        weight: '50.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 6
+        weight: '85.0'
+        rest: 76
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '80.0'
+        rest: 143
+        rest_approx: false
+  - date: '2026-12-04'
+    workout: Upper
+    split: U/R/L/R/U/L
+    weekday: 5
+    rest_day: false
+    started_at: '2026-12-04T10:46:44Z'
+    ended_at: '2026-12-04T12:40:12Z'
+    paused_seconds: 0
+    exercises:
+    - name: Incline Press
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      sets:
+      - number: 1
+        reps: 8
+        weight: '20.0'
+        tags:
+        - Warm-up
+      - number: 2
+        reps: 4
+        weight: '26.0'
+        tags:
+        - Warm-up
+        rest: 143
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '36.0'
+        rest: 76
+        rest_approx: false
+      - number: 4
+        reps: 6
+        weight: '36.0'
+        rest: 200
+        rest_approx: false
+    - name: Lat pulldown
+      exercise: own
+      equipment: machine
+      equipment_name: Wide Pulldown
+      machine_type: Plate loaded
+      machine_brand: MTorture
+      sets:
+      - number: 1
+        reps: 8
+        weight: '60.0'
+        tags:
+        - Warm-up
+      - number: 2
+        reps: 9
+        weight: '110.0'
+        rest: 90
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '110.0'
+        rest: 193
+        rest_approx: false
+    - name: Lateral raise
+      exercise: shared
+      equipment: machine
+      equipment_name: Lateral Raise
+      machine_type: Pin loaded
+      machine_brand: MTorture
+      sets:
+      - number: 1
+        reps: 5
+        weight: '30.0'
+        tags:
+        - Warm-up
+      - number: 2
+        reps: 7
+        weight: '60.0'
+        rest: 73
+        rest_approx: false
+      - number: 3
+        reps: 6
+        weight: '60.0'
+        tags:
+        - 1 Partial
+        rest: 161
+        rest_approx: false
+    - name: Shoulder Press
+      exercise: own
+      equipment: machine
+      equipment_name: Shoulder press
+      machine_type: Plate loaded
+      machine_brand: MTorture
+      sets:
+      - number: 1
+        reps: 6
+        weight: '40.0'
+      - number: 2
+        reps: 6
+        weight: '90.0'
+        rest: 210
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '80.0'
+        rest: 180
+        rest_approx: false
+    - name: Low Row
+      exercise: own
+      equipment: machine
+      equipment_name: Low Row
+      machine_type: Plate loaded
+      machine_brand: MTorture
+      sets:
+      - number: 1
+        reps: 5
+        weight: '20.0'
+      - number: 2
+        reps: 8
+        weight: '50.0'
+        rest: 120
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '52.5'
+        rest: 123
+        rest_approx: false
+    - name: Chest Press
+      exercise: own
+      equipment: machine
+      equipment_name: Chest press
+      machine_type: Pin loaded
+      machine_brand: MTorture
+      sets:
+      - number: 1
+        reps: 5
+        weight: '52.5'
+        tags:
+        - Warm-up
+      - number: 2
+        reps: 11
+        weight: '90.0'
+        rest: 164
+        rest_approx: false
+      - number: 3
+        reps: 9
+        weight: '97.5'
+        rest: 167
+        rest_approx: false
+    - name: Shrugs
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      sets:
+      - number: 1
+        reps: 9
+        weight: '32.0'
+      - number: 2
+        reps: 9
+        weight: '32.0'
+        rest: 122
+        rest_approx: false
+    - name: Pushdown
+      exercise: own
+      equipment: machine
+      machine_brand: Bull
+      sets:
+      - number: 1
+        reps: 6
+        weight: '35.0'
+      - number: 2
+        reps: 6
+        weight: '75.0'
+        rest: 120
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '70.0'
+        rest: 227
+        rest_approx: false
+    - name: Preacher Curl
+      exercise: own
+      equipment: machine
+      equipment_name: Preacher curl
+      machine_type: Pin loaded
+      machine_brand: New Tech
+      sets:
+      - number: 1
+        reps: 6
+        weight: '30.0'
+      - number: 2
+        reps: 10
+        weight: '55.0'
+        rest: 68
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '60.0'
+        rest: 133
+        rest_approx: false
+  - date: '2026-12-07'
+    workout: Upper
+    split: U/R/L/R/U/L
+    weekday: 1
+    rest_day: false
+    started_at: '2026-12-07T11:44:22Z'
+    ended_at: '2026-12-07T13:06:51Z'
+    paused_seconds: 0
+    exercises:
+    - name: Incline Press
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 8
+        weight: '16.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 7
+        weight: '24.0'
+        tags:
+        - Warm Up
+        rest: 92
+        rest_approx: false
+      - number: 3
+        reps: 6
+        weight: '36.0'
+        rest: 210
+        rest_approx: false
+      - number: 4
+        reps: 5
+        weight: '36.0'
+        rest: 172
+        rest_approx: false
+    - name: Seated Lateral Raises
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbells
+      free_weight_machine: Bench
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 5
+        weight: '7.0'
+        tags:
+        - Warm-up
+      - number: 2
+        reps: 9
+        weight: '14.0'
+        rest: 127
+        rest_approx: false
+      - number: 3
+        reps: 9
+        weight: '14.0'
+    - name: Lat pulldown
+      exercise: own
+      equipment: machine
+      equipment_name: Lat pulldown
+      machine_type: Pin loaded
+      machine_brand: Life Fitness
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '42.5'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 8
+        weight: '90.0'
+        rest: 149
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '90.0'
+    - name: Upper Back Row
+      exercise: own
+      equipment: machine
+      equipment_name: Seated row
+      machine_type: Pin loaded
+      machine_brand: Hammer Strength
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '40.0'
+      - number: 2
+        reps: 7
+        weight: '75.0'
+        rest: 146
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '75.0'
+    - name: Fly
+      exercise: own
+      equipment: machine
+      equipment_name: Pec deck
+      machine_type: Pin loaded
+      machine_brand: Hammer Strength
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 4
+        weight: '40.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 7
+        weight: '82.0'
+        rest: 189
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '75.0'
+    - name: Shoulder Press
+      exercise: own
+      equipment: free_weights
+      equipment_name: Dumbbell
+      free_weight_machine: Bench
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '20.0'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 7
+        weight: '28.0'
+        rest: 202
+        rest_approx: false
+      - number: 3
+        reps: 7
+        weight: '28.0'
+    - name: Preacher Curl
+      exercise: own
+      equipment: machine
+      equipment_name: Preacher curl
+      machine_type: Pin loaded
+      machine_brand: New Tech
+      sets:
+      - number: 1
+        reps: 5
+        weight: '25.0'
+      - number: 2
+        reps: 8
+        weight: '53.0'
+        rest: 180
+        rest_approx: false
+      - number: 3
+        reps: 8
+        weight: '53.0'
+    - name: Pushdown
+      exercise: own
+      equipment: machine
+      equipment_name: Crossover
+      machine_type: Cable
+      machine_brand: Life Fitness
+      planned_in:
+        split: U/R/L/R/U/L
+        weekday: 1
+      sets:
+      - number: 1
+        reps: 6
+        weight: '17.5'
+        tags:
+        - Warm Up
+      - number: 2
+        reps: 12
+        weight: '36.25'
+        rest: 216
+        rest_approx: false
+      - number: 3
+        reps: 9
+        weight: '40.0'
 equipment:
 - name: Dumbbell
   kind: free_weights
@@ -544,7 +1467,7 @@ equipment:
   name_pt: Kettlebell
 - name: EZ bar
   kind: free_weights
-  name_pt: Barra W
+  name_pt: Barra EZ
 - name: Weight plate
   kind: free_weights
   name_pt: Anilha
@@ -599,6 +1522,34 @@ equipment:
 - name: Cable
   kind: machine_type
   name_pt: Polia
+- name: Dumbbells
+  kind: free_weights
+  name_pt: Halteres
+- name: Pin Loaded
+  kind: machine
+- name: Plate loaded
+  kind: machine
+- name: Straight Bar
+  kind: free_weights
+  name_pt: Barra reta
+- name: W Bar
+  kind: free_weights
+  name_pt: Barra W
+- name: Pélvica
+  kind: machine
+- name: Incline Press
+  kind: machine
+  name_pt: Supino Inclinado
+- name: Adductor
+  kind: machine
+- name: Wide Pulldown
+  kind: machine
+- name: Lateral Raise
+  kind: machine
+- name: Low Row
+  kind: machine
+- name: Row
+  kind: machine
 set_tags:
 - name: Warm-up
   name_pt: Aquecimento
@@ -606,3 +1557,10 @@ set_tags:
   name_pt: Assistida
 - name: Drop set
   name_pt: Drop set
+- name: Warm Up
+- name: Superset
+  name_pt: Bi-set
+- name: 1 Partial
+  name_pt: 1 parcial
+- name: 2 Partials
+  name_pt: 2 parciais
