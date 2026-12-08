@@ -1,5 +1,10 @@
 # Issues
 
+### Timer
+  - The rest timer currently reloads the whole page, which when adding the weight reloads it and resets the input. I want the start timer and stop timer for rest to no do that.
+  - Location and where currently is being recorded is off putting (next to weight and sets). I want the timer to sit on next to the Today, past workouts no need to have a timer. And when saving the workout the time should be recorded on the previously set workout. Do these changes to the existing data as well.
+  - With the open space from the timer please move the Reps and Weight input to the left.
+
 ### Exercises
 
 - When editing an exercise the equipment settings should be added globally. But when editing the equipment setting from a previously or current exercise (doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.56 AM.jpeg and doc/Features/Pics/WhatsApp Image 2026-12-02 at 10.29.57 AM.jpeg) it should only be added for that logged or logging exercise. If unsure please ask
