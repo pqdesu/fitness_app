@@ -557,4 +557,23 @@ class DashboardFlowTest < FlowTest
     assert_select "meta[name='turbo-refresh-method'][content='replace']"
     assert_select "meta[name='turbo-refresh-scroll'][content='preserve']"
   end
+
+  test "from desktop width the calendar's name is a plain heading; only the phone's is a fold button" do
+    sign_in @user
+    @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
+    travel_to Time.zone.local(2026, 11, 16, 12) do
+      get root_path
+      # the phone's: folds the calendar, hidden from desktop width
+      assert_select ".calendar-card h2.d-lg-none button.calendar-toggle[data-bs-target='#calendar-body'][aria-expanded=false]", "November 2026"
+      # desktop width's: the calendar is always open there, so it is a heading with nothing to fold
+      assert_select ".calendar-card h2.d-none.d-lg-block", "November 2026"
+      assert_select ".calendar-card h2.d-lg-block button", 0
+      assert_select ".calendar-card h2", 2
+
+      # the Month page has only the calendar's plain heading
+      get dashboard_month_path
+      assert_select ".calendar-card h2", 1
+      assert_select ".calendar-card .calendar-toggle", 0
+    end
+  end
 end

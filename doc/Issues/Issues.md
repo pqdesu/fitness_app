@@ -14,12 +14,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
 
-### The desktop calendar keeps a fold button that does nothing
-
-- From `home-page-minimalism`: the calendar starts folded (for the phone) and from desktop width CSS shows it anyway and hides the chevron (`_dashboard_calendar.scss`). The month name is still a collapse button with `aria-expanded="false"` (`pages/_calendar`), so a screen reader hears "collapsed" for a calendar that is shown, and a click toggles nothing visible.
-
-## Exercise page
-
 ### Saving equipment while the timer is paused does not ask
 
 - From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
@@ -260,6 +254,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### The desktop calendar keeps a fold button that does nothing
+
+- From `home-page-minimalism`: the calendar starts folded (for the phone) and from desktop width CSS shows it anyway and hides the chevron (`_dashboard_calendar.scss`). The month name is still a collapse button with `aria-expanded="false"` (`pages/_calendar`), so a screen reader hears "collapsed" for a calendar that is shown, and a click toggles nothing visible.
+
+## Exercise page
+- Fixed on `desktop-calendar-header`: the card has two headings and the width picks one (`pages/_calendar`). Below desktop width the month name is the fold button, as before; from desktop width it is a plain heading (`d-none d-lg-block`), so nothing announces a fold and Tab goes straight to "Month". The desktop rule that hid the chevron is gone with the button. See [doc/desktop-calendar-header.md](../desktop-calendar-header.md).
 
 ### Only Split workout are selectable on rest day
 
