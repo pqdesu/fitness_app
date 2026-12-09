@@ -20,8 +20,11 @@ class User < ApplicationRecord
   has_many :workout_log_exercises, through: :workout_logs
   has_many :workout_sets, through: :workout_log_exercises
   has_many :cardio_entries, through: :workout_log_exercises
+  # The plan's history, for the calendar's old weeks.
+  has_many :plan_versions, dependent: :delete_all
 
   validate :active_split_is_own
+  after_update { PlanVersion.record!(id) if saved_change_to_active_split_id? }
 
   # The languages the app is in, chosen on the Account page (ApplicationController#switch_locale).
   LOCALES = %w[en pt-BR].freeze

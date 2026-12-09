@@ -6,10 +6,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Home page
 
-### Missed days follow today's plan, even in old weeks
-
-- From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves (`DayStates#planned_on?` asks the active split's `week_plan`). A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was.
-
 ### An empty workout blocks "Move a workout"
 
 - From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
@@ -99,6 +95,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### Exercises page pages a big muscle group
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
+
+### The plan's history only knows what the model callbacks saw
+
+- From `missed-days-history`: `plan_versions` is written by callbacks on `User` (active split), `Split` (made, deleted) and `WorkoutDay` (made, deleted, weekday changed). A plan changed without them (`update_all`, `delete_all`, raw SQL, a console fix) is not recorded, and the calendar then judges the past days after it by the plan before. The history also starts on the day the migration ran: earlier weeks are still judged by the plan of that day, and moves deleted before it by a weekday change cannot come back.
 
 # Issues resolved (DONE)
 
@@ -261,6 +261,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### Missed days follow today's plan, even in old weeks
+
+- From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves (`DayStates#planned_on?` asks the active split's `week_plan`). A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was.
+- Fixed on `missed-days-history` (owner, 2026-12-09: keep a full plan history): a new `plan_versions` table records, from each date, which split and weekdays were the user's plan (`PlanVersion.record!`, called by callbacks on `User`, `Split` and `WorkoutDay`). `DayStates` judges a day before today by the plan of that date (`PlanVersion#week_plan`, with that week's moves), and today and later by the plan now. Changing a weekday now clears only the moves of this week and later, so a past week keeps its own. See [doc/missed-days-history.md](../missed-days-history.md).
 
 ### The desktop calendar keeps a fold button that does nothing
 
