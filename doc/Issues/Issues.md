@@ -84,9 +84,9 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
-### A renamed piece of equipment leaves older lifts with the old name
+### Nothing records who changed a shared list
 
-- From `everyone-manages-lists`: equipment names are copied onto each lift, and renaming or deleting an item on the Equipment page (`Admin::EquipmentItemsController#update`) does not touch them, so older lifts keep the old name. Nothing records who changed a shared list.
+- From `everyone-manages-lists` (split from "A renamed piece of equipment leaves older lifts with the old name", whose rename half `equipment-rename-lifts` fixed): every user adds, renames and deletes the shared equipment, set tags and catalogue exercises, and nothing records who changed what. A rename of shared equipment now also renames every user's exercises and plans that use it.
 
 ### "Back to Home" after an edit relies on the browser's referer
 
@@ -244,6 +244,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `workout-logs-date` (first bullet): a workout day's pages log sets on the date that workout falls on this week, so Wednesday's workout opened on Thursday fills in Wednesday, and a workout later in the week shows its day with no Add set form (the server refuses it too). "Start workout" and "Train as extra" log today. The pages carry their date, so a session started before midnight stays on its day. The Lower workout of 19 Nov was moved to 18 Nov. The note-field bullet of the same heading stays open under Issues. See [doc/workout-logs-date.md](../workout-logs-date.md).
 
 ## General
+
+### A renamed piece of equipment leaves older lifts with the old name
+
+- From `everyone-manages-lists`: equipment names are copied onto each lift, and renaming or deleting an item on the Equipment page (`Admin::EquipmentItemsController#update`) does not touch them, so older lifts keep the old name. Nothing records who changed a shared list.
+- Fixed on `equipment-rename-lifts` (owner, 2026-12-09: exercises and plans only): renaming an item renames it on every exercise and split plan that has it, for every user (`EquipmentItem#rename_on_lifts`, matched within the item's kind: free weights and machines in `equipment_name` under that equipment, machine types in `machine_type`, machines for free weights in `free_weight_machine`). Logged workouts keep the name they were trained with, and a deleted item's name stays on lifts, as before. "Nothing records who changed a shared list" is not fixed and stays under Potential issues. See [doc/equipment-rename-lifts.md](../equipment-rename-lifts.md).
 
 ### Bottom NAV bar
 - It feels slow and snappy. Since Bottom Nav bart should be just routing investigate why is it slow. Since it is routing it should be quick and no snap between pages being changed.

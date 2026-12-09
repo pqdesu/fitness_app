@@ -1,7 +1,7 @@
 module Admin
   # The equipment catalogue (EquipmentItem): the free weights, machines and machine types users
-  # pick for a lift. Every user adds to it, renames or deletes (owner, 2026-12-01); lifts keep the
-  # names they have.
+  # pick for a lift. Every user adds to it, renames or deletes (owner, 2026-12-01). A rename is carried
+  # to exercises and plans, not logged workouts (EquipmentItem#rename_on_lifts); a deleted item's name stays.
   class EquipmentItemsController < ApplicationController
     before_action :set_item, only: [:edit, :update, :destroy]
 
