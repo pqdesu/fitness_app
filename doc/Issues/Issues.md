@@ -42,10 +42,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
 
-### The cardio timer shares the rest timer's columns
-
-- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
-
 ### A failed manual add folds the cardio form again
 
 - From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
@@ -100,9 +96,18 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
 
+### Moving an exercise out of Cardio drops a timed cardio time
+
+- From `cardio-timer-kind`: changing an exercise's group out of Cardio drops the cardio timer of every logged exercise of it that has no cardio row yet, running or stopped, for every user (a shared exercise is edited by anyone). The minutes timed are lost and have to be typed in by hand if the exercise is moved back. Moving a lift into Cardio saves a running rest on its last set instead, so nothing is lost there.
+
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### The cardio timer shares the rest timer's columns
+
+- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
+- Fixed on `cardio-timer-kind`: changing an exercise's group into or out of Cardio closes the open timer of each of its logged exercises as what it was (`Exercise#close_open_timers`): a running rest goes onto its last set, as Stop would (`WorkoutLogExercise#end_rest!`), and a cardio time is dropped (it has no row to go to). A logged exercise that already has cardio rows stays cardio, so its timer is kept. No new columns. See [doc/cardio-timer-kind.md](../cardio-timer-kind.md).
 
 ### The reps wheel and the edit buttons under the 44px touch size
 

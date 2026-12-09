@@ -387,4 +387,52 @@ class CardioFlowTest < FlowTest
       assert_equal ["1", "2", "1", "80 kg", "30 min"], css_select(".week-summary dd").map { |n| n.text.squish }
     end
   end
+
+  # One timer per logged exercise, read as a rest or a cardio time by the exercise's group: when the group
+  # crosses Cardio, an open timer is closed as what it was, never read as the other kind.
+  test "moving an exercise into or out of Cardio closes its open timer as what it was" do
+    sign_in @user
+    freeze_time
+
+    # a lift moved into Cardio: its running rest is saved on its last set, as Stop would
+    bench = @day.workout_exercises.create!(exercise: @bench)
+    post workout_exercise_workout_sets_path(bench, date: Date.current), params: { workout_set: { weight_used: 80, reps_completed: 8 } }
+    lift = @user.workout_log_exercises.find_by!(exercise: @bench)
+    post workout_log_exercise_rest_path(lift)
+    travel 90.seconds
+    patch exercise_path(@bench), params: { exercise: { muscle_group: "Cardio" } }
+    assert_nil lift.reload.rest_started_at
+    assert_equal 90, lift.workout_sets.sole.rest_seconds
+    get workout_exercise_path(bench, date: Date.current)
+    assert_select "[data-rest-running]", 0
+
+    # a cardio exercise moved out of Cardio: its time has no row to go to, so the timer is dropped
+    treadmill = @day.workout_exercises.create!(exercise: @treadmill)
+    post workout_exercise_rest_path(treadmill, date: Date.current)
+    cardio = @user.workout_log_exercises.find_by!(exercise: @treadmill)
+    travel 60.seconds
+    patch exercise_path(@treadmill), params: { exercise: { muscle_group: "Legs" } }
+    assert_nil cardio.reload.rest_started_at
+    assert_nil cardio.rest_ended_at
+    get workout_exercise_path(treadmill, date: Date.current)
+    assert_select "[data-rest-running]", 0
+
+    # one with cardio rows stays cardio, so its stopped timer is kept for its Add form
+    rower = Exercise.create!(name: "Rower", muscle_group: "Cardio")
+    rowing = cardio.workout_log.workout_log_exercises.create!(exercise: rower)
+    rowing.cardio_entries.create!(duration_seconds: 300)
+    rowing.update!(rest_started_at: 2.minutes.ago, rest_ended_at: Time.current)
+    patch exercise_path(rower), params: { exercise: { muscle_group: "Back" } }
+    assert_equal 120, rowing.reload.timer_seconds
+
+    # a change that does not cross Cardio leaves a running rest alone
+    squat = @day.workout_exercises.create!(exercise: @squat)
+    post workout_exercise_workout_sets_path(squat, date: Date.current), params: { workout_set: { weight_used: 100, reps_completed: 5 } }
+    legs = @user.workout_log_exercises.find_by!(exercise: @squat)
+    post workout_log_exercise_rest_path(legs)
+    patch exercise_path(@squat), params: { exercise: { muscle_group: "Core" } }
+    assert legs.reload.rest_running?
+  ensure
+    unfreeze_time
+  end
 end
