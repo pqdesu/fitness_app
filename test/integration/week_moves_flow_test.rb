@@ -150,6 +150,38 @@ class WeekMovesFlowTest < FlowTest
     assert_response :not_found
   end
 
+  test "a workout left empty is not trained: it can still be moved, and another can take its day" do
+    sign_in @user
+    split = @user.splits.create!(name: "Upper Lower")
+    upper = split.workout_days.create!(day: "Upper", weekday: 1)
+    lower = split.workout_days.create!(day: "Lower", weekday: 3)
+    squat = lower.workout_exercises.create!(exercise: @squat)
+
+    # Monday 2026-11-23: Upper was opened today and left with nothing in it
+    travel_to Time.zone.local(2026, 11, 23, 12) do
+      empty = @user.workout_logs.create!(workout: "Upper", date: Date.current, workout_day: upper)
+      assert_not empty.logged?
+
+      # it is offered in "Move a workout" and moves like a workout not started
+      get root_path
+      assert_select "#move-workout input[name='workout_day_id'][value=?]", upper.id.to_s
+      post split_week_move_path(split), params: { workout_day_id: upper.id, weekday: 4 }
+      assert_nil flash[:alert]
+      assert_equal({ 3 => lower, 4 => upper }, split.week_plan(Date.current))
+
+      # back to the plan undoes the move: it was not trained
+      delete split_week_move_path(split)
+      assert_equal({ 1 => upper, 3 => lower }, split.week_plan(Date.current))
+
+      # Lower moves onto today (Upper swaps to Wednesday) and is trained there
+      post split_week_move_path(split), params: { workout_day_id: lower.id, weekday: 1 }
+      assert_nil flash[:alert]
+      assert_equal({ 1 => lower, 3 => upper }, split.week_plan(Date.current))
+      post workout_exercise_workout_sets_path(squat, date: Date.current), params: { workout_set: { reps_completed: 5, weight_used: 100 } }
+      assert_match "Set 1 added", flash[:notice]
+    end
+  end
+
   test "back to the plan keeps a moved workout that was already trained" do
     sign_in @user
     split = @user.splits.create!(name: "Upper Lower")
