@@ -40,6 +40,8 @@
             <% exercises = log.workout_log_exercises.size %>
             <% sets = log.workout_log_exercises.sum { |e| e.workout_sets.size } %>
             <% cardio = WorkoutSummary.new(log).cardio_seconds %>
+            <%# A Cardio workout (cardio exercises only) with no time yet says so, as the Today box does, not "0 sets". %>
+            <% no_time = log.workout == WorkoutLog::CARDIO && cardio.zero? %>
             <% rest_chip = capture do %><% if log.rest_day? %> <span class="chip chip-rest"><%= t(".rest_day") %></span><% end %><% end %>
             <%# The timer's line, with a pen to correct when it finished (a timer left running too long). %>
             <% timer_pen = capture do %><% if log.started_at %><%= link_to edit_workout_log_timer_path(log), class: "timer-edit",
@@ -49,14 +51,14 @@
               <td class="history-summary d-md-none">
                 <%= link_to short_date(log.date), path, class: "fw-semibold" %>
                 <div class="history-line"><%= name_text(log.workout) %><%= rest_chip %> <%= split_cell %></div>
-                <div class="history-counts"><%= exercises.zero? ? empty_log_label(log) : time_parts([t(".exercise_count", count: exercises), *sets_and_time_parts(sets, cardio)]) %></div>
+                <div class="history-counts"><%= exercises.zero? ? empty_log_label(log) : time_parts([t(".exercise_count", count: exercises), *(no_time ? [t(".no_time_yet")] : sets_and_time_parts(sets, cardio))]) %></div>
                 <% if (time = workout_time(log)) %><div class="history-counts history-time"><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="history-time-text"><%= time %></span><%= timer_pen %></div><% end %>
               </td>
               <td class="fw-semibold <%= wide %>"><%= link_to short_date(log.date), path %><% if (time = workout_time(log)) %><div class="history-counts history-time fw-normal"><span class="history-time-text"><%= time %></span><%= timer_pen %></div><% end %></td>
               <td class="<%= wide %>"><%= name_text(log.workout) %><%= rest_chip %></td>
               <td class="<%= wide %>"><%= split_cell %></td>
               <td class="<%= wide %>"><%= exercises %></td>
-              <td class="<%= wide %>"><%= sets %><% if cardio.positive? %> · <%= duration_text(cardio) %><% end %></td>
+              <td class="<%= wide %>"><% if no_time %><%= t(".no_time_yet") %><% else %><%= sets %><% if cardio.positive? %> · <%= duration_text(cardio) %><% end %><% end %></td>
               <td class="text-end"><%= link_to t(".open"), path, class: "btn btn-light btn-sm" %></td>
             </tr>
           <% end %>
