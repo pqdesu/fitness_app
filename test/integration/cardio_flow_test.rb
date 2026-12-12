@@ -195,6 +195,24 @@ class CardioFlowTest < FlowTest
     end
   end
 
+  test "an empty Cardio workout says no time yet in History, not 0 sets" do
+    travel_to rest_day_noon do
+      sign_in @user
+      post workout_logs_path(workout: "Cardio"), params: { exercise_ids: [@treadmill.id] }
+
+      get workout_logs_path
+      assert_select ".history-counts", text: "1 exercise · no time yet"
+      assert_select "td.d-md-table-cell", text: "no time yet"
+      assert_no_match(/0 sets/, response.body)
+
+      # once a row is timed, its time takes that place
+      WorkoutLog.find_by!(workout: "Cardio").workout_log_exercises.first.cardio_entries.create!(duration_seconds: 1800)
+      get workout_logs_path
+      assert_select ".history-counts", text: "1 exercise · 30 min"
+      assert_no_match(/no time yet/, response.body)
+    end
+  end
+
   test "on a rest day the Today box has its own Cardio button" do
     cardio = new_workout_log_path(workout: "Cardio")
     travel_to rest_day_noon do

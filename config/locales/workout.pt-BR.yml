@@ -126,6 +126,7 @@ pt-BR:
       exercise_count:
         one: "%{count} exercício"
         other: "%{count} exercícios"
+      no_time_yet: "sem tempo ainda"
       open: "Abrir"
     new:
       title: "Treino de %{workout}"

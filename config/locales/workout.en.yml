@@ -126,6 +126,7 @@ en:
       exercise_count:
         one: "%{count} exercise"
         other: "%{count} exercises"
+      no_time_yet: "no time yet"
       open: "Open"
     new:
       title: "%{workout} workout"

@@ -10,10 +10,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap.
 
-### An empty Cardio workout reads "0 sets"
-
-- From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
-
 ### A cardio timer left running keeps counting
 
 - From `cardio-timer`: a Cardio workout has no workout timer, so nothing else ends a cardio timer that was started and forgotten. It runs until Stop, Stop and add, or the throw-away ×, like a rest timer left running, and the leave-page box only asks when leaving by a link.
@@ -51,6 +47,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `portuguese-translation`: the "Add exercises" groups and exercises and the tag pills are sorted by the shown name, but the Exercises page and the Equipment and Tags pages still follow the English names (`order(:name)`), so in Portuguese they are not quite alphabetical.
 
 ## General
+
+### A Cardio workout shows "Deleted" as its split in History
+
+- From `empty-cardio-counts`: History's Split column (and the phone line) shows "Deleted" for a Cardio workout, because a Cardio workout has no split workout behind it (`workout_day_id` is empty) and the view reads that as a deleted split. Seen on the dev data in Chrome; it is how `master` shows it too.
 
 ### Nothing records who changed a shared list
 
@@ -271,6 +271,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### An empty Cardio workout reads "0 sets"
+
+- From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
+- Fixed on `empty-cardio-counts`: History (`workout_logs/index`) uses the Today box's rule, a Cardio workout with no cardio time, and reads "1 exercise · no time yet" on a phone and "no time yet" in the wide Sets column (`workout_logs.index.no_time_yet`, "sem tempo ainda" in Portuguese). `summary_counts` is only used on a split workout day's page, so it is unchanged. See [doc/empty-cardio-counts.md](../empty-cardio-counts.md).
 
 ### The moved-row highlight does not flash twice
 
