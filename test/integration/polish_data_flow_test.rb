@@ -44,6 +44,26 @@ class PolishDataFlowTest < FlowTest
     assert_select ".last-time", false
   end
 
+  test "an exercise page with no exercise behind it finds last time by its name" do
+    sign_in @user
+    last_week = ApplicationController.helpers.short_date(Date.current - 7)
+
+    # a plan row loaded with no exercise (seed data), and earlier sets of that name
+    @planned.entry_on!(Date.current - 7).workout_sets.create!(reps_completed: 8, weight_used: 100)
+    unlinked = @day.workout_exercises.create!(name: @bench.name)
+    get workout_exercise_path(unlinked)
+    assert_select ".last-time", text: /Last time · #{Regexp.escape(last_week)}: 100×8/
+
+    # an exercise added while training, whose exercise was deleted afterwards
+    curl = @user.exercises.create!(name: "Spider curl")
+    WorkoutLog.find_by!(date: Date.current - 7).workout_log_exercises.create!(exercise: curl)
+              .workout_sets.create!(reps_completed: 12, weight_used: 20)
+    today = WorkoutLog.create!(user: @user, workout_day: @day, date: Date.current).workout_log_exercises.create!(exercise: curl)
+    curl.destroy!
+    get workout_log_exercise_path(today)
+    assert_select ".last-time", text: /Last time · #{Regexp.escape(last_week)}: 20×12/
+  end
+
   test "the manifest is JSON and the layout points at it and the icons" do
     get pwa_manifest_path
     assert_response :success
