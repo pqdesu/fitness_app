@@ -14,10 +14,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
 
-### Saving equipment while the timer is paused does not ask
-
-- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
-
 ### "Last time" needs the exercise to still exist
 
 - From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
@@ -108,6 +104,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
 - Fixed on `cardio-timer-kind`: changing an exercise's group into or out of Cardio closes the open timer of each of its logged exercises as what it was (`Exercise#close_open_timers`): a running rest goes onto its last set, as Stop would (`WorkoutLogExercise#end_rest!`), and a cardio time is dropped (it has no row to go to). A logged exercise that already has cardio rows stays cardio, so its timer is kept. No new columns. See [doc/cardio-timer-kind.md](../cardio-timer-kind.md).
+
+### Saving equipment while the timer is paused does not ask
+
+- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
+- Fixed on `equipment-paused-alert`: the exercise page's equipment form carries `data-alert-when-paused="add"` when saving it adds the exercise to the workout (a planned exercise with nothing logged that day), so a paused timer asks Keep paused / Resume first, like Add set. An exercise already in the workout saves its equipment without asking, since nothing is added. See [doc/equipment-paused-alert.md](../equipment-paused-alert.md).
 
 ### The reps wheel and the edit buttons under the 44px touch size
 
