@@ -14,10 +14,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
 
-### Saving equipment while the timer is paused does not ask
-
-- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
-
 ### "Last time" needs the exercise to still exist
 
 - From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
@@ -104,6 +100,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
 - Fixed on `cardio-form-stays-open`: both refusals of `CardioEntriesController#create` pass a one-request `flash[:cardio_open]`, so the page comes back with the form open under the "Not added" message and "Add manually" saying it is open (`aria-expanded`). Opening the page again later starts folded, as before. "Add manually" also has an id of its own, so the page's morph refresh keeps that button and Bootstrap's collapse keeps updating it (without it, after a refresh the button's open/closed state stopped following the form, also on `master`). The typed incline and speed are not kept: the form pre-fills from the last row, as before. See [doc/cardio-form-stays-open.md](../cardio-form-stays-open.md).
+
+### Saving equipment while the timer is paused does not ask
+
+- From `equipment-for-the-day`: Save equipment on a planned exercise with nothing logged adds it to the workout, but the button (`workout_exercises/show`) is not marked `data-alert-when-paused="add"`, so a paused workout timer is not asked about (Keep paused / Resume). The timer stays paused.
+- Fixed on `equipment-paused-alert`: the exercise page's equipment form carries `data-alert-when-paused="add"` when saving it adds the exercise to the workout (a planned exercise with nothing logged that day), so a paused timer asks Keep paused / Resume first, like Add set. An exercise already in the workout saves its equipment without asking, since nothing is added. See [doc/equipment-paused-alert.md](../equipment-paused-alert.md).
 
 ### The reps wheel and the edit buttons under the 44px touch size
 
