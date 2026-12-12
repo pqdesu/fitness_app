@@ -78,8 +78,9 @@ class Split < ApplicationRecord
 
   private
 
+  # Only workouts logged (logged?): one left empty is not trained, as on the calendar.
   def logs_of_week(date)
-    user.workout_logs.where(date: date.all_week(:sunday), workout_day_id: workout_day_ids)
+    user.workout_logs.logged.where(date: date.all_week(:sunday), workout_day_id: workout_day_ids)
   end
 
   # A workout back on its planned weekday needs no move.
