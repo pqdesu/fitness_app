@@ -61,6 +61,11 @@ class WorkoutLogExercise < ApplicationRecord
       return
     end
 
+    end_rest!
+  end
+
+  # A lift's rest until now goes onto its last set and the timer is done; returns that set.
+  def end_rest!
     transaction do
       last_set = workout_sets.reorder(:set_number).last
       last_set&.update!(rest_seconds: (Time.current - rest_started_at).round, rest_approx: false)

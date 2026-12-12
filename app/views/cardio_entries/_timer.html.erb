@@ -27,7 +27,8 @@
     <% else %>
       <% form_id = "cardio-form-#{(planned || entry).model_name.param_key}-#{(planned || entry).id}" %>
       <%= button_to timer_path, class: "btn btn-light" do %><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> <%= t(".start") %><% end %>
-      <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#<%= form_id %>" aria-expanded="false" aria-controls="<%= form_id %>">
+      <%# The id keeps this button through the page's morph refresh, so Bootstrap's collapse (kept too) still updates it. %>
+      <button type="button" id="<%= form_id %>-toggle" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#<%= form_id %>" aria-expanded="<%= flash[:cardio_open].present? %>" aria-controls="<%= form_id %>">
         <i class="fa-solid fa-pen" aria-hidden="true"></i> <%= t(".add_manually") %>
       </button>
     <% end %>
