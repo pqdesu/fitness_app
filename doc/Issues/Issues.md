@@ -6,10 +6,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Home page
 
-### The moved-row highlight does not flash twice
-
-- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
-
 ### Moving or saving comes back by the browser's referer
 
 - From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap.
@@ -275,6 +271,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### The moved-row highlight does not flash twice
+
+- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
+- Fixed on `moved-row-highlight`: after each morph refresh, `row_moves.js` takes `.just-moved` off the moved row and puts it back after a reflow, which starts the highlight over, so it lights up on every move. JS only; checked in Chrome on the split page and a workout day's "In this workout". See [doc/moved-row-highlight.md](../moved-row-highlight.md).
 
 ### A second set tag takes another tap
 

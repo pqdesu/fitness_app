@@ -27,3 +27,13 @@ function restore() {
 
 document.addEventListener("turbo:load", restore)
 document.addEventListener("turbo:morph", restore)
+
+// A row moved again keeps .just-moved through the morph, so its highlight would not run again: taking
+// the class off and putting it back after a reflow starts the animation over.
+document.addEventListener("turbo:morph", () => {
+  document.querySelectorAll(".just-moved").forEach((row) => {
+    row.classList.remove("just-moved")
+    void row.offsetWidth
+    row.classList.add("just-moved")
+  })
+})
