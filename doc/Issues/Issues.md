@@ -10,10 +10,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves (`DayStates#planned_on?` asks the active split's `week_plan`). A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was.
 
-### An empty workout blocks "Move a workout"
-
-- From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
-
 ### "Last time" needs the exercise to still exist
 
 - From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
@@ -95,6 +91,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### Exercises page pages a big muscle group
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
+
+### An empty workout filled again later can make two workouts of one split on a day
+
+- From `empty-workout-move`: a workout left empty no longer holds its day, so another workout of the same split can be moved onto that day and trained there. The empty one still exists (History lists it as "Nothing logged"), and its own page can still add exercises to it. If the user does that, the split has two logged workouts on one day, which the one-workout-per-split-per-day rule (`WorkoutLog#only_workout_of_its_split_that_day`) only checks when a workout is created or its date changes. Not seen in use; found by reading the code.
 
 # Issues resolved (DONE)
 
@@ -262,6 +262,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### An empty workout blocks "Move a workout"
+
+- From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
+- Fixed on `empty-workout-move`: the move rules count only workouts logged as the calendar sees them (`WorkoutLog#logged?`: an exercise in it or the timer started; in SQL the new `WorkoutLog.logged` scope). A workout left empty is offered in "Move a workout" (`Dashboard#movable_days`), moves without "already logged this week" or "today already has a workout" (`Split#week_move_error`, through `logs_of_week`), and goes back with "Back to the plan" (`Split#undoable_week_moves`). The one-workout-per-split-per-day rule (`WorkoutLog#only_workout_of_its_split_that_day`) skips it too, so a workout moved onto its day can still be trained there. See [doc/empty-workout-move.md](../empty-workout-move.md).
 
 ### The desktop calendar keeps a fold button that does nothing
 
