@@ -30,10 +30,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
 
-### The cardio timer shares the rest timer's columns
-
-- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
-
 ### A cardio timer left running keeps counting
 
 - From `cardio-timer`: a Cardio workout has no workout timer, so nothing else ends a cardio timer that was started and forgotten. It runs until Stop, Stop and add, or the throw-away ×, like a rest timer left running, and the leave-page box only asks when leaving by a link.
@@ -80,6 +76,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
 
+### Moving an exercise out of Cardio drops a timed cardio time
+
+- From `cardio-timer-kind`: changing an exercise's group out of Cardio drops the cardio timer of every logged exercise of it that has no cardio row yet, running or stopped, for every user (a shared exercise is edited by anyone). The minutes timed are lost and have to be typed in by hand if the exercise is moved back. Moving a lift into Cardio saves a running rest on its last set instead, so nothing is lost there.
+
 ### Back's alerts depend on how Turbo handles Back
 
 - From `leave-page-alerts`: `back_guard.js` holds Back by adding its popstate listener before Turbo's (it is the first import in `application.js`), and after "leave" it hands the move to Turbo again as a popstate with the same state, which Turbo (turbo-rails 2.0.23) reads with `location`. If a Turbo upgrade adds its listener earlier, reads history some other way, or the import order changes, Back stops asking (as before this branch) or, on "leave", the page might not change. Check Back from a paused workout after a Turbo upgrade.
@@ -91,6 +91,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### The cardio timer shares the rest timer's columns
+
+- From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
+- Fixed on `cardio-timer-kind`: changing an exercise's group into or out of Cardio closes the open timer of each of its logged exercises as what it was (`Exercise#close_open_timers`): a running rest goes onto its last set, as Stop would (`WorkoutLogExercise#end_rest!`), and a cardio time is dropped (it has no row to go to). A logged exercise that already has cardio rows stays cardio, so its timer is kept. No new columns. See [doc/cardio-timer-kind.md](../cardio-timer-kind.md).
 
 ### Leaving with a rest running only asks on the app's links
 
