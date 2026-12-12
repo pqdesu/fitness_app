@@ -55,7 +55,7 @@ class WorkoutLogExercisesController < ApplicationController
       @cardio_entries = @entry.cardio_entries.to_a
       @last_cardio = @cardio_entries.last
     else
-      @previous = WorkoutLogExercise.previous_for(current_user, @entry.exercise_id, before: @date)
+      @previous = WorkoutLogExercise.previous_for(current_user, @entry.exercise_id, before: @date, name: @entry.name)
       @last_set = @sets.last || @previous&.workout_sets&.max_by(&:set_number)
     end
     render "workout_exercises/show"

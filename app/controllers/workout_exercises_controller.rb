@@ -19,7 +19,8 @@ class WorkoutExercisesController < ApplicationController
     if @workout_exercise.cardio?
       cardio_rows
     else
-      @previous = WorkoutLogExercise.previous_for(current_user, @workout_exercise.exercise_id, before: @date)
+      @previous = WorkoutLogExercise.previous_for(current_user, @workout_exercise.exercise_id, before: @date,
+                                                                                               name: @workout_exercise.name)
     end
   end
 

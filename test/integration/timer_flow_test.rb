@@ -248,4 +248,19 @@ class TimerFlowTest < FlowTest
     assert_select "#{alert}[data-timer-alert-paused-value='true'][data-timer-alert-leave-value='false']"
     assert_select "form.set-form[data-alert-when-paused='add']"
   end
+
+  test "while paused, saving equipment asks only when it adds the exercise to the workout" do
+    post workout_day_timer_path(@day, date: Date.current)
+    post pause_workout_log_timer_path(@user.workout_logs.sole)
+
+    # nothing logged for it yet: saving its equipment adds it, so it asks like Add set
+    get workout_exercise_path(@bench_plan, date: Date.current)
+    assert_select "#equipment-form form[data-alert-when-paused='add']"
+
+    # already in the workout: saving its equipment adds nothing, so it does not ask
+    post workout_exercise_workout_sets_path(@bench_plan), params: { workout_set: { weight_used: 60, reps_completed: 8 } }
+    get workout_exercise_path(@bench_plan, date: Date.current)
+    assert_select "#equipment-form form"
+    assert_select "#equipment-form form[data-alert-when-paused]", 0
+  end
 end

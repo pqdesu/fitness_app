@@ -33,4 +33,16 @@ class LastTimeTest < ActiveSupport::TestCase
     assert_nil WorkoutLogExercise.previous_for(User.create!(email: "x@example.com", password: "secret123"), @bench.id, before: @today)
     assert_nil WorkoutLogExercise.previous_for(@user, nil, before: @today)
   end
+
+  test "previous_for with no exercise finds the latest entry with sets of that name, linked or not" do
+    @planned.entry_on!(@today - 14).workout_sets.create!(reps_completed: 8, weight_used: 80) # linked to Bench press
+    orphan = WorkoutLog.create!(user: @user, workout_day: @push, date: @today - 7).workout_log_exercises.create!(name: "Bench press")
+    orphan.workout_sets.create!(reps_completed: 6, weight_used: 90)
+
+    assert_equal orphan, WorkoutLogExercise.previous_for(@user, nil, before: @today, name: "Bench press")
+    assert_equal @today - 14, WorkoutLogExercise.previous_for(@user, nil, before: @today - 7, name: "Bench press").workout_log.date
+    assert_nil WorkoutLogExercise.previous_for(@user, nil, before: @today, name: "Squat")
+    assert_nil WorkoutLogExercise.previous_for(User.create!(email: "y@example.com", password: "secret123"), nil,
+                                               before: @today, name: "Bench press")
+  end
 end

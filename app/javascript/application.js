@@ -1,4 +1,6 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
+// First: its Back listener must be added before Turbo's (back_guard.js).
+import "back_guard"
 import { Turbo } from "@hotwired/turbo-rails"
 import "controllers"
 import "@popperjs/core"

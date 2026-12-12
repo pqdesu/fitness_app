@@ -37,6 +37,7 @@ class Exercise < ApplicationRecord
   validates :muscle_group, inclusion: { in: MUSCLE_GROUPS, message: :not_listed }, allow_nil: true
 
   after_update :rename_linked_lifts, if: :saved_change_to_name?
+  after_update :close_open_timers, if: :crossed_cardio?
 
   def shared?
     user_id.nil?
@@ -55,5 +56,21 @@ class Exercise < ApplicationRecord
   def rename_linked_lifts
     workout_exercises.update_all(name:)
     workout_log_exercises.update_all(name:)
+  end
+
+  def crossed_cardio? = saved_change_to_muscle_group? && cardio? != (muscle_group_before_last_save == "Cardio")
+
+  # A logged exercise's one timer is a rest or a cardio time by this group. Crossing Cardio closes an open
+  # one as what it was: a running rest goes onto its last set, a cardio time (no row to take it) is dropped.
+  # One with cardio rows stays cardio (WorkoutLogExercise#cardio?), so its timer is left alone.
+
+  def close_open_timers
+    workout_log_exercises.where.not(rest_started_at: nil).where.missing(:cardio_entries).find_each do |entry|
+      if cardio? && entry.rest_running?
+        entry.end_rest!
+      else
+        entry.update!(rest_started_at: nil, rest_ended_at: nil)
+      end
+    end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
     t.index "lower((name)::text)", name: "index_exercises_on_shared_name", unique: true, where: "(user_id IS NULL)"
     t.index "user_id, lower((name)::text)", name: "index_exercises_on_own_name", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["user_id"], name: "index_exercises_on_user_id"
+  end
+
+  create_table "plan_versions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "split_id"
+    t.date "starts_on", null: false
+    t.jsonb "weekdays", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["split_id"], name: "index_plan_versions_on_split_id"
+    t.index ["user_id", "starts_on"], name: "index_plan_versions_on_user_id_and_starts_on", unique: true
   end
 
   create_table "set_tags", force: :cascade do |t|
@@ -191,6 +202,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
 
   add_foreign_key "cardio_entries", "workout_log_exercises"
   add_foreign_key "exercises", "users"
+  add_foreign_key "plan_versions", "splits", on_delete: :nullify
+  add_foreign_key "plan_versions", "users", on_delete: :cascade
   add_foreign_key "splits", "users"
   add_foreign_key "users", "splits", column: "active_split_id", on_delete: :nullify
   add_foreign_key "workout_day_moves", "workout_days", on_delete: :cascade
