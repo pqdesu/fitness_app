@@ -48,6 +48,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## General
 
+### The Exercises page loads the whole catalogue
+
+- From `exercises-page-groups`: the Exercises page is no longer paged (owner, 2026-12-12), so it loads every exercise the user can see, and their plan counts, in one request. Fine for today's catalogue (47); a catalogue of many hundreds would make the page slow to load. Not measured.
+
 ### A Cardio workout shows "Deleted" as its split in History
 
 - From `empty-cardio-counts`: History's Split column (and the phone line) shows "Deleted" for a Cardio workout, because a Cardio workout has no split workout behind it (`workout_day_id` is empty) and the view reads that as a deleted split. Seen on the dev data in Chrome; it is how `master` shows it too.
@@ -59,10 +63,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### "Back to Home" after an edit relies on the browser's referer
 
 - From `design-audit-polish`: a change made on a logged workout opened from Home (Save details, Add set, a cardio row, the rest timer) returns with `?from=dashboard` kept by reading the request's referer (`ApplicationController#workout_log_page`). A browser or extension that sends no referer falls back to the address without it, so that workout's Delete then returns to History, not Home (the back button still works).
-
-### Exercises page pages a big muscle group
-
-- From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
 
 ### The plan's history only knows what the model callbacks saw
 
@@ -221,6 +221,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `dropdowns-off-screen`. Cause: the fields were native `<select>`s, whose option list the browser draws itself; a page cannot make it open upward. On a real phone it opens the system picker, but desktop Chrome's device mode draws its desktop list, which ran past the screen. The muscle group (the "Add exercises" modal and the exercise form) and the equipment (the exercise page and the logged exercise's edit page) are now pills to tap (`shared/_choices`), with no list to open. The workout and weekday selects on the workout day form, at the top of the page, and the user menu, which already flips up, are unchanged.
 
 ## Exercises
+
+### Exercises page pages a big muscle group
+
+- From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
+- Fixed on `exercises-page-groups` (owner, 2026-12-12: stop paging): `ExercisesController#index` loads the whole catalogue the user can see, without `Paginated`, and the page has no page links, so every muscle group is whole and its count chip right. History and the users page still page. See [doc/exercises-page-groups.md](../exercises-page-groups.md).
 
 ### Equipment looked mandatory
 

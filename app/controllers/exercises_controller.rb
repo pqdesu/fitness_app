@@ -1,6 +1,5 @@
 class ExercisesController < ApplicationController
   include ExercisePicker
-  include Paginated
 
   # Every user adds to the shared catalogue or to their own exercises, and edits both; only an
   # admin deletes a shared exercise (owner, 2026-12-01).
@@ -8,7 +7,8 @@ class ExercisesController < ApplicationController
   before_action :set_return_day, only: [:edit, :update]
 
   def index
-    @exercises = paginate(Exercise.visible_to(current_user).order(:muscle_group, :name, :id), per: 30)
+    # The whole catalogue, not paged: its muscle groups fold, so a group is never cut across pages (owner, 2026-12-12).
+    @exercises = Exercise.visible_to(current_user).order(:muscle_group, :name, :id).to_a
     @usage = WorkoutExercise.where(exercise_id: @exercises.map(&:id)).group(:exercise_id).count
   end
 
