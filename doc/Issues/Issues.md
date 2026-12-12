@@ -6,10 +6,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Home page
 
-### "Last time" needs the exercise to still exist
-
-- From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
-
 ### A second set tag takes another tap
 
 - From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
@@ -39,6 +35,10 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only (`WorkoutLogExercisesController#show`), where a planned one looks back through earlier days (`WorkoutExercisesController`). An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
 
 ## Exercise page
+
+### A re-created exercise doesn't find its old "Last time"
+
+- From `last-time-by-name`: an exercise deleted and created again with the same name starts with no "Last time". Its old logged entries lost their exercise on the delete, and a lift linked to the new exercise matches by `exercise_id` only (`WorkoutLogExercise.previous_for`), so they are not found. Only lifts with no exercise at all match by name. Not seen in use.
 
 ### The weight in a set's Edit is too narrow below 360px with BW on
 
@@ -279,6 +279,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### "Last time" needs the exercise to still exist
+
+- From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
+- Fixed on `last-time-by-name`: `previous_for` takes the lift's name (`name:`) and matches by it when the lift has no exercise, from both exercise pages (`WorkoutExercisesController#show`, `WorkoutLogExercisesController#show`). A plan row has none only when loaded from seed data (an exercise on a plan cannot be deleted); a logged exercise has none once its exercise is deleted. Lifts with an exercise still match by it. See [doc/last-time-by-name.md](../last-time-by-name.md).
 
 ### Missed days follow today's plan, even in old weeks
 
