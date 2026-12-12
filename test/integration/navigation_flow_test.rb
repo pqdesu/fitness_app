@@ -95,13 +95,25 @@ class NavigationFlowTest < FlowTest
     get workout_logs_path(page: "x")
     assert_select ".pagination-bar", text: /Page 1 of 2/
 
-    # the catalogue too; a short list has no page links
+    # the catalogue is not paged: its groups fold instead (owner, 2026-12-12)
     get exercises_path
     assert_select ".pagination-bar", 0
     35.times { |i| Exercise.create!(name: "Lift #{i}", muscle_group: "Chest") }
     get exercises_path
-    assert_select "table.app-table tbody tr", 30
-    assert_select ".pagination-bar", text: /Page 1 of 2/
+    assert_select "table.app-table tbody tr", Exercise.visible_to(@user).count
+    assert_select ".pagination-bar", 0
+  end
+
+  test "the Exercises page shows a whole muscle group, however big" do
+    sign_in @user
+    35.times { |i| Exercise.create!(name: "Lift #{i}", muscle_group: "Chest") }
+    chest = Exercise.visible_to(@user).where(muscle_group: "Chest").count
+
+    [exercises_path, exercises_path(page: 2)].each do |path|
+      get path
+      assert_select "button.exercise-group[data-bs-target='#exercises-chest'] .chip", text: chest.to_s
+      assert_select "#exercises-chest tbody tr", chest
+    end
   end
 
   test "a list sent where one value is expected is ignored, not an error page" do
