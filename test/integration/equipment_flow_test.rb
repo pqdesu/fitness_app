@@ -216,4 +216,25 @@ class EquipmentFlowTest < FlowTest
     assert_nil day.log_on(tomorrow)
     assert_equal "Machine · Bull", planned.reload.equipment_label
   end
+
+  # Names are copied onto each lift. A rename is carried to exercises and plans; a logged workout keeps
+  # the name it was trained with (owner, 2026-12-09).
+  test "renaming equipment renames it on exercises and plans, not on logged workouts" do
+    sign_in @user
+    machine = { equipment: "machine", equipment_name: "Pec Deck", machine_type: "Plate loaded" }
+    exercise = Exercise.create!(name: "Fly", muscle_group: "Chest", **machine)
+    planned = @user.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
+                   .workout_exercises.create!(exercise:, **machine)
+    logged = @user.workout_logs.create!(workout: "Push", date: Date.current).workout_log_exercises.create!(exercise:, **machine)
+    # another kind with the same text is another item
+    dumbbells = Exercise.create!(name: "Curl", muscle_group: "Biceps", equipment: "free_weights", equipment_name: "Pec Deck")
+
+    patch admin_equipment_item_path(@pec_deck), params: { equipment_item: { name: "Pec deck fly", kind: "machine" } }
+    patch admin_equipment_item_path(@plate), params: { equipment_item: { name: "Plate-loaded", kind: "machine_type" } }
+
+    assert_equal "Plate-loaded Pec deck fly", exercise.reload.equipment_label
+    assert_equal "Plate-loaded Pec deck fly", planned.reload.equipment_label
+    assert_equal "Plate loaded Pec Deck", logged.reload.equipment_label
+    assert_equal "Pec Deck", dumbbells.reload.equipment_name
+  end
 end

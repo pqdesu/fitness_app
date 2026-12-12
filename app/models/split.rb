@@ -5,6 +5,10 @@ class Split < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 60 }
 
+  # A first split, or the active one deleted, changes the plan (User#current_split).
+  after_create { PlanVersion.record!(user_id) }
+  after_destroy { PlanVersion.record!(user_id) }
+
   def active?
     user.current_split == self
   end
@@ -74,8 +78,9 @@ class Split < ApplicationRecord
 
   private
 
+  # Only workouts logged (logged?): one left empty is not trained, as on the calendar.
   def logs_of_week(date)
-    user.workout_logs.where(date: date.all_week(:sunday), workout_day_id: workout_day_ids)
+    user.workout_logs.logged.where(date: date.all_week(:sunday), workout_day_id: workout_day_ids)
   end
 
   # A workout back on its planned weekday needs no move.
