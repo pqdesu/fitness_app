@@ -82,6 +82,27 @@ class CardioFlowTest < FlowTest
     assert_equal 0, @user.workout_logs.count
   end
 
+  test "a refused add on today's workout comes back with the form open" do
+    sign_in @user
+    planned = @day.workout_exercises.create!(exercise: @treadmill)
+    form = "#cardio-form-workout_exercise-#{planned.id}"
+    toggle = "button[data-bs-target='#{form}']"
+
+    post workout_exercise_cardio_entries_path(planned, date: Date.current),
+         params: { cardio_entry: { incline: "5", speed: "6", minutes: "", seconds: "" } }
+    follow_redirect!
+    assert_select ".flash, [data-controller~=flash]", /Not added/
+    assert_select "#{form}.collapse.show input[name='cardio_entry[minutes]']"
+    assert_select "#{toggle}[aria-expanded=true]", /Add manually/
+    # an id of its own keeps the button through the morph, so Bootstrap still updates it
+    assert_select "#{toggle}##{form.delete_prefix('#')}-toggle"
+
+    # opened again later, it starts folded as before
+    get workout_exercise_path(planned, date: Date.current)
+    assert_select "#{form}.collapse:not(.show)"
+    assert_select "#{toggle}[aria-expanded=false]"
+  end
+
   test "on a logged exercise's page cardio rows are added, corrected and deleted" do
     sign_in @user
     log = @user.workout_logs.create!(workout: "Push", date: Date.current)

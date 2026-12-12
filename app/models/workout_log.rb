@@ -35,6 +35,8 @@ class WorkoutLog < ApplicationRecord
   # Logs with at least one set or cardio row: a timer-only or emptied workout has nothing to compare with.
   scope :with_entries, -> { where(id: WorkoutLogExercise.with_entries.select(:workout_log_id)) }
   scope :with_sets, -> { includes(workout_log_exercises: [:workout_sets, :cardio_entries]) }
+  # logged? in SQL: the timer was started or an exercise is in it.
+  scope :logged, -> { where.not(started_at: nil).or(where(id: WorkoutLogExercise.select(:workout_log_id))) }
 
   # The session of that workout on that date among these logs (a user's), or nil.
   def self.session_of(workout, date)
@@ -145,7 +147,8 @@ class WorkoutLog < ApplicationRecord
     # The same workout twice is already reported by the rule above.
     return if user.nil? || date.nil? || workout_day.nil? || errors[:date].any?
 
-    other = user.workout_logs.joins(:workout_day).where(date:).where.not(id:)
+    # A workout left empty is not one (logged?), so it does not hold the day.
+    other = user.workout_logs.logged.joins(:workout_day).where(date:).where.not(id:)
                 .find_by(workout_days: { split_id: workout_day.split_id })
     return if other.nil?
 
