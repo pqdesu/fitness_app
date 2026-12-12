@@ -576,4 +576,53 @@ class DashboardFlowTest < FlowTest
       assert_select ".calendar-card .calendar-toggle", 0
     end
   end
+
+  # Old weeks are judged by the plan they had: its split, its weekdays and that week's moves, kept
+  # as a history of the plan (owner, 2026-12-09); today and the days to come follow the plan now.
+  test "past days are planned or missed by the plan of that time, not by today's" do
+    split = nil
+    pull = nil
+    travel_to Time.zone.local(2026, 11, 1, 12) do # Sunday
+      split = @user.splits.create!(name: "PPL")
+      split.workout_days.create!(day: "Push", weekday: 1)
+      pull = split.workout_days.create!(day: "Pull", weekday: 3)
+      split.workout_days.create!(day: "Legs", weekday: 5)
+    end
+    travel_to Time.zone.local(2026, 11, 16, 12) do
+      split.workout_days.find_by!(day: "Push").workout_logs.create!(date: Date.new(2026, 11, 2)).workout_log_exercises.create!(name: "Bench")
+      # that week only, Pull went to Tuesday
+      split.move_for_week!(pull, 2, Date.current)
+    end
+    # from the 25th, Pull is on Thursdays
+    travel_to(Time.zone.local(2026, 11, 25, 12)) { pull.update!(weekday: 4) }
+
+    travel_to Time.zone.local(2026, 12, 3, 12) do # Thursday
+      # Legs is taken off the plan, then another split becomes the plan
+      split.workout_days.find_by!(day: "Legs").destroy!
+      other = @user.splits.create!(name: "Upper Lower")
+      other.workout_days.create!(day: "Upper", weekday: 5)
+      @user.update!(active_split: other)
+
+      sign_in @user
+      get dashboard_month_path(date: "2026-11-01")
+      # before the 25th Pull was on Wednesdays: the 11th is missed, the 12th was never planned
+      assert_select "a.calendar-day.is-missed", text: "11"
+      assert_select ".calendar-day.is-missed, .calendar-day.is-planned", text: "12", count: 0
+      # the week it was moved to Tuesday: the 17th is missed, the 18th was not planned
+      assert_select "a.calendar-day.is-missed", text: "17"
+      assert_select ".calendar-day.is-missed", text: "18", count: 0
+      # from the 25th Pull was on Thursdays
+      assert_select "a.calendar-day.is-missed", text: "26"
+      assert_select ".calendar-day.is-missed", text: "25", count: 0
+      # Mondays were Push all along
+      assert_select "a.calendar-day.is-missed", text: "9"
+      # Legs was deleted since: its Fridays are not missed, and nothing links to it
+      assert_select ".calendar-day.is-missed", text: "13", count: 0
+
+      # today and the days to come follow the plan now: Upper on Fridays, nothing on Thursdays
+      get root_path
+      assert_select "span.calendar-day.is-planned", text: "4"
+      assert_select ".calendar-day.is-planned, .calendar-day.is-missed", text: "10", count: 0
+    end
+  end
 end

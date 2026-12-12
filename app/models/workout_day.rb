@@ -8,9 +8,11 @@ class WorkoutDay < ApplicationRecord
   # Weeks this workout was trained on another weekday (see WorkoutDayMove).
   has_many :workout_day_moves, dependent: :delete_all
 
-  # Changing the plan's weekdays starts every week from the plan again: a move made for one week
-  # could otherwise land on a weekday the plan now uses.
+  # Changing the plan's weekdays starts this week and the next from the plan again: a move made for
+  # one week could otherwise land on a weekday the plan now uses. Past weeks keep theirs (PlanVersion).
   after_save :clear_moves_of_split, if: :saved_change_to_weekday?
+  after_save :record_plan, if: :saved_change_to_weekday?
+  after_destroy :record_plan
 
   # A workout day is one of a fixed set of workouts, not a name the user types. That keeps a
   # workout comparable over time: a Push session is the same workout in whichever split it was done.
@@ -47,6 +49,13 @@ class WorkoutDay < ApplicationRecord
   private
 
   def clear_moves_of_split
-    WorkoutDayMove.where(workout_day_id: split.workout_day_ids).delete_all
+    this_week = WorkoutDayMove.week_start_of(Date.current)
+    WorkoutDayMove.where(workout_day_id: split.workout_day_ids, week_start: this_week..).delete_all
+  end
+
+  # A split being deleted records its plan once, itself (Split).
+  def record_plan
+    user_id = Split.where(id: split_id).pick(:user_id)
+    PlanVersion.record!(user_id) if user_id
   end
 end

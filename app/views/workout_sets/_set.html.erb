@@ -11,6 +11,8 @@
 <% form_id = "edit_set_#{set.id}" %>
 <% tags_id = "set-#{set.id}-tags" %>
 <% note_id = "set-#{set.id}-note" %>
+<%# A tag just ticked from its tag row comes back open, for the next tick (WorkoutSetsController#update). %>
+<% tags_open = flash[:tags_open] == set.id %>
 <% set_path = workout_set_path(set, workout_exercise_id: local_assigns[:workout_exercise]&.id, date: local_assigns[:date]) %>
 <%# Its id lets Stop rest redraw just this set once the rest lands on it (RestTimersController). %>
 <tbody id="<%= dom_id(set) %>" data-controller="row-edit" data-action="keydown.esc->row-edit#cancel">
@@ -39,8 +41,9 @@
         <%= actions_menu t(".set_n", number: set.set_number) do %>
           <li><button type="button" class="dropdown-item" data-action="row-edit#edit" data-row-edit-focus-param="weight_set_<%= set.id %>"><i class="fa-solid fa-pen" aria-hidden="true"></i> <%= t(".edit") %></button></li>
           <% if set_tags.any? %>
-            <li><button type="button" class="dropdown-item set-tag-toggle" data-bs-toggle="collapse" data-bs-target="#<%= tags_id %>"
-                        aria-expanded="false" aria-controls="<%= tags_id %>"><i class="fa-solid fa-tag" aria-hidden="true"></i> <%= t(".tag") %></button></li>
+            <%# The ids keep these buttons through the page's morph refresh, so Bootstrap's collapse still updates them. %>
+            <li><button type="button" id="set-<%= set.id %>-tag-toggle" class="dropdown-item set-tag-toggle" data-bs-toggle="collapse"
+                        data-bs-target="#<%= tags_id %>" aria-expanded="<%= tags_open %>" aria-controls="<%= tags_id %>"><i class="fa-solid fa-tag" aria-hidden="true"></i> <%= t(".tag") %></button></li>
           <% end %>
           <li><button type="button" class="dropdown-item" data-bs-toggle="collapse" data-bs-target="#<%= note_id %>"
                       aria-expanded="false" aria-controls="<%= note_id %>"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i> <%= set.notes.present? ? t(".edit_note") : t(".add_note") %></button></li>
@@ -49,7 +52,10 @@
         <% end %>
       </div>
       <%# The fields and buttons of the edit sit in other rows and belong to this form by its id. %>
-      <%= form_with url: set_path, method: :patch, id: form_id, html: { hidden: true }, data: { row_edit_target: "form" } do %><% end %>
+      <%# tags_open is sent only with a tag's tick (row-edit#save enables it). %>
+      <%= form_with url: set_path, method: :patch, id: form_id, html: { hidden: true }, data: { row_edit_target: "form" } do %>
+        <%= hidden_field_tag :tags_open, 1, id: nil, disabled: true %>
+      <% end %>
     </td>
   </tr>
   <%# While editing, in place of the row above (the rest shown there goes with it), each field centred under
@@ -83,8 +89,8 @@
       <%# Its tags and note show only when there are any; the fields open from the ⋯ menu. While the set is
           edited, "+ Tags" opens all its tags to tick (owner, 2026-12-02; a tick then waits for Save). %>
       <% if set_tags.any? %>
-        <button type="button" class="btn btn-link set-tags-add" data-bs-toggle="collapse" data-bs-target="#<%= tags_id %>"
-                aria-expanded="false" aria-controls="<%= tags_id %>"><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_tags") %></button>
+        <button type="button" id="<%= tags_id %>-add" class="btn btn-link set-tags-add" data-bs-toggle="collapse"
+                data-bs-target="#<%= tags_id %>" aria-expanded="<%= tags_open %>" aria-controls="<%= tags_id %>"><i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t(".add_tags") %></button>
       <% end %>
       <% if set.set_tags.any? %>
         <div class="set-tags"><span class="set-tags-label"><%= t(".tags_label") %></span><% set.set_tags.each do |tag| %><span class="chip chip-tag"><%= name_text(tag.name) %></span><% end %></div>
@@ -92,13 +98,13 @@
       <% if set.notes.present? %><p class="set-note-text"><%= set.notes %></p><% end %>
       <% if set_tags.any? %>
         <%# Opened by the ⋯ menu's Tag, or "+ Tags" while the set is edited (a tick then waits for Save). %>
-        <div class="collapse set-tag-collapse" id="<%= tags_id %>">
+        <div class="<%= class_names("collapse set-tag-collapse", show: tags_open) %>" id="<%= tags_id %>">
           <div class="set-tag-choices mb-2" role="group" aria-label="<%= t(".tags_of", number: set.set_number) %>">
             <%# The empty value lets the last tag be taken off. %>
             <%= hidden_field_tag "workout_set[set_tag_ids][]", "", form: form_id, id: nil %>
             <% set_tags.each do |tag| %>
               <%= check_box_tag "workout_set[set_tag_ids][]", tag.id, set.set_tags.include?(tag), form: form_id,
-                    id: "tag_set_#{set.id}_#{tag.id}", class: "btn-check", data: { action: "change->row-edit#save" } %>
+                    id: "tag_set_#{set.id}_#{tag.id}", class: "btn-check", data: { action: "change->row-edit#save", row_edit_tags_open_param: true } %>
               <%= label_tag "tag_set_#{set.id}_#{tag.id}", name_text(tag.name), class: "btn btn-outline-primary btn-sm tag-pill" %>
             <% end %>
           </div>

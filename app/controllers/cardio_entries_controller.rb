@@ -34,12 +34,14 @@ class CardioEntriesController < ApplicationController
       redirect_to back,
                   notice: t("flash.cardio_entries.create.added", name: helpers.name_text(cardio_entry.workout_log_exercise.name))
     else
-      redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(cardio_entry))
+      # cardio_open: the form comes back open to correct it (cardio_entries/_form).
+      redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(cardio_entry)),
+                        flash: { cardio_open: true }
     end
   rescue ActiveRecord::RecordInvalid => e
     # The workout could not be started: the date is still to come, or this split already has
     # another workout logged that day.
-    redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(e.record))
+    redirect_to back, alert: t("flash.cardio_entries.create.not_added", error: errors_of(e.record)), flash: { cardio_open: true }
   end
 
   def update
