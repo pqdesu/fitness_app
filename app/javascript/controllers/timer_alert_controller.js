@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { onBack } from "back_guard"
 
 // While the workout's timer is paused, asks before the user carries on without it, so a paused
 // timer is not forgotten (workout_logs/_timer_alert):
 // - adding an exercise or a set (elements marked data-alert-when-paused="add"): keep it paused, or resume it?
-// - leaving the workout page by a link of the app, except links inside [data-stays-in-workout]
-//   (the workout's own exercises): keep it paused, or stop it?
+// - leaving the workout page by a link of the app, or by Back (back_guard.js), except to the
+//   workout's own exercises (links inside [data-stays-in-workout]): keep it paused, or stop it?
 // Whatever is answered, what was tapped then goes ahead; closing the box cancels it.
 const REOPEN = "timer-alert-reopen"
 
@@ -17,15 +18,30 @@ export default class extends Controller {
   connect() {
     this.click = this.click.bind(this)
     this.submit = this.submit.bind(this)
+    this.page = location.pathname
     // On window, in the capture phase: before Turbo, Bootstrap and the back button see the event.
     window.addEventListener("click", this.click, true)
     window.addEventListener("submit", this.submit, true)
+    this.stopBack = onBack(() => this.back())
     this.reopenPicker()
   }
 
   disconnect() {
     window.removeEventListener("click", this.click, true)
     window.removeEventListener("submit", this.submit, true)
+    this.stopBack()
+  }
+
+  // Back (back_guard.js): the address is already the page before. Keep paused or Stop timer, then
+  // it goes there; closing the box stays.
+  back() {
+    if (!this.pausedValue || !this.leaveValue || this.element.classList.contains("show")) return null
+    if (location.pathname === this.page || this.ownExercise(location.pathname)) return null
+
+    return this.ask("leave").then(async (choice) => {
+      if (choice === "primary") await this.send("DELETE")
+      return Boolean(choice)
+    })
   }
 
   click(event) {
@@ -106,6 +122,12 @@ export default class extends Controller {
 
     const url = new URL(link.href, location.href)
     return url.origin === location.origin && !(url.pathname === location.pathname && url.hash)
+  }
+
+  // One of this workout's exercises, which Back may return to without leaving the workout.
+  ownExercise(path) {
+    return [...document.querySelectorAll("[data-stays-in-workout] a[href]")]
+      .some((link) => new URL(link.href, location.href).pathname === path)
   }
 
   reopenPicker() {

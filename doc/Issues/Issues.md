@@ -22,10 +22,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
 
-### Leaving with a rest running only asks on the app's links
-
-- From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
-
 ### Moving or saving comes back by the browser's referer
 
 - From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap.
@@ -80,13 +76,13 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `design-audit-polish`: a change made on a logged workout opened from Home (Save details, Add set, a cardio row, the rest timer) returns with `?from=dashboard` kept by reading the request's referer (`ApplicationController#workout_log_page`). A browser or extension that sends no referer falls back to the address without it, so that workout's Delete then returns to History, not Home (the back button still works).
 
-### The paused-timer alert only covers the app's own links
-
-- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do (`timer_alert_controller.js` listens to clicks and submits only).
-
 ### Exercises page pages a big muscle group
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
+
+### Back's alerts depend on how Turbo handles Back
+
+- From `leave-page-alerts`: `back_guard.js` holds Back by adding its popstate listener before Turbo's (it is the first import in `application.js`), and after "leave" it hands the move to Turbo again as a popstate with the same state, which Turbo (turbo-rails 2.0.23) reads with `location`. If a Turbo upgrade adds its listener earlier, reads history some other way, or the import order changes, Back stops asking (as before this branch) or, on "leave", the page might not change. Check Back from a paused workout after a Turbo upgrade.
 
 ### An empty workout filled again later can make two workouts of one split on a day
 
@@ -95,6 +91,16 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### Leaving with a rest running only asks on the app's links
+
+- From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
+- Fixed on `leave-page-alerts` (owner, 2026-12-09: catch Back in the app): Back inside the app (the browser's Back, Android's back button, a swipe back) now opens the same box. `back_guard.js` adds a popstate listener before Turbo's and holds the move while the box asks: Stop timer saves the rest and goes back, Stay here or closing the box keeps the page. Closing the tab or reloading still does not ask (the owner's choice), nor does Back to a page that was a full page load rather than a Turbo visit. See [doc/leave-page-alerts.md](../leave-page-alerts.md).
+
+### The paused-timer alert only covers the app's own links
+
+- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do (`timer_alert_controller.js` listens to clicks and submits only).
+- Fixed on `leave-page-alerts`: Back from a workout's page while its timer is paused asks Keep paused / Stop timer through `back_guard.js`, like the app's links. Back onto one of that workout's own exercises does not ask. Closing the tab or reloading still does not ask. See [doc/leave-page-alerts.md](../leave-page-alerts.md).
 
 ### A failed manual add folds the cardio form again
 
