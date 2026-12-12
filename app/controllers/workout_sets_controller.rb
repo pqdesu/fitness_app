@@ -47,6 +47,8 @@ class WorkoutSetsController < ApplicationController
     else
       { alert: t("flash.workout_sets.update.not_updated", error: errors_of(workout_set)) }
     end
+    # A tag ticked from the set's tag row (row-edit#save) comes back with that row open, for the next tick.
+    flash[:tags_open] = workout_set.id if params[:tags_open]
     redirect_back_or_to page_of(workout_set), status: :see_other, **message
   end
 

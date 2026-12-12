@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
+import { onBack } from "back_guard"
 
 // While a rest timer runs (workout_sets/_rest_alert), asks before (owner, 2026-11-22):
 // - adding a set to that exercise (its form carries data-rest-url; the running timer box, data-rest-running
 //   and data-rest-started): save the rest until now on the set before (Stop), or no rest (throw it away)?
 //   Then the set is added. A rest of 10 minutes or less
 //   is just saved, without asking; only a longer one (probably forgotten) asks.
-// - leaving the page by a link of the app: stop the rest (then leave), or go back to the page?
+// - leaving the page by a link of the app, or by Back (back_guard.js): stop the rest (then leave),
+//   or go back to the page?
 // Closing the box cancels. It sits beside the paused-timer alert (timer_alert_controller.js):
 // whichever asks first repeats the action, and the other then asks in turn, each only once.
 export default class extends Controller {
@@ -16,14 +18,31 @@ export default class extends Controller {
   connect() {
     this.click = this.click.bind(this)
     this.submit = this.submit.bind(this)
+    this.page = location.pathname
     // On window, in the capture phase: before Turbo and the back button see the event.
     window.addEventListener("click", this.click, true)
     window.addEventListener("submit", this.submit, true)
+    this.stopBack = onBack(() => this.back())
   }
 
   disconnect() {
     window.removeEventListener("click", this.click, true)
     window.removeEventListener("submit", this.submit, true)
+    this.stopBack()
+  }
+
+  // Back (back_guard.js): the address is already the page before. Stop timer, then it goes there;
+  // Stay or closing the box stays.
+  back() {
+    const running = this.running()
+    if (running.length === 0 || location.pathname === this.page || this.element.classList.contains("show")) return null
+
+    return this.ask(this.forgotText()).then(async (choice) => {
+      if (choice !== "primary") return false
+
+      await Promise.all(running.map((url) => this.send(url, "PATCH")))
+      return true
+    })
   }
 
   submit(event) {
@@ -55,21 +74,29 @@ export default class extends Controller {
     const link = event.target.closest("a[href]")
     if (!link || !this.leaving(link)) return
 
-    const running = [...document.querySelectorAll("[data-rest-running]")].map((element) => element.dataset.restRunning)
+    const running = this.running()
     if (running.length === 0) return
 
-    // A cardio exercise's timer says so (data-rest-name="cardio"); a rest does not need to.
-    const cardio = document.querySelector("[data-rest-running]").dataset.restName === "cardio"
-    this.hold(event, {
-      title: cardio ? this.forgotCardioValue : this.forgotRestValue,
-      detail: this.forgotDetailValue,
-      primary: this.stopTimerValue, secondary: this.stayValue
-    }, async (choice) => {
+    this.hold(event, this.forgotText(), async (choice) => {
       if (choice !== "primary") return
 
       await Promise.all(running.map((url) => this.send(url, "PATCH")))
       link.click()
     })
+  }
+
+  running() {
+    return [...document.querySelectorAll("[data-rest-running]")].map((element) => element.dataset.restRunning)
+  }
+
+  // A cardio exercise's timer says so (data-rest-name="cardio"); a rest does not need to.
+  forgotText() {
+    const cardio = document.querySelector("[data-rest-running]").dataset.restName === "cardio"
+    return {
+      title: cardio ? this.forgotCardioValue : this.forgotRestValue,
+      detail: this.forgotDetailValue,
+      primary: this.stopTimerValue, secondary: this.stayValue
+    }
   }
 
   // The box's buttons
@@ -81,6 +108,11 @@ export default class extends Controller {
   hold(event, text, carryOn) {
     event.preventDefault()
     event.stopImmediatePropagation()
+    this.ask(text).then((choice) => { if (choice) carryOn(choice) })
+  }
+
+  // Resolves with the button chosen, or null when the box was closed.
+  ask(text) {
     this.titleTarget.textContent = text.title
     this.detailTarget.textContent = text.detail
     this.primaryTarget.textContent = text.primary
@@ -88,8 +120,10 @@ export default class extends Controller {
     this.choice = null
 
     // Answered once the box has closed, so Turbo never caches the page with it open.
-    this.element.addEventListener("hidden.bs.modal", () => { if (this.choice) carryOn(this.choice) }, { once: true })
-    window.bootstrap.Modal.getOrCreateInstance(this.element).show()
+    return new Promise((resolve) => {
+      this.element.addEventListener("hidden.bs.modal", () => resolve(this.choice), { once: true })
+      window.bootstrap.Modal.getOrCreateInstance(this.element).show()
+    })
   }
 
   // Stop (PATCH) or throw away (DELETE) the rest; its redirect is not followed. The page then

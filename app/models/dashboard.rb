@@ -119,10 +119,10 @@ class Dashboard
   end
 
   # weekday this week => workout day, for the workouts not trained yet: a workout already
-  # trained this week has nothing left to move.
+  # trained this week has nothing left to move. One left empty is not trained (logged?).
   def movable_days
     @movable_days ||= begin
-      logged_day_ids = week_logs.values.flatten.filter_map(&:workout_day_id)
+      logged_day_ids = week_logs.values.flatten.select(&:logged?).filter_map(&:workout_day_id)
       week_plan.reject { |_weekday, day| logged_day_ids.include?(day.id) }
     end
   end

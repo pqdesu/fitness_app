@@ -109,8 +109,10 @@
         </button>
         <div class="<%= class_names("collapse", show: equipment_open) %>" id="equipment-form">
           <%# The day's equipment only, the plan keeps its own (WorkoutExercisesController#update, owner 2026-12-08).
-              The planned page still sends workout_exercise[...], to its own route. %>
-          <%= form_with model: @entry || lift, scope: lift.model_name.param_key, url: (@workout_exercise ? workout_exercise_path(@workout_exercise, date: @date) : workout_log_exercise_path(@entry)), class: "inline-form mt-3" do |f| %>
+              The planned page still sends workout_exercise[...], to its own route.
+              With nothing logged for it yet, saving adds it to the workout, so a paused timer asks first (timer_alert_controller.js). %>
+          <%= form_with model: @entry || lift, scope: lift.model_name.param_key, url: (@workout_exercise ? workout_exercise_path(@workout_exercise, date: @date) : workout_log_exercise_path(@entry)), class: "inline-form mt-3",
+                        data: { alert_when_paused: ("add" if @workout_exercise && !@entry) } do |f| %>
             <%= render "shared/equipment_fields", f: f, hide_label: true %>
             <%= f.submit t(".save_equipment"), class: "btn btn-light w-100 mt-3", data: { turbo_submits_with: t(".saving") } %>
           <% end %>

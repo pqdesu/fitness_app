@@ -143,4 +143,29 @@ class SetTagsFlowTest < FlowTest
     assert_select "#set-#{noted.id}-note.collapse button.note-save[form='edit_set_#{noted.id}']", 1
     assert_select ".actions-menu button.set-tag-toggle", 2
   end
+
+  test "a tag ticked from a set's menu comes back with its tags open, for the next tick" do
+    sign_in @user
+    set = @planned.entry_on!(Date.current).workout_sets.create!(reps_completed: 8, weight_used: 60)
+    set_path = workout_set_path(set, workout_exercise_id: @planned.id, date: Date.current)
+    tags = "#set-#{set.id}-tags"
+
+    # a tick from the ⋯ menu's tag row (row-edit#save sends tags_open)
+    patch set_path, params: { workout_set: { set_tag_ids: ["", @warm_up.id] }, tags_open: 1 }
+    follow_redirect!
+    assert_equal [@warm_up], set.reload.set_tags.to_a
+    assert_select "#{tags}.collapse.show", 1
+    assert_select "button#set-#{set.id}-tag-toggle[data-bs-target='#{tags}'][aria-expanded=true]", 1
+    assert_select "button#set-#{set.id}-tags-add[data-bs-target='#{tags}'][aria-expanded=true]", 1
+
+    # only that once: the page loaded again has it closed
+    get @page
+    assert_select "#{tags}.collapse:not(.show)", 1
+    assert_select "button#set-#{set.id}-tag-toggle[aria-expanded=false]", 1
+
+    # the set's Edit Save (no tags_open) comes back closed, as before
+    patch set_path, params: { workout_set: { set_tag_ids: ["", @warm_up.id, @assisted.id] } }
+    follow_redirect!
+    assert_select "#{tags}.collapse:not(.show)", 1
+  end
 end

@@ -29,11 +29,13 @@ class WorkoutLogExercise < ApplicationRecord
     where(id: WorkoutSet.select(:workout_log_exercise_id)).or(where(id: CardioEntry.select(:workout_log_exercise_id)))
   }
 
-  # The user's latest logged entry of an exercise with sets, on a workout dated before a day.
-  def self.previous_for(user, exercise_id, before:)
-    return if exercise_id.nil?
+  # The user's latest logged entry of an exercise with sets, on a workout dated before a day. A lift with
+  # no exercise (deleted, or a plan row loaded without one) is matched by its name instead.
+  def self.previous_for(user, exercise_id, before:, name: nil)
+    lift = exercise_id ? { exercise_id: } : { name: }
+    return if lift.values.first.nil?
 
-    joins(:workout_log).where(exercise_id:, workout_logs: { user_id: user.id, date: ...before })
+    joins(:workout_log).where(lift).where(workout_logs: { user_id: user.id, date: ...before })
                        .where(id: WorkoutSet.select(:workout_log_exercise_id))
                        .order("workout_logs.date DESC, workout_log_exercises.id DESC").first
   end
@@ -59,6 +61,11 @@ class WorkoutLogExercise < ApplicationRecord
       return
     end
 
+    end_rest!
+  end
+
+  # A lift's rest until now goes onto its last set and the timer is done; returns that set.
+  def end_rest!
     transaction do
       last_set = workout_sets.reorder(:set_number).last
       last_set&.update!(rest_seconds: (Time.current - rest_started_at).round, rest_approx: false)

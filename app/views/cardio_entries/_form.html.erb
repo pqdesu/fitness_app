@@ -8,7 +8,8 @@
 %>
 <% entry = local_assigns[:entry] %>
 <% running = entry&.rest_running? %>
-<% folded = (local_assigns[:date] || entry&.workout_log&.date) == Date.current && !entry&.rest_started_at %>
+<%# A refused add comes back open, to be corrected (CardioEntriesController#create). %>
+<% folded = (local_assigns[:date] || entry&.workout_log&.date) == Date.current && !entry&.rest_started_at && !flash[:cardio_open] %>
 <% suffix = "#{parent.model_name.param_key}_#{parent.id}" %>
 <% url = local_assigns[:date] ? polymorphic_path([parent, CardioEntry], date: date) : polymorphic_path([parent, CardioEntry]) %>
 <% minutes, seconds = (entry&.timer_seconds || last&.duration_seconds)&.divmod(60) %>
