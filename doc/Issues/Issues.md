@@ -38,10 +38,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
 
-### A failed manual add folds the cardio form again
-
-- From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
-
 ### A cardio timer left running keeps counting
 
 - From `cardio-timer`: a Cardio workout has no workout timer, so nothing else ends a cardio timer that was started and forgotten. It runs until Stop, Stop and add, or the throw-away ×, like a rest timer left running, and the leave-page box only asks when leaving by a link.
@@ -99,6 +95,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 # Issues resolved (DONE)
 
 ## Exercise page
+
+### A failed manual add folds the cardio form again
+
+- From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
+- Fixed on `cardio-form-stays-open`: both refusals of `CardioEntriesController#create` pass a one-request `flash[:cardio_open]`, so the page comes back with the form open under the "Not added" message and "Add manually" saying it is open (`aria-expanded`). Opening the page again later starts folded, as before. "Add manually" also has an id of its own, so the page's morph refresh keeps that button and Bootstrap's collapse keeps updating it (without it, after a refresh the button's open/closed state stopped following the form, also on `master`). The typed incline and speed are not kept: the form pre-fills from the last row, as before. See [doc/cardio-form-stays-open.md](../cardio-form-stays-open.md).
 
 ### Saving equipment while the timer is paused does not ask
 
