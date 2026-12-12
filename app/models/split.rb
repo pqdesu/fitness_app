@@ -5,6 +5,10 @@ class Split < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 60 }
 
+  # A first split, or the active one deleted, changes the plan (User#current_split).
+  after_create { PlanVersion.record!(user_id) }
+  after_destroy { PlanVersion.record!(user_id) }
+
   def active?
     user.current_split == self
   end
