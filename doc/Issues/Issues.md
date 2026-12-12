@@ -26,10 +26,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
 
-### The moved-row highlight does not flash twice
-
-- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
-
 ### Leaving with a rest running only asks on the app's links
 
 - From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
@@ -261,6 +257,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### The moved-row highlight does not flash twice
+
+- From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
+- Fixed on `moved-row-highlight`: after each morph refresh, `row_moves.js` takes `.just-moved` off the moved row and puts it back after a reflow, which starts the highlight over, so it lights up on every move. JS only; checked in Chrome on the split page and a workout day's "In this workout". See [doc/moved-row-highlight.md](../moved-row-highlight.md).
 
 ### The desktop calendar keeps a fold button that does nothing
 
