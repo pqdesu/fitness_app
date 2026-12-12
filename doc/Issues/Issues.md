@@ -6,10 +6,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 ## Home page
 
-### A second set tag takes another tap
-
-- From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
-
 ### The moved-row highlight does not flash twice
 
 - From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
@@ -279,6 +275,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### A second set tag takes another tap
+
+- From `exercise-page-features`: ticking a tag from a set's ⋯ menu (Tag) saves the set at once, and the page refresh closes the tag row, so a second tag needs the Tag button again. In the set's Edit the ticks wait for Save, so several can be ticked there.
+- Fixed on `tag-row-stays-open`: a tick from the tag row sends `tags_open` (`row_edit_controller.js#save`, only for a tag pill), `WorkoutSetsController#update` turns it into `flash[:tags_open]` (the set's id), and `workout_sets/_set` draws that set's row open with Tag and "+ Tags" at `aria-expanded=true`. Both toggles have ids so the morph keeps them. The Edit's Save and the note come back closed, as before. See [doc/tag-row-stays-open.md](../tag-row-stays-open.md).
 
 ### "Last time" needs the exercise to still exist
 
