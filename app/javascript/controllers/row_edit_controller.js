@@ -18,8 +18,11 @@ export default class extends Controller {
   }
 
   // A tag ticked or the note changed saves on its own, unless the set is being edited: Save does it then.
-  save() {
+  // A tag's tick (data-row-edit-tags-open-param) sends tags_open, so the page comes back with its tags open.
+  save({ params } = {}) {
     if (this.editing) return
+    const tagsOpen = this.formTarget.elements.namedItem("tags_open")
+    if (tagsOpen) tagsOpen.disabled = !params?.tagsOpen
     this.formTarget.requestSubmit()
   }
 
