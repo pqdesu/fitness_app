@@ -10,10 +10,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `calendar-month-and-missed-days`: a day is "planned" or "missed" by the active split's plan with that week's moves (`DayStates#planned_on?` asks the active split's `week_plan`). A week trained under an earlier split, or before a weekday was changed, is judged by today's plan, so it can show a missed (dotted) day that was never planned then, or an off-plan ring on a day that was.
 
-### An empty workout blocks "Move a workout"
-
-- From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
-
 ### "Last time" needs the exercise to still exist
 
 - From `design-audit-polish`: the exercise page's "Last time · Wed 18 Nov: …" line finds the previous session by the exercise (`WorkoutLogExercise.previous_for`, by `exercise_id`). A plan row whose exercise was deleted from the catalogue has no exercise, so it shows no "Last time", even though older workouts with that name exist.
@@ -26,10 +22,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-features`: moving the same row twice in a row does not light it up again the second time: the page morphs and the row already carries `.just-moved`, so its animation does not restart.
 
-### Leaving with a rest running only asks on the app's links
-
-- From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
-
 ### Moving or saving comes back by the browser's referer
 
 - From `audit-major-fixes`: moving or removing a logged exercise, and saving or deleting a set, return to the page they were done on through the request's referer (`redirect_back_or_to`). A browser or extension that sends no referer falls back to the old addresses, so that page jumps to the top and the back button needs one extra tap.
@@ -37,10 +29,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### An empty Cardio workout reads "0 sets"
 
 - From `exercise-page-features` (features 7 and 8): a Cardio workout with an exercise but no time yet reads "1 exercise · 0 sets" in History (`summary_counts`), while the Today box says "no time yet".
-
-### A failed manual add folds the cardio form again
-
-- From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
 
 ### A cardio timer left running keeps counting
 
@@ -84,10 +72,6 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `design-audit-polish`: a change made on a logged workout opened from Home (Save details, Add set, a cardio row, the rest timer) returns with `?from=dashboard` kept by reading the request's referer (`ApplicationController#workout_log_page`). A browser or extension that sends no referer falls back to the address without it, so that workout's Delete then returns to History, not Home (the back button still works).
 
-### The paused-timer alert only covers the app's own links
-
-- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do (`timer_alert_controller.js` listens to clicks and submits only).
-
 ### Exercises page pages a big muscle group
 
 - From `exercise-page-features`: the Exercises page folds by muscle group but still pages 30 exercises (`ExercisesController#index`), so a big group can continue on page 2.
@@ -95,6 +79,14 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 ### Moving an exercise out of Cardio drops a timed cardio time
 
 - From `cardio-timer-kind`: changing an exercise's group out of Cardio drops the cardio timer of every logged exercise of it that has no cardio row yet, running or stopped, for every user (a shared exercise is edited by anyone). The minutes timed are lost and have to be typed in by hand if the exercise is moved back. Moving a lift into Cardio saves a running rest on its last set instead, so nothing is lost there.
+
+### Back's alerts depend on how Turbo handles Back
+
+- From `leave-page-alerts`: `back_guard.js` holds Back by adding its popstate listener before Turbo's (it is the first import in `application.js`), and after "leave" it hands the move to Turbo again as a popstate with the same state, which Turbo (turbo-rails 2.0.23) reads with `location`. If a Turbo upgrade adds its listener earlier, reads history some other way, or the import order changes, Back stops asking (as before this branch) or, on "leave", the page might not change. Check Back from a paused workout after a Turbo upgrade.
+
+### An empty workout filled again later can make two workouts of one split on a day
+
+- From `empty-workout-move`: a workout left empty no longer holds its day, so another workout of the same split can be moved onto that day and trained there. The empty one still exists (History lists it as "Nothing logged"), and its own page can still add exercises to it. If the user does that, the split has two logged workouts on one day, which the one-workout-per-split-per-day rule (`WorkoutLog#only_workout_of_its_split_that_day`) only checks when a workout is created or its date changes. Not seen in use; found by reading the code.
 
 # Issues resolved (DONE)
 
@@ -104,6 +96,21 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `cardio-timer`: a cardio exercise's timer is stored in `rest_started_at` and `rest_ended_at` of its logged exercise, the same two columns as a lift's rest. If an exercise is edited between Cardio and another muscle group while a timer is running or stopped, the page could show that time as the other kind. Any user can edit an exercise's muscle group.
 - Fixed on `cardio-timer-kind`: changing an exercise's group into or out of Cardio closes the open timer of each of its logged exercises as what it was (`Exercise#close_open_timers`): a running rest goes onto its last set, as Stop would (`WorkoutLogExercise#end_rest!`), and a cardio time is dropped (it has no row to go to). A logged exercise that already has cardio rows stays cardio, so its timer is kept. No new columns. See [doc/cardio-timer-kind.md](../cardio-timer-kind.md).
+
+### Leaving with a rest running only asks on the app's links
+
+- From `exercise-page-features`: the "Did you forget to stop your rest timer?" box (`rest_alert_controller.js`) listens to clicks and form submits only. Swiping back, the browser's back button or closing the tab leave with the rest running.
+- Fixed on `leave-page-alerts` (owner, 2026-12-09: catch Back in the app): Back inside the app (the browser's Back, Android's back button, a swipe back) now opens the same box. `back_guard.js` adds a popstate listener before Turbo's and holds the move while the box asks: Stop timer saves the rest and goes back, Stay here or closing the box keeps the page. Closing the tab or reloading still does not ask (the owner's choice), nor does Back to a page that was a full page load rather than a Turbo visit. See [doc/leave-page-alerts.md](../leave-page-alerts.md).
+
+### The paused-timer alert only covers the app's own links
+
+- From `workout-timer`: leaving the workout with the browser's back button, a swipe back or by closing the tab does not ask about a paused timer; only the app's links (the back arrow, the menu, Plan) do (`timer_alert_controller.js` listens to clicks and submits only).
+- Fixed on `leave-page-alerts`: Back from a workout's page while its timer is paused asks Keep paused / Stop timer through `back_guard.js`, like the app's links. Back onto one of that workout's own exercises does not ask. Closing the tab or reloading still does not ask. See [doc/leave-page-alerts.md](../leave-page-alerts.md).
+
+### A failed manual add folds the cardio form again
+
+- From `cardio-timer`: on today's workout the form is folded behind "Add manually" (`cardio_entries/_form`). If an add is refused (for example no time typed), `CardioEntriesController#create` redirects and the form is folded again, so the message sits above a form to open once more.
+- Fixed on `cardio-form-stays-open`: both refusals of `CardioEntriesController#create` pass a one-request `flash[:cardio_open]`, so the page comes back with the form open under the "Not added" message and "Add manually" saying it is open (`aria-expanded`). Opening the page again later starts folded, as before. "Add manually" also has an id of its own, so the page's morph refresh keeps that button and Bootstrap's collapse keeps updating it (without it, after a refresh the button's open/closed state stopped following the form, also on `master`). The typed incline and speed are not kept: the form pre-fills from the last row, as before. See [doc/cardio-form-stays-open.md](../cardio-form-stays-open.md).
 
 ### Saving equipment while the timer is paused does not ask
 
@@ -267,6 +274,11 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 - Fixed on `alerts-and-back-button`: the back button is a round arrow that returns to the page visited before, skipping form pages and deleted records, and falls back to the parent page when the tab has no earlier page. See [doc/alerts-and-back-button.md](../alerts-and-back-button.md).
 
 ## Home page
+
+### An empty workout blocks "Move a workout"
+
+- From `calendar-month-and-missed-days`: the calendar, the totals, Recent workouts and "Last time" now ignore a workout with nothing logged, but "Move a workout" does not: `Dashboard#movable_days` and `Split#week_move_error` count every log of the week, so a workout opened and left empty cannot be moved and is refused as "already trained".
+- Fixed on `empty-workout-move`: the move rules count only workouts logged as the calendar sees them (`WorkoutLog#logged?`: an exercise in it or the timer started; in SQL the new `WorkoutLog.logged` scope). A workout left empty is offered in "Move a workout" (`Dashboard#movable_days`), moves without "already logged this week" or "today already has a workout" (`Split#week_move_error`, through `logs_of_week`), and goes back with "Back to the plan" (`Split#undoable_week_moves`). The one-workout-per-split-per-day rule (`WorkoutLog#only_workout_of_its_split_that_day`) skips it too, so a workout moved onto its day can still be trained there. See [doc/empty-workout-move.md](../empty-workout-move.md).
 
 ### The desktop calendar keeps a fold button that does nothing
 
