@@ -30,9 +30,14 @@ class WeekMovesFlowTest < FlowTest
       assert log.rest_day?
       assert_equal 2, split.workout_days.reload.count
 
+      # Home shows it like a planned day: its title, today's summary and Continue back to it
       get root_path
-      assert_select ".today", /Logged today · Pull, 1 set/
+      assert_select ".today-title", "Pull day"
+      assert_select ".today", /Logged today · 1 exercise · 1 set/
       assert_select ".today .chip-rest", "Rest day"
+      assert_select ".today .today-foot a.btn-primary.w-100[href=?]", workout_day_path(planned, date: Date.current), text: "Continue"
+      assert_select ".today .today-foot a[href*='workout=Cardio']", 0
+      assert_select "#rest-day-start", 0
       assert_select ".recent-row .chip-rest", "Rest day"
       get workout_log_path(log)
       assert_select ".page-header .chip-rest", "Rest day, trained anyway"
@@ -43,6 +48,33 @@ class WeekMovesFlowTest < FlowTest
     # a planned day is not a rest day
     travel_to Time.zone.local(2026, 11, 16, 12) do
       assert_not push.workout_logs.create!(date: Date.current).rest_day?
+    end
+  end
+
+  test "on a rest day starting the timer of a workout trained anyway is enough for Continue" do
+    sign_in @user
+    split = @user.splits.create!(name: "PPL")
+    pull = split.workout_days.create!(day: "Pull", weekday: 3)
+
+    # Tuesday: nothing planned
+    travel_to Time.zone.local(2026, 11, 17, 12) do
+      # opening the workout logs nothing: Home stays a rest day with Cardio
+      get workout_day_path(pull, date: Date.current)
+      get root_path
+      assert_select ".today-title", "Rest day"
+      assert_select ".today .today-foot a", text: "Continue", count: 0
+      assert_select ".today .today-foot a[href*='workout=Cardio']"
+
+      post workout_day_timer_path(pull, date: Date.current)
+      get root_path
+      assert_select ".today-title", "Pull day"
+      assert_select ".today .chip-rest", "Rest day"
+      assert_select ".today .today-foot a.btn-primary.w-100[href=?]", workout_day_path(pull, date: Date.current), text: "Continue"
+      assert_select ".today .today-foot a[href*='workout=Cardio']", 0
+      # the week strip's today opens the same workout, never "add a workout day"
+      assert_select ".week a.week-day.is-today.is-extra[href=?][aria-label=?]", workout_day_path(pull, date: Date.current),
+                    "Tuesday: Pull, trained off the plan"
+      assert_select ".week a.week-day.is-today[href*='workout_days/new']", 0
     end
   end
 
@@ -251,12 +283,18 @@ class WeekMovesFlowTest < FlowTest
       assert_equal ["Bench press"], log.workout_log_exercises.pluck(:name)
       assert_equal 1, split.workout_days.count
 
+      # an exercise with no set yet is enough for Continue, back to the workout's own page
+      get root_path
+      assert_select ".today-title", "Push day"
+      assert_select ".today .today-foot a.btn-primary[href=?]", workout_log_path(log, from: "dashboard"), text: "Continue"
+      assert_select ".week a.week-day.is-today[href=?]", workout_log_path(log, from: "dashboard")
+
       # sets are added on the workout's page, and starting Push again opens the same workout
       post workout_log_exercise_workout_sets_path(log.workout_log_exercises.first), params: { workout_set: { reps_completed: 8, weight_used: 60 } }
       get new_workout_log_path(workout: "Push")
       assert_redirected_to workout_log_path(log, from: "dashboard")
       get root_path
-      assert_select ".today", /Logged today · Push, 1 set/
+      assert_select ".today", /Logged today · 1 exercise · 1 set/
       assert_select ".today .chip-rest", "Rest day"
 
       # only the fixed workouts

@@ -40,19 +40,30 @@ class Dashboard
   end
 
   # Today's session of today's workout. Sessions are looked up by workout, not by split, so
-  # changing or deleting a split keeps today's sets and the "last time" comparison.
+  # changing or deleting a split keeps today's sets and the "last time" comparison. On a rest day
+  # it is the workout trained anyway, once logged (its timer started or an exercise added), so
+  # the Today box shows it like a planned day; a Cardio workout keeps its own button.
   def today_log
     return @today_log if defined?(@today_log)
 
-    @today_log = today_workout && sessions_of_today_workout.session_of(today_workout.day, today)
+    @today_log = if today_workout
+      sessions_of_today_workout.session_of(today_workout.day, today)
+    else
+      week_logs.fetch(today, []).find { |log| log.logged? && log.workout != WorkoutLog::CARDIO }
+    end
+  end
+
+  # The name of today's workout: the plan's, or on a rest day the one trained anyway.
+  def today_name
+    today_workout&.day || today_log&.workout
   end
 
   # The session before today of today's workout.
   def last_log
     return @last_log if defined?(@last_log)
 
-    @last_log = today_workout && sessions_of_today_workout.of_workout(today_workout.day).where(date: ...today)
-                                                          .with_entries.order(date: :desc, id: :desc).first
+    @last_log = today_name && sessions_of_today_workout.of_workout(today_name).where(date: ...today)
+                                                       .with_entries.order(date: :desc, id: :desc).first
   end
 
   def today_summary

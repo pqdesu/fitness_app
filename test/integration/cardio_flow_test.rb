@@ -184,7 +184,7 @@ class CardioFlowTest < FlowTest
       log = log_workout("Pull", Date.current, cardio: { @treadmill => [1200, 600] })
 
       get root_path
-      assert_select ".today", /Logged today · Pull, 30 min/
+      assert_select ".today", /Logged today · 1 exercise · 30 min/
 
       get root_path
       assert_select ".week-overview, .week-summary", 0

@@ -117,7 +117,9 @@ class ExercisesFlowTest < FlowTest
   end
 
   test "an admin deletes an exercise from the Add exercises modal" do
-    day = @admin.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
+    # On a Monday, so the Monday workouts below are today's: one still to come (from a Sunday) has no modal.
+    travel_to Time.zone.local(2026, 11, 16, 12)
+    day =@admin.splits.create!(name: "PPL").workout_days.create!(day: "Push", weekday: 1)
     day.workout_exercises.create!(exercise: @bench)
     own = Exercise.create!(name: "Cable fly", user: @user)
     users_day = @user.splits.create!(name: "Mine").workout_days.create!(day: "Push", weekday: 1)

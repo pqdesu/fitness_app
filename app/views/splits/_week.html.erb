@@ -7,23 +7,30 @@
   workout is drawn dashed on its new day, and the day it left is blank and opens the split.
   Optionally states (weekday => :missed or :extra, from Dashboard#week_states, on the dashboard
   and the Today page): a planned day that passed with nothing logged is dotted, a workout off the
-  plan is a light ring. Without it (the split page) the strip is only the plan.
+  plan is a light ring. Without it (the split page) the strip is only the plan. Optionally logs
+  (weekday => that day's workout logs, on the dashboard): a day off the plan that was trained
+  opens that workout, where it is trained, or History's list of the day when there were several.
 %>
 <% days_by_weekday = local_assigns[:plan] || workout_days.index_by(&:weekday) %>
 <% planned_weekdays = workout_days.map(&:weekday) %>
 <% today = local_assigns[:today] %>
 <% states = local_assigns.fetch(:states, {}) %>
+<% logs = local_assigns.fetch(:logs, {}) %>
 <div class="week">
   <% I18n.t("date.day_names").each_with_index do |weekday_name, weekday| %>
     <% day = days_by_weekday[weekday] %>
     <% moved = day && day.weekday != weekday %>
     <% left = day.nil? && planned_weekdays.include?(weekday) %>
+    <% trained = day ? [] : logs.fetch(weekday, []).select(&:logged?) %>
     <% href = if day then local_assigns[:plan] ? workout_day_path(day) : split_path(split, anchor: "day-#{day.id}")
+              elsif trained.one? then training_path(trained.first)
+              elsif trained.any? then day_logs_path(trained, trained.first.date)
               elsif left then split_path(split)
               else new_split_workout_day_path(split, weekday:) end %>
     <% day_name = day && name_text(day.day) %>
     <% label = if moved then t(".moved", weekday: weekday_name, day: day_name, from: I18n.t("date.day_names")[day.weekday])
                elsif day then t(".day", weekday: weekday_name, day: day_name)
+               elsif trained.any? then t(".day", weekday: weekday_name, day: trained.map { |log| name_text(log.workout) }.to_sentence)
                elsif left then t(".left", weekday: weekday_name)
                else t(".empty", weekday: weekday_name) end %>
     <% label += t(".missed") if states[weekday] == :missed %>

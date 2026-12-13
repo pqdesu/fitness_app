@@ -22,6 +22,14 @@ Risks a branch knowingly left behind: not seen as a bug yet, but they could beco
 
 - From `exercise-page-everywhere`: an added cardio exercise's form starts from that day's rows only (`WorkoutLogExercisesController#show`), where a planned one looks back through earlier days (`WorkoutExercisesController`). An added lift takes its "Last time" from earlier sessions of that exercise, the same as a planned lift.
 
+### Two workouts trained on one rest day: Home shows only the first
+
+- From `rest-day-continue-button`: on a rest day the Today box shows the first workout trained anyway (logged, not Cardio, by id), and its Continue leads to it. A second one trained that day (say from another split) is not in the box; it is reached from the week strip, which then opens History's list of the day, or from History.
+
+### The Rest day chip under the Today box's title not seen on a phone
+
+- From `rest-day-continue-button`: a workout trained anyway shows a "Rest day" chip under its title in the Today box. It was checked in Chrome at desktop width only; at phone width (390 px) it was not seen, so its spacing there is not verified.
+
 ## Exercise page
 
 ### A re-created exercise doesn't find its old "Last time"
