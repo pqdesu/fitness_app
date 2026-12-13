@@ -498,7 +498,8 @@ class DashboardFlowTest < FlowTest
       assert_select ".week .week-day.is-missed", 1
       assert_select ".week .week-day.is-missed .week-label", "Pull"
       assert_select ".week a.week-day.is-missed[title=?]", "Wednesday: Pull, missed. Add it."
-      assert_select ".week a.week-day.is-extra[title=?]", "Tuesday: add a workout day, trained off the plan"
+      assert_select ".week a.week-day.is-extra[title=?][href=?]", "Tuesday: Pull, trained off the plan",
+                    workout_log_path(@user.workout_logs.find_by(date: Date.new(2026, 11, 17)), from: "dashboard")
 
       # clicking the missed day opens that workout on that date, and the first exercise logs it there
       get workout_day_path(pull, date: "2026-11-18")

@@ -7,6 +7,12 @@ module CalendarHelper
     what ? "#{label}: #{what}" : label
   end
 
+  # The page a logged workout is trained on: its workout day's page on its date or, outside the
+  # split, its own page. Home's Continue and its week strip lead there.
+  def training_path(log)
+    log.workout_day ? workout_day_path(log.workout_day, date: log.date) : workout_log_path(log, from: "dashboard")
+  end
+
   private
 
   def day_what(state, logs, workout_day)

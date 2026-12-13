@@ -32,7 +32,7 @@
           </div>
         </div>
         <div class="card-body">
-          <%= render "splits/week", split: split, workout_days: dashboard.days, plan: dashboard.week_plan, states: dashboard.week_states, today: today.wday %>
+          <%= render "splits/week", split: split, workout_days: dashboard.days, plan: dashboard.week_plan, states: dashboard.week_states, logs: dashboard.week_logs.transform_keys(&:wday), today: today.wday %>
           <%= render "week_moves", dashboard: dashboard, split: split %>
         </div>
       <% else %>

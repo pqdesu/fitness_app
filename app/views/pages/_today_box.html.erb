@@ -5,14 +5,17 @@
 <% today = dashboard.today %>
 <% today_workout = dashboard.today_workout %>
 <% today_log = dashboard.today_log %>
+<% today_name = dashboard.today_name %>
 <% last_log = dashboard.last_log %>
 <div class="card today">
   <div class="today-header">
     <div>
       <p class="today-date"><%= short_date today %></p>
-      <% if today_workout %>
-        <h1 class="today-title"><%= t(".workout_day", name: name_text(today_workout.day)) %></h1>
-        <% if today_workout.weekday != today.wday %><p class="today-moved"><%= t(".moved_from", day: I18n.t("date.day_names")[today_workout.weekday]) %></p><% end %>
+      <% if today_name %>
+        <h1 class="today-title"><%= t(".workout_day", name: name_text(today_name)) %></h1>
+        <%# A workout trained anyway on a rest day reads like a planned one, with its mark. %>
+        <% if today_log&.rest_day? %><span class="chip chip-rest"><%= t(".rest_day") %></span><% end %>
+        <% if today_workout && today_workout.weekday != today.wday %><p class="today-moved"><%= t(".moved_from", day: I18n.t("date.day_names")[today_workout.weekday]) %></p><% end %>
       <% else %>
         <h1 class="today-title"><%= t(".rest_day") %></h1>
       <% end %>
@@ -24,7 +27,7 @@
   <% last_time = capture do %>
     <% if last_log %><%= t(".last_time_html", link: link_to(short_date(last_log.date), workout_log_path(last_log, from: "dashboard"))) %><% end %>
   <% end %>
-  <% if today_workout.nil? %>
+  <% if today_name.nil? %>
     <p class="today-last"><%= t(".nothing_planned", day: l(today, format: :weekday)) %></p>
     <% dashboard.week_logs.fetch(today, []).each do |rest_log| %>
       <% done = WorkoutSummary.new(rest_log) %>
@@ -68,7 +71,7 @@
     <div class="collapse" id="today-lifts-list"><%= render "lifts", lifts: today_lifts, list_class: "today-lifts" %></div>
     <% if last_log %><p class="today-last today-previous"><%= last_time %></p><% end %>
   <% elsif last_log.nil? %>
-    <p class="text-muted small mb-0"><%= t(".never_logged", workout: name_text(today_workout.day)) %></p>
+    <p class="text-muted small mb-0"><%= t(".never_logged", workout: name_text(today_name)) %></p>
   <% else %>
     <p class="today-last"><%= last_time %></p>
     <%= render "shared/list_toggle", target: "last-lifts-list", label: "exercises" %>
@@ -79,6 +82,9 @@
     <% if today_workout %>
       <%# "Start workout" only opens the day; once it is logged (an exercise added or its timer started) it is "Continue". %>
       <%= link_to (dashboard.today_log&.logged? ? t(".continue") : t(".start_workout")), workout_day_path(today_workout, date: today), class: "btn btn-primary w-100" %>
+    <% elsif today_log %>
+      <%# Trained anyway on a rest day: back to that workout, its day's page or, outside the split, its log. %>
+      <%= link_to t(".continue"), training_path(today_log), class: "btn btn-primary w-100" %>
     <% else %>
       <%# Or cardio instead of lifting: a button of its own, to today's Cardio workout ("Continue" once it is started, like Start workout). %>
       <% cardio_started = dashboard.week_logs.fetch(today, []).any? { |log| log.workout == WorkoutLog::CARDIO } %>
