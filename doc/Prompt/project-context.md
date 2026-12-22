@@ -50,8 +50,8 @@ Do not reopen these unless the owner brings them up.
 
 ## 3. How the owner wants you to work
 
-- **Work in a worktree.** On 2026-11-16 the owner asked for worktrees again ("Please work in a worktree like the other times"), replacing the earlier "branches, not worktrees" rule. Create it under `.claude/worktrees/<branch>` on a branch named for the work, and leave the main checkout alone. The earlier confusion came from a server in the main folder not showing the worktree's changes, so always say where the work can be seen.
-- **The owner tests before merging.** Do not finalize a branch unprompted. A server started from the main folder shows the main folder's branch; run one from the worktree on another port, or give the command to check the branch out.
+- **Work on a branch, in the project folder.** On 2026-12-22 the owner said "I will not work with worktrees anymore", replacing the rule of 2026-11-16. Create a branch named for the work from `master` (`git switch -c <branch> master`) before the first edit, and never edit or commit on `master`. The folder is shared with the owner: if it has uncommitted changes you did not make, or another branch is checked out, ask before switching.
+- **The owner tests before merging.** Do not finalize a branch unprompted. A server started from the project folder shows the branch that is checked out, so leave the work's branch checked out and say which one it is.
 - **Look at UI changes in a browser.** The first real browser check (on `known-gaps-fixes`, headless Chromium at phone and desktop widths) found that the in-place set editing was unusable on a phone, which no test had shown.
 - **Finalizing uses the `finalize-branch` skill** (`.claude/skills/finalize-branch/SKILL.md`). When the owner says to finalize, finish or wrap up the branch: run the tests, write `doc/<branch>.md`, commit, push, open a pull request.
 - **Never merge or pull for the owner.** Do not merge a pull request, enable auto-merge, or run `git pull` or `git merge`. Give the commands instead. In their words: "I will also do the git pull myself I want to be in control of what comes and goes."
@@ -191,6 +191,6 @@ The gaps this section listed until 2026-11-16 are fixed on the branch `known-gap
 ## 9. Where to start
 
 1. Read `CLAUDE.md`, then this file.
-2. Check the current branch and `git status`.
+2. Check the current branch and `git status`, and create a branch for the work (section 3).
 3. Read `doc/Issues/Issues.md` for what the owner wants next. Work on what is listed under "Issues" there; if nothing is, ask.
 4. Run `bin/rails test` before and after changes.

@@ -19,19 +19,19 @@ The merged report written for the owner is `README.md` (embedded first). The bri
 
 ## 2. Where everything is
 
-All paths are relative to the worktree root `/home/pedro/code/pqdesu/fitness_app/.claude/worktrees/opus-plan-session-e72fa6` (branch `claude/opus-plan-session-e72fa6`, based on `master` at `0bd4a1b`). Everything lives in `doc/design-audit/`. **Nothing is committed.** The app's code and the owner's development database were never changed.
+All paths are relative to the repository root (the audit ran on branch `claude/opus-plan-session-e72fa6`, based on `master` at `0bd4a1b`). Everything lives in `doc/design-audit/`. **Nothing is committed.** The app's code and the owner's development database were never changed.
 
 **Path rule.** The reports cite files under the session scratchpad `/tmp/claude-1000/-home-pedro-code-pqdesu-fitness-app--claude-worktrees-opus-plan-session-e72fa6/d91907ca-cfc9-418e-acc7-1a8504a66bda/scratchpad/`, which may be gone. Every one of those files was mirrored byte for byte: replace that prefix with `doc/design-audit/evidence/scratchpad/`. Short names in the reports map the same way: `shots/png/phone--home.png` → `doc/design-audit/evidence/scratchpad/shots/png/phone--home.png`; `shots/emil/wc-home.png`, `shots/impeccable-a/…`, `shots/impeccable-b/…`, `impB/run/det/*.json`, `impB/run/meas/*.json` likewise. Report A sometimes names a tall capture as `phone--home-0/1/2`: those are its crops in `evidence/scratchpad/shots/impeccable-a/crops/`. The concept `new-look/index.html` was copied to `doc/design-audit/new-look/readout-concept.html` (identical bytes; the mirror keeps `index.html` too).
 
 **What is not mirrored:** the cloned skill repositories (installed in `~/.claude/skills/`, not audit output) and the audit server's 2.8 MB log.
 
-`doc/design-audit/1-impeccable-design-review.md`, `2-impeccable-technical-audit.md` and `3-emil-polish-review.md` are byte-identical friendly-named copies of the three reports in `evidence/scratchpad/reports/`. Impeccable's own saved copy of report B's scored part is `evidence/impeccable-history/2026-11-25T14-25-45Z__project.md` (also in `.impeccable/audit/` at the worktree root, which git ignores).
+`doc/design-audit/1-impeccable-design-review.md`, `2-impeccable-technical-audit.md` and `3-emil-polish-review.md` are byte-identical friendly-named copies of the three reports in `evidence/scratchpad/reports/`. Impeccable's own saved copy of report B's scored part is `evidence/impeccable-history/2026-11-25T14-25-45Z__project.md` (also in `.impeccable/audit/` at the repository root, which git ignores).
 
 ## 3. Rules you must follow (from CLAUDE.md and the owner)
 
 - Read `CLAUDE.md` and `doc/Prompt/project-context.md` first. The product rules there are fixed: keep the planning layer (splits, workout days, planned exercises), the shared catalogue and the admin role; "plain POST and GET"; **do not add features beyond what is asked**.
 - Run on the `opusplan` model. Plan each fix in plan mode first; sub-agents that implement run on Sonnet or Haiku.
-- Work in a new worktree on a plain branch: `git worktree add .claude/worktrees/<branch> -b <branch> master`. Branch names: a few lowercase words with dashes, no digits, no `claude/` prefix (e.g. `design-audit-fixes`, `readout-look`). Leave the main checkout alone.
+- Work on a new branch in the project folder: `git switch -c <branch> master`. Branch names: a few lowercase words with dashes, no digits, no `claude/` prefix (e.g. `design-audit-fixes`, `readout-look`). Never edit or commit on `master`.
 - Run `bin/rails test`, `bundle exec rubocop`, `bundle exec brakeman`; all must pass. **Never edit a test just to make it pass**; if a test contradicts the owner, ask.
 - Look at every changed page in a real browser at phone width (390 px, and 320 px for overflow) before calling UI work done; the owner also wants it clicked through like a user, in the Chrome installed on WSL.
 - The content security policy forbids inline `style=` attributes and inline scripts. New outside hosts (fonts, scripts) must be added to `config/initializers/content_security_policy.rb`; Google Fonts are already allowed.
@@ -92,7 +92,7 @@ Then the P2 and P3 items in each report (type scale, faux bold, number size, qui
 
 ## 7. Reproduce the audit environment
 
-The audit ran the app from this worktree against a **copy** of the development database, so the owner's data was never touched. To look again:
+The audit ran the app against a **copy** of the development database, so the owner's data was never touched. To look again:
 
 ```bash
 # 1. the copy (skip if it still exists: psql -l | grep fitness_app_design_audit)

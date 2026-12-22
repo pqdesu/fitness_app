@@ -15,9 +15,8 @@ The user writes issues in the project's issues file in plain words, often with t
 
 ## Never
 
-- Never edit, create or delete files, run migrations, commit or push. This is read-only, so no worktree or branch is needed.
+- Never edit, create or delete files, run migrations, commit or push. This is read-only, so no branch is needed: leave the checked-out branch as it is.
 - Never fix an issue in passing, even a one-line one. Report it and let the user decide.
-- Never write to the main checkout.
 - Never trust the issue text for the cause. It describes a symptom. Find the cause in the code.
 
 ## Steps
@@ -78,6 +77,6 @@ Answer in the chat, one section per issue, in the user's terms first and the cod
 
 End by saying nothing has been changed, and ask whether to fix them. Ask which first if there are several, or whether the user wants changes to the request first. If they say yes, the repo's normal workflow takes over:
 
-- a worktree and branch named for the work
+- a branch named for the work, created from `master` in the project folder (`git switch -c <branch> master`)
 - the fix, tests, and a check in Chrome at phone width
 - later, when asked, `finalize-branch`, which also moves the fixed issues under `# Issues resolved`

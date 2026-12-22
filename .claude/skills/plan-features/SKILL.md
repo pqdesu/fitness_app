@@ -16,9 +16,8 @@ The user writes features in the project's features file in plain words, often wi
 
 ## Never
 
-- Never edit, create or delete files, run migrations, commit or push. This is read-only, so no worktree or branch is needed.
+- Never edit, create or delete files, run migrations, commit or push. This is read-only, so no branch is needed: leave the checked-out branch as it is.
 - Never start building a feature in passing, even a one-line one. Plan it and let the user decide.
-- Never write to the main checkout.
 - Never plan more than the feature asks for. CLAUDE.md says to add nothing beyond what is asked; extras go under "Open questions" as a question, not into the plan.
 
 ## Steps
@@ -95,6 +94,6 @@ Answer in the chat, one section per feature, in the user's terms first and the c
 
 End by saying nothing has been changed, and ask whether to build them. Ask which first if there are several, and for answers to the open questions. If they say yes, the repo's normal workflow takes over:
 
-- a worktree and branch named for the work
+- a branch named for the work, created from `master` in the project folder (`git switch -c <branch> master`)
 - the feature, tests, and a check in Chrome at phone width
 - later, when asked, `finalize-branch`, which also moves the built features under `# Features added (DONE)`
