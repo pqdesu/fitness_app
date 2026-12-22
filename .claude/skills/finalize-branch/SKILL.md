@@ -1,28 +1,28 @@
 ---
 name: finalize-branch
-description: Finalize finished work on the current branch or worktree - write a detailed change doc into doc/, commit and push, open a GitHub pull request (never merge it), then delete the worktree. Use when the user says to finalize, finish, wrap up or ship the work on this branch.
+description: Finalize finished work on the current branch - write a detailed change doc into doc/, commit and push, then open a GitHub pull request (never merge it). Use when the user says to finalize, finish, wrap up or ship the work on this branch.
 ---
 
 # Finalize branch
 
-Hands finished work over to the user as an open pull request, with a detailed doc, and cleans up the worktree. Run the steps in order. Worktree deletion is always last: once a session's own worktree folder is deleted, shell commands stop working.
+Hands finished work over to the user as an open pull request, with a detailed doc. Run the steps in order. The work is on a branch checked out in the project folder, which the user also works in.
 
 ## What this skill must never do
 
-The user merges and pulls themselves; they want control over what goes into the default branch and what comes into their main folder.
+The user merges and pulls themselves; they want control over what goes into the default branch and what comes into their folder.
 
 - Never merge the pull request (`gh pr merge`), and never enable auto-merge.
-- Never run `git pull`, `git merge`, `git fetch` into, `git switch` or `git checkout` in the main folder, and never write files there.
+- Never run `git pull` or `git merge`, and never switch to another branch: `BRANCH` stays checked out so the user can keep testing it.
 - Never push to the default branch.
 - Never delete the local or remote branch: the open pull request needs the remote one, and the local one is not merged yet.
-- Never use `--force`, and never discard uncommitted changes.
+- Never use `--force`, and never discard, stash or commit uncommitted changes that are not part of this work: they are the user's.
 - Never edit any file other than the three this skill is allowed to write: the change doc (step 3), and `doc/Features/Features.md` and `doc/Issues/Issues.md` (step 3a). No code, tests, config or other docs are touched while finalizing.
 
 ## Stop rules
 
 Stop and report, without opening a pull request or deleting anything, if:
 
-- The current branch is the default branch (`master` or `main`). There is nothing to finalize.
+- The current branch is the default branch (`master` or `main`). There is no branch to finalize; if the work sits uncommitted there, say so and offer to move it to a new branch with `git switch -c <branch>`.
 - Tests fail (step 2).
 - `gh auth status` fails.
 
@@ -30,13 +30,11 @@ Stop and report, without opening a pull request or deleting anything, if:
 
 ```bash
 git rev-parse --abbrev-ref HEAD             # branch being finalized
-git worktree list                           # first line is the main folder
-git rev-parse --show-toplevel               # this checkout
 git remote show origin | grep 'HEAD branch' # default branch
 git status --short
 ```
 
-Record: `DEFAULT` (default branch), `MAIN` (path of the main folder), `HERE` (this checkout), and whether `HERE` differs from `MAIN` (that means this session is in a worktree).
+Record `DEFAULT` (default branch), and which uncommitted files belong to this work. If you cannot tell whose a change is, ask.
 
 ### Give the branch a clean name
 
@@ -50,12 +48,11 @@ The clean name is two to five lowercase words joined by dashes, describing what 
 
 ```bash
 git branch --list CLEAN; git ls-remote --heads origin CLEAN   # both must print nothing
-git branch -m CLEAN                                           # renames the current branch, also inside a worktree
+git branch -m CLEAN                                           # renames the current branch
 ```
 
 - If the clean name is taken locally or on origin, choose different words. Do not add a number to make it unique.
 - If the branch was already pushed under its old name or has an open pull request, do not rename it: that would orphan the remote branch or close the pull request. Keep the old name and say so in the final report.
-- Renaming changes only the branch. The worktree folder keeps its name and is removed in step 6 as usual.
 
 `BRANCH` is the name after this step. Use it for the doc file, the push and the pull request, and give the old name once in the final report.
 
@@ -65,7 +62,7 @@ Run the project's test suite if it has one (for Rails: `bin/rails test`). If it 
 
 ## 3. Write the change doc
 
-Write a Markdown file at `doc/<BRANCH>.md` (replace any slash with a dash if the branch could not be renamed), inside the current checkout (`HERE`), so that it is committed on the branch. It reaches the main folder when the user merges the pull request and pulls. Do not write it straight into the main folder.
+Write a Markdown file at `doc/<BRANCH>.md` (replace any slash with a dash if the branch could not be renamed), so that it is committed on the branch. It reaches `DEFAULT` when the user merges the pull request.
 
 If `doc/` already holds a file for this branch, update it instead of adding a second one.
 
@@ -85,7 +82,7 @@ Do not put passwords, tokens or other secrets in the doc, except development-onl
 
 ## 3a. Update the feature and issue lists
 
-These two files are the only existing files this skill may edit, and it edits them only to record the state of the work, in `HERE` so the change is committed on the branch:
+These two files are the only existing files this skill may edit, and it edits them only to record the state of the work, committed on the branch:
 
 - `doc/Features/Features.md`: move each feature this branch finished from its section (for example "Home page") to the matching section under "Features added (DONE)", creating that section heading if it is missing. Keep the wording of the item as the owner wrote it, and keep the unfinished items where they are.
 - `doc/Issues/Issues.md`: move each issue this branch fixed to "Issues resolved". Leave open issues alone.
@@ -95,7 +92,7 @@ Rules for both:
 
 - Only move or tick items the diff really finishes. Do not add, reword, reorder or delete other items (new potential issues are the one addition allowed), and do not touch any other file, in any part of the repository, for this step.
 - If an item is only partly done, leave it in place and say so in the final report.
-- Edit the copies inside `HERE`, never the ones in the main folder.
+- If the user has uncommitted edits of their own in either file, ask before committing that file.
 - If a file does not exist in the branch, skip it and say so in the final report.
 
 Mention in the change doc which items were moved and which potential issues were added.
@@ -103,16 +100,17 @@ Mention in the change doc which items were moved and which potential issues were
 ## 4. Commit and push the branch
 
 ```bash
-git add -A
-git status --short      # read it: nothing unexpected (secrets, logs, tmp files)
+git status --short      # read it first
+git add <files of this work>
+git diff --cached --stat   # nothing unexpected (secrets, logs, tmp files, the user's own edits)
 git commit -m "<what and why>"
 git push -u origin BRANCH
 ```
 
-Use the commit attribution the session specifies. If there is nothing to commit, carry on. Afterwards confirm nothing is left behind:
+Use the commit attribution the session specifies. If there is nothing to commit, carry on. Afterwards confirm nothing of this work is left behind:
 
 ```bash
-git status -sb          # clean, and not ahead of origin/BRANCH
+git status -sb          # not ahead of origin/BRANCH; only the user's own changes, if any, still listed
 ```
 
 ## 5. Open the pull request
@@ -124,33 +122,17 @@ gh pr create --base DEFAULT --head BRANCH --title "<title>" --body "<summary, pa
 
 Leave it open. Do not merge it, approve it, or turn on auto-merge.
 
-## 6. Delete the worktree (last, and only in a worktree)
-
-Skip this step when the session is in the main folder (`HERE` equals `MAIN`): leave the branch checked out as it is.
-
-In a worktree, first tell the user in one line which folder is about to be removed and that the branch stays. Invoking this skill is the go-ahead, so do not wait for a reply. Do every other shell command first, including anything needed for the final report. Then:
-
-```bash
-git status --short                    # must be empty
-git status -sb                        # must not be ahead of origin/BRANCH
-git -C MAIN worktree remove HERE
-git -C MAIN worktree prune
-```
-
-If either check fails, do not remove the worktree; report why. `worktree remove` and `prune` only detach the extra checkout; they change nothing in the main folder's files or branches.
-
-## 7. Report
+## 6. Report
 
 Tell the user:
 
 - the pull request URL, and that it is open and not merged
 - the path of the doc on the branch (`doc/<name>.md`)
 - the test result
-- what was deleted (the worktree path) and that the local and remote branch still exist
+- that `BRANCH` is still checked out, and any uncommitted changes of theirs that were left alone
 - the steps left for them, as commands they can run:
   1. merge the pull request on GitHub
-  2. in the main folder: `git pull origin DEFAULT`
+  2. `git switch DEFAULT`, then `git pull origin DEFAULT`
   3. optional cleanup once merged: `git branch -d BRANCH` and `git push origin --delete BRANCH`
 - which items moved in `Features.md` and `Issues.md`, and which potential issues were added
 - anything skipped, failed or not verified
-- when a worktree was removed: this session can no longer run commands, so further work needs a new session from the main folder

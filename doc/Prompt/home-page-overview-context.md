@@ -102,5 +102,5 @@ Not done on purpose:
 
 - Explain the plan before implementing a new feature, and wait for the go-ahead.
 - Use the browser only to look at the pages. Do not click anything that changes data.
-- Never merge, never open a pull request unless asked, never pull or merge in the owner's main folder.
-- Do not remove this worktree or finalize until the owner asks.
+- Never merge, never open a pull request unless asked, never pull or merge for the owner.
+- Do not finalize until the owner asks.
