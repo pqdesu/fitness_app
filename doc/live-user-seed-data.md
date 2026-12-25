@@ -11,8 +11,8 @@ State: tested. `bin/rails test` 217 runs, 0 failures; rubocop no offenses; brake
 ## 2. Timeline
 
 1. **"Check heroku and find out how can I access the current DB."** Read only. Found the app `fitnessapp`, its Heroku Postgres add-on `postgresql-colorful-22664` (essential-0, PG 18.4, 9 MB of 1 GB, up to 20 connections) and the ways in: `heroku pg:psql`, `heroku run rails console`, `heroku config:get DATABASE_URL`, `heroku pg:pull`, `heroku pg:backups`. One read-only count query confirmed access (2 users, 4 workouts, 97 sets). Nothing changed.
-2. **"Get the data from 1 user on the live db and populate the seed files… so the repo has real data."** Read `lib/seed_data/` and `lib/tasks/seed.rake`: `seed:dump` already merges a database into `data.yml`, but always every user of the local database. Listed the two live users (`pedropq25@gmail.com`: 1 split, 4 workouts; `mitie@email.com`: 1 split, no workouts) and pointed out that the GitHub repo is public.
-3. **"I want the data from pedropq25@gmail.com and please replace the email and password with placeholders such as Email: test@user.com Pass: tesuser."** Built the one-user dump with placeholders, dumped from Heroku, checked the result. The password became `testuser`: see Decisions.
+2. **"Get the data from 1 user on the live db and populate the seed files… so the repo has real data."** Read `lib/seed_data/` and `lib/tasks/seed.rake`: `seed:dump` already merges a database into `data.yml`, but always every user of the local database. Listed the two live users (`<owner email>`: 1 split, 4 workouts; `<other user email>`: 1 split, no workouts) and pointed out that the GitHub repo is public.
+3. **"I want the data from `<owner email>` and please replace the email and password with placeholders such as Email: test@user.com Pass: tesuser."** Built the one-user dump with placeholders, dumped from Heroku, checked the result. The password became `testuser`: see Decisions.
 4. **"Open a server for me to check."** Built a separate database `fitness_app_seedcheck` from the seed file alone (`db:create db:schema:load db:seed`) and ran the branch's server on it at `http://localhost:3001`.
 5. **"End the server and finalize the branch."** Stopped the server, dropped `fitness_app_seedcheck`, ran this skill.
 
@@ -85,7 +85,7 @@ Reads `SEED_USER`, `SEED_EMAIL` and `SEED_PASSWORD` (`ENV.fetch(…, nil)`, as r
 Dumped with:
 
 ```bash
-DATABASE_URL="$(heroku config:get DATABASE_URL -a fitnessapp)" SEED_USER=pedropq25@gmail.com SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump
+DATABASE_URL="$(heroku config:get DATABASE_URL -a fitnessapp)" SEED_USER="<owner email>" SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump
 ```
 
 `seed:dump: 3 users, 4 splits, 10 workouts, 145 sets` (was 2 users, 3 splits, 6 workouts, 48 sets). What changed in the file:
@@ -95,7 +95,7 @@ DATABASE_URL="$(heroku config:get DATABASE_URL -a fitnessapp)" SEED_USER=pedropq
 - **Set tags:** 4 live tags added: Warm Up, Superset (Bi-set), 1 Partial, 2 Partials.
 - **Shared exercises:** no change (the live catalogue is the one the file already had).
 - The two old users and their workouts are untouched (the merge only adds).
-- `grep pedropq25 db/seeds/data.yml` finds nothing.
+- `grep "<owner email>" db/seeds/data.yml` finds nothing.
 
 ### `test/lib/seed_data_test.rb`
 
@@ -126,7 +126,7 @@ One line under "Stack and commands": the one-user dump command from Heroku.
 - To refresh the file from live later:
 
   ```bash
-  DATABASE_URL=$(heroku config:get DATABASE_URL -a fitnessapp) SEED_USER=pedropq25@gmail.com SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump
+  DATABASE_URL=$(heroku config:get DATABASE_URL -a fitnessapp) SEED_USER="<owner email>" SEED_EMAIL=test@user.com SEED_PASSWORD=testuser bin/rails seed:dump
   ```
 
   It keeps everything already in the file and adds or updates what live has.
