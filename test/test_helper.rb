@@ -6,6 +6,15 @@ module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
+
+    # The test cache stores nothing, so rate limits never trigger; inside this block they count.
+    def with_rate_limits
+      memory = ActiveSupport::Cache::MemoryStore.new
+      Rails.cache.define_singleton_method(:increment) { |*args, **options| memory.increment(*args, **options) }
+      yield
+    ensure
+      Rails.cache.singleton_class.remove_method(:increment)
+    end
   end
 end
 

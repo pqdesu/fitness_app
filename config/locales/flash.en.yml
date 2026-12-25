@@ -4,6 +4,7 @@ en:
     application:
       duplicate: "That was already saved, so nothing was added twice."
       admin_only: "Only an admin can do that."
+      too_many_tries: "Too many tries. Wait a few minutes and try again."
     exercise_picker:
       choose_at_least_one: "Choose at least one exercise"
     logging_date:

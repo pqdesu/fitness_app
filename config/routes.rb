@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: { registrations: "users/registrations" }
+  devise_for :users, controllers: {
+    sessions: "users/sessions", passwords: "users/passwords", registrations: "users/registrations"
+  }
   # Signed out the landing page; signed in the Home page: today's workout (or on a rest day what to
   # train instead), this week, the month's calendar and recent workouts.
   root to: "pages#home"

@@ -3,6 +3,7 @@ pt-BR:
     application:
       duplicate: "Isso já foi salvo, então nada foi adicionado duas vezes."
       admin_only: "Só um admin pode fazer isso."
+      too_many_tries: "Tentativas demais. Espere alguns minutos e tente de novo."
     exercise_picker:
       choose_at_least_one: "Escolha pelo menos um exercício"
     logging_date:
