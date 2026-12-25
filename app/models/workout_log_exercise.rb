@@ -116,6 +116,6 @@ class WorkoutLogExercise < ApplicationRecord
     return if workout_log.nil? || exercise_id.nil?
     return unless workout_log.workout_log_exercises.where(exercise_id:).exists?
 
-    errors.add(:base, :already_in_workout, name: I18n.t(name, scope: :names, default: name))
+    errors.add(:base, :already_in_workout, name: FixedNames.text(name))
   end
 end

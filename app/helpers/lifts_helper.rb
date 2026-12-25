@@ -114,7 +114,7 @@ module LiftsHelper
   def name_text(name)
     return name if name.blank? || I18n.locale == I18n.default_locale
 
-    portuguese_names[name.downcase] || I18n.t(name, scope: :names, default: name)
+    portuguese_names[name.downcase] || FixedNames.text(name)
   end
 
   # Equipped#equipment_label in the reader's language: "Halter", "Com anilhas Pec deck · Bull"; nil when not set.

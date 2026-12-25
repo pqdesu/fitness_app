@@ -34,7 +34,7 @@ class Split < ApplicationRecord
 
     logs = logs_of_week(today)
     if logs.any? { |log| log.workout_day_id == day.id }
-      return I18n.t("models.split.week_move_error.already_logged", day: I18n.t(day.day, scope: :names, default: day.day))
+      return I18n.t("models.split.week_move_error.already_logged", day: FixedNames.text(day.day))
     end
 
     return unless weekday == today.wday && logs.any? { |log| log.date == today }

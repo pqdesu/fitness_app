@@ -140,7 +140,7 @@ class WorkoutLog < ApplicationRecord
     return if user.nil? || date.nil? || workout.blank?
     return unless user.workout_logs.of_workout(workout).where(date:).where.not(id:).exists?
 
-    errors.add(:date, :already_logged, workout: I18n.t(workout, scope: :names, default: workout))
+    errors.add(:date, :already_logged, workout: FixedNames.text(workout))
   end
 
   def only_workout_of_its_split_that_day
@@ -152,7 +152,7 @@ class WorkoutLog < ApplicationRecord
                 .find_by(workout_days: { split_id: workout_day.split_id })
     return if other.nil?
 
-    errors.add(:base, :other_split_needed, workout: I18n.t(other.workout, scope: :names, default: other.workout),
+    errors.add(:base, :other_split_needed, workout: FixedNames.text(other.workout),
                                            date: I18n.l(date, format: :long), split: workout_day.split.name)
   end
 
