@@ -2,6 +2,7 @@ module Users
   # Devise's account page, with one rule added: the only admin cannot cancel their account,
   # because nobody would be left to manage the catalogue and the users.
   class RegistrationsController < Devise::RegistrationsController
+    rate_limit to: 10, within: 1.hour, only: :create, with: -> { too_many_tries }
     before_action :permit_settings, only: [:update]
 
     def destroy

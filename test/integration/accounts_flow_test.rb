@@ -167,6 +167,63 @@ class AccountsFlowTest < FlowTest
     end
   end
 
+  TOO_MANY = "Too many tries. Wait a few minutes and try again."
+
+  def try_sign_in(email: @user.email, password: "wrong-password", ip: "1.2.3.4")
+    post user_session_path, params: { user: { email:, password: } }, headers: { "REMOTE_ADDR" => ip }
+  end
+
+  test "sign-in tries are limited per address and email, without locking the account" do
+    with_rate_limits do
+      8.times { try_sign_in }
+      try_sign_in email: " #{@user.email.upcase} "
+      assert_redirected_to new_user_session_path
+      assert_equal TOO_MANY, flash[:alert]
+      assert_equal 8, @user.reload.failed_attempts
+      assert_not @user.access_locked?
+
+      try_sign_in password: "secret123", ip: "8.8.8.8"
+      get splits_path
+      assert_response :success
+    end
+  end
+
+  test "sign-in tries are limited per address, whatever the email" do
+    with_rate_limits do
+      29.times { |i| try_sign_in email: "nobody#{i}@example.com" }
+      try_sign_in
+      assert_equal 1, @user.reload.failed_attempts
+      try_sign_in
+      assert_equal TOO_MANY, flash[:alert]
+      assert_equal 1, @user.reload.failed_attempts
+    end
+  end
+
+  test "sign-ups are limited" do
+    with_rate_limits do
+      sign_up = ->(i) { post user_registration_path, params: { user: { email: "new#{i}@example.com", password: "secret123", password_confirmation: "secret123" } } }
+      10.times { |i| sign_up.(i); reset! }
+      assert_no_difference("User.count") { sign_up.(11) }
+      assert_redirected_to new_user_registration_path
+      assert_equal TOO_MANY, flash[:alert]
+    end
+  end
+
+  test "password reset requests are limited, and the message follows the language" do
+    with_rate_limits do
+      5.times { post user_password_path, params: { user: { email: @user.email } } }
+      cookies[:locale] = "pt-BR"
+      assert_no_emails { post user_password_path, params: { user: { email: @user.email } } }
+      assert_redirected_to new_user_password_path
+      assert_equal "Tentativas demais. Espere alguns minutos e tente de novo.", flash[:alert]
+    end
+  end
+
+  test "a sign-in with something other than fields is not an error" do
+    post user_session_path, params: { user: "x" }
+    assert_operator response.status, :<, 500
+  end
+
   test "a password has at least eight characters, and a reset does not say whether the email exists" do
     post user_registration_path, params: { user: { email: "new@example.com", password: "short12", password_confirmation: "short12" } }
     assert_response :unprocessable_content

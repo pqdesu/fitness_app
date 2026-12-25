@@ -43,6 +43,14 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # Back to the form when a rate limit is passed (sign in, sign up, password reset). The sign-in limits run
+  # before switch_locale, so the language is read from the cookie here.
+  def too_many_tries
+    locale = cookies[:locale].presence_in(User::LOCALES) || I18n.default_locale
+    redirect_to url_for(action: :new), status: :see_other,
+                                       alert: I18n.t("flash.application.too_many_tries", locale:)
+  end
+
   def require_admin!(back: root_path, message: t("flash.application.admin_only"))
     return if current_user.admin?
 
