@@ -41,6 +41,13 @@ class User < ApplicationRecord
     admin? && !User.where(admin: true).where.not(id:).exists?
   end
 
+  # A lock (too many wrong passwords) stops new sign-ins only. A device that is already signed in stays
+  # signed in, so nobody can throw a user out by typing wrong passwords for them.
+  def active_for_authentication? = super || access_locked?
+
+  # The "remember me" cookie signs in without a password (no block here), so a lock does not stop it either.
+  def valid_for_authentication?(&) = block_given? ? super : true
+
   private
 
   def keep_an_admin
