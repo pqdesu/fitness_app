@@ -167,6 +167,37 @@ class AccountsFlowTest < FlowTest
     end
   end
 
+  # Ten wrong passwords typed on another device.
+  def lock_from_elsewhere
+    elsewhere = open_session
+    10.times { elsewhere.post user_session_path, params: { user: { email: @user.email, password: "wrong-password" } } }
+    assert @user.reload.access_locked?
+  end
+
+  test "a device that is signed in stays signed in while the account is locked" do
+    post user_session_path, params: { user: { email: @user.email, password: "secret123" } }
+    lock_from_elsewhere
+    get splits_path
+    assert_response :success
+  end
+
+  test "a device with only the remember me cookie left stays signed in while the account is locked" do
+    post user_session_path, params: { user: { email: @user.email, password: "secret123", remember_me: "1" } }
+    cookies.delete(Rails.application.config.session_options.fetch(:key))
+    lock_from_elsewhere
+    get splits_path
+    assert_response :success
+    assert @user.reload.access_locked?
+  end
+
+  test "resetting the password from the email signs in while the account is locked" do
+    token = @user.send_reset_password_instructions
+    lock_from_elsewhere
+    put user_password_path, params: { user: { reset_password_token: token, password: "new-secret", password_confirmation: "new-secret" } }
+    get splits_path
+    assert_response :success
+  end
+
   TOO_MANY = "Too many tries. Wait a few minutes and try again."
 
   def try_sign_in(email: @user.email, password: "wrong-password", ip: "1.2.3.4")
