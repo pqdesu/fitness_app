@@ -73,6 +73,41 @@ class LanguageFlowTest < FlowTest
     assert_match "1.125,5", response.body
   end
 
+  # I18n reads "." and "%{scope}" as its own syntax; as names they are only text.
+  [".", "%{scope}"].each do |name|
+    test "a tag, an exercise and equipment named #{name} show as typed in Portuguese" do
+      SetTag.create!(name:)
+      EquipmentItem.create!(name:, kind: "free_weights")
+      exercise = Exercise.create!(name:)
+      planned = @push.workout_exercises.create!(exercise:, equipment: "free_weights", equipment_name: name)
+      @user.update!(locale: "pt-BR")
+      sign_in @user
+      [workout_exercise_path(planned, date: Date.current), split_path(@split), workout_day_path(@push, date: Date.current),
+       exercises_path, admin_set_tags_path, admin_equipment_items_path].each do |path|
+        get path
+        assert_response :success, path
+        assert css_select("main *").any? { |element| element.text.strip == name }, "#{name} is not shown on #{path}"
+      end
+    end
+  end
+
+  test "adding an exercise named %{scope} again gives the normal message, in both languages" do
+    exercise = Exercise.create!(name: "%{scope}")
+    @push.workout_exercises.create!(exercise:)
+    sign_in @user
+    add = -> { post workout_day_workout_log_exercises_path(@push), params: { date: Date.current, exercise_ids: [exercise.id] } }
+    add.call
+    { "en" => ["%{scope} is already in this workout", "%{scope} is already on this day"],
+      "pt-BR" => ["%{scope} já está neste treino", "%{scope} já está neste dia"] }.each do |locale, (in_workout, on_day)|
+      choose locale
+      add.call
+      assert_includes flash[:alert], in_workout
+      I18n.with_locale(locale) do
+        assert_equal [on_day], @push.workout_exercises.create(exercise:).errors[:base]
+      end
+    end
+  end
+
   test "every page opens in Portuguese, with no text missing" do
     @user.update!(locale: "pt-BR")
     entry = @planned.entry_on!(Date.current)

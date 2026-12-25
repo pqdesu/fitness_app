@@ -45,6 +45,6 @@ class WorkoutExercise < ApplicationRecord
     return if workout_day.nil? || exercise_id.nil?
     return unless workout_day.workout_exercises.where(exercise_id:).exists?
 
-    errors.add(:base, :already_on_day, name: I18n.t(name, scope: :names, default: name))
+    errors.add(:base, :already_on_day, name: FixedNames.text(name))
   end
 end
