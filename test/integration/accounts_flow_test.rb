@@ -250,6 +250,25 @@ class AccountsFlowTest < FlowTest
     end
   end
 
+  test "a password reset answers the same for every email when the mail cannot be sent" do
+    mailer = ActionMailer::Base
+    settings = { delivery_method: mailer.delivery_method, smtp_settings: mailer.smtp_settings, raise_delivery_errors: mailer.raise_delivery_errors }
+    # as production does, with a mail server that refuses the connection
+    ignored = Rails.root.join("config/environments/production.rb").read.match?(/^\s*config\.action_mailer\.raise_delivery_errors = false/)
+    mailer.delivery_method = :smtp
+    mailer.smtp_settings = { address: "localhost", port: 1 }
+    mailer.raise_delivery_errors = !ignored
+
+    known, unknown = [@user.email, "nobody@example.com"].map do |email|
+      post user_password_path, params: { user: { email: } }
+      [response.status, response.location, flash[:notice]]
+    end
+    assert_equal [303, new_user_session_url, I18n.t("devise.passwords.send_paranoid_instructions")], known
+    assert_equal known, unknown
+  ensure
+    settings.each { |name, value| mailer.public_send("#{name}=", value) }
+  end
+
   test "a sign-in with something other than fields is not an error" do
     post user_session_path, params: { user: "x" }
     assert_operator response.status, :<, 500
