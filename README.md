@@ -36,7 +36,7 @@ bin/rails server
 
 Then open http://localhost:3000.
 
-The seed creates an admin account for development (`admin@example.com` / `admin123456`) and a starter catalogue of 14 exercises. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to use other credentials; in production the seed refuses to run without `ADMIN_PASSWORD`.
+The seed creates an admin account for development (`admin@example.com` / `admin123456`) and a starter catalogue of 14 exercises. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to use other credentials; in production the seed refuses to run without both. It never makes an existing account an admin: if that email already has an account that is not one, it stops and changes nothing.
 
 ## Commands
 

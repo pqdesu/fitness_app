@@ -65,6 +65,8 @@ bin/rails mock:clear      # deletes the mock workouts and the plans the mock tas
 
 `.github/workflows/ci.yml` runs the tests, rubocop, brakeman and bundler-audit on every push.
 
+`db:seed` makes an admin only of an account it creates itself: if `ADMIN_EMAIL` already has an account that is not an admin, it stops and changes nothing. In production it needs `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
 `MAILER_SENDER` sets the address password-reset emails come from. Production has no mail server yet, so an email that cannot be sent is ignored there (`raise_delivery_errors = false`), and a reset answers the same for every email.
 
 ## Code map

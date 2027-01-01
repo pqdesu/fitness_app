@@ -82,7 +82,7 @@ bin/rails db:seed
 bin/rails server
 ```
 
-PostgreSQL must be running locally; the databases are `fitness_app_development` and `fitness_app_test`. The seed creates an admin account for development (`admin@example.com` / `admin123456`, overridable with `ADMIN_EMAIL` and `ADMIN_PASSWORD`) and a starter catalogue of 14 exercises.
+PostgreSQL must be running locally; the databases are `fitness_app_development` and `fitness_app_test`. The seed creates an admin account for development (`admin@example.com` / `admin123456`, overridable with `ADMIN_EMAIL` and `ADMIN_PASSWORD`, which production requires) and a starter catalogue of 14 exercises. It never makes an existing account an admin: if that email already has an account that is not one, it stops and changes nothing.
 
 The development database does not travel with the repository. On a new machine the splits, days and logged workouts are gone: sign up or sign in as the admin, create a split, then run the mock task for last week's data.
 
